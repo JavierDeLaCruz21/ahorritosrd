@@ -5,11 +5,11 @@
 
 ## Contexto
 
-La propuesta de AhorritosRD es la regla **50 % Necesidades · 30 % Deseos · 20 % Ahorro
+La propuesta de AhorritosRD es la regla **50 % Necesidades · 30 % Deudas · 20 % Ahorro
 y deudas**. Pero en República Dominicana muchos jóvenes que viven solos destinan
 más de la mitad de su sueldo a alquiler, transporte y servicios. Si la app permite
 cambiar los porcentajes libremente desde el primer segundo, la regla se vuelve
-decorativa ("yo pongo 90 % deseos y listo"). Si la app se niega a aceptar la
+decorativa ("yo pongo 90 % deudas y listo"). Si la app se niega a aceptar la
 realidad, la persona abandona.
 
 ## Decisión
@@ -22,10 +22,10 @@ realidad, la persona abandona.
    - Si los fijos caben en el 50 %, la regla es **viable** y se recomienda mantenerla.
    - Si los fijos superan el 50 % pero no el ingreso, se propone una **regla sugerida**
      (`adjustedRule` + `adjustedAllocation`): se sube Necesidades justo hasta cubrir
-     los fijos y el recorte sale **primero de Deseos**.
+     los fijos y el recorte sale **primero de Deudas**.
    - El ahorro se **protege en ≥ 20 %** siempre que sea matemáticamente posible
      (`savingsPreserved`). Solo si los gastos fijos son tan altos que ni recortando
-     todo Deseos se llega al 20 %, el ahorro baja y la UI lo advierte de forma
+     todo Deudas se llega al 20 %, el ahorro baja y la UI lo advierte de forma
      explícita.
    - Si los fijos superan el ingreso neto (`fixedNeedsExceedIncomeCents > 0`), no es
      un problema de porcentajes: hay que aumentar el ingreso o reducir fijos.
@@ -52,7 +52,7 @@ realidad, la persona abandona.
 
 - El motor de viabilidad es puro y está cubierto por pruebas unitarias
   (`packages/shared/tests`), incluidos casos límite (fijos = ingreso, fijos > 50 %
-  con y sin margen en Deseos).
+  con y sin margen en Deudas).
 - El onboarding no valida la viabilidad en `POST /onboarding/complete`: confía en
   que la UI ya la mostró. La regla guardada siempre cumple el contrato de suma 100 %.
 - El reporte histórico evalúa todos los meses con la regla y los gastos fijos

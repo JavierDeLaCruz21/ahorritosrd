@@ -4,7 +4,7 @@
  * Crea la cuenta demo@ahorritosrd.app / demo1234 (Ana Pérez, 25 años, vive sola en
  * Santo Domingo, ingreso neto RD$52,000 quincenal) con:
  *  - categorías por defecto + una categoría propia ("Gimnasio")
- *  - gastos fijos de necesidades y deseos
+ *  - gastos fijos de necesidades y deudas
  *  - dos metas de ahorro (fondo de emergencia y viaje) con aportes
  *  - 6 meses de movimientos realistas (el mes en curso, hasta hoy)
  *
@@ -173,7 +173,7 @@ function buildMonth(params: { month: string; monthsAgo: number; todayDay: number
   if (monthsAgo === 4) expense(12, 'Transporte', 35_000, 'Taxi por lluvia');
   if (monthsAgo === 2) expense(8, 'Transporte', 28_000, 'Uber al trabajo');
 
-  // ── Deseos variables ──────────────────────────────────────────────────
+  // ── Deudas variables ──────────────────────────────────────────────────
   const delivery: [number, number, string][] = [
     [6, 145_000, 'Delivery de comida'],
     [13, 120_000, 'Cena con amigos'],

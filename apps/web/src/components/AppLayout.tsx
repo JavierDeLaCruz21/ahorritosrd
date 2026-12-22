@@ -21,6 +21,7 @@ import {
 } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSession, useLogout } from '../lib/queries';
+import { ThemeToggle } from './ThemeToggle';
 import { TransactionSheet, type TransactionInitial } from './TransactionSheet';
 import { useToast } from './Toast';
 import { cn, Spinner } from './ui';
@@ -212,7 +213,9 @@ export function AppLayout() {
             ))}
           </nav>
 
-          <div className="mt-4 rounded-2xl border border-line bg-canvas p-3">
+          <ThemeToggle showLabel className="mt-4" />
+
+          <div className="mt-2 rounded-2xl border border-line bg-canvas p-3">
             <div className="flex items-center gap-2.5">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-needs-soft text-sm font-extrabold text-needs-ink">
                 {(user?.name ?? 'A').trim().charAt(0).toUpperCase()}
@@ -256,6 +259,7 @@ export function AppLayout() {
                 <item.icon className="size-[19px]" aria-hidden="true" />
               </NavLink>
             ))}
+            <ThemeToggle />
           </div>
         </header>
 

@@ -3,6 +3,7 @@ import { ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/AppLayout';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useToast } from '../components/Toast';
 import { Button, Callout, Spinner, cn } from '../components/ui';
 import { errorMessage } from '../lib/api';
@@ -104,6 +105,8 @@ export function LoginPage() {
 
   return (
     <div className="min-h-dvh bg-canvas lg:grid lg:grid-cols-[1.05fr_1fr]">
+      <ThemeToggle className="fixed top-4 right-4 z-20 border border-line bg-surface shadow-card" />
+
       {/* ── Panel de marca ── */}
       <aside className="relative hidden overflow-hidden bg-[#101828] p-10 text-white lg:flex lg:flex-col lg:justify-between xl:p-14">
         <div

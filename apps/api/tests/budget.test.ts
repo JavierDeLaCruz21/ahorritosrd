@@ -93,7 +93,7 @@ describe('GET /api/v1/budget/status — mes cerrado (determinista)', () => {
     const alquiler = fixed.find((f) => f.name === 'Alquiler')!;
     const streaming = fixed.find((f) => f.name === 'Streaming')!;
 
-    // Se paga el alquiler (fijo de Necesidades) pero no el streaming (fijo de Deseos).
+    // Se paga el alquiler (fijo de Necesidades) pero no el streaming (fijo de Deudas).
     await createExpense(ctx.app, user.cookie, {
       categoryName: 'Alquiler',
       amountCents: 1_200_000,
@@ -166,7 +166,7 @@ describe('GET /api/v1/budget/status — mes cerrado (determinista)', () => {
       status: 'ON_TRACK',
     });
 
-    // Deseos: 30 % = 1,500,000; gastado 800,000 + comprometido 80,000 (streaming pendiente).
+    // Deudas: 30 % = 1,500,000; gastado 800,000 + comprometido 80,000 (streaming pendiente).
     expect(status.buckets.WANTS).toEqual({
       bucket: 'WANTS',
       shareBps: 3000,
@@ -291,7 +291,7 @@ describe('GET /api/v1/budget/status — mes cerrado (determinista)', () => {
     await onboardUser(ctx.app, user.cookie);
     const target = addMonthsToMonthKey(currentMonth(), -1);
 
-    // "Viajes" es de Deseos al registrar el gasto.
+    // "Viajes" es de Deudas al registrar el gasto.
     const trip = await createExpense(ctx.app, user.cookie, {
       categoryName: 'Viajes',
       amountCents: 400_000,
@@ -523,11 +523,11 @@ describe('GET /api/v1/budget/status — mes en curso', () => {
     expect(status.alerts.map((a) => a.code)).toEqual(['WANTS_OVER']);
     expect(status.alerts[0]).toMatchObject({ severity: 'danger', bucket: 'WANTS' });
     expect(status.alerts[0]!.message).toBe(
-      'Deseos: te pasaste RD$ 500 de tu meta (llevas RD$ 3,500 de RD$ 3,000).',
+      'Deudas: te pasaste RD$ 500 de tu meta (llevas RD$ 3,500 de RD$ 3,000).',
     );
     expect(status.suggestions.map((s) => s.code)).toEqual(['WANTS_COVER', 'WANTS_FROM_SAVINGS']);
     expect(status.suggestions[1]!.message).toBe(
-      'Si cubres el exceso de Deseos con tu ahorro, tu tasa de ahorro bajaría a 15 %.',
+      'Si cubres el exceso de Deudas con tu ahorro, tu tasa de ahorro bajaría a 15 %.',
     );
   });
 

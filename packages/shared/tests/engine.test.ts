@@ -337,7 +337,7 @@ describe('computeBudgetStatus — alertas y sugerencias', () => {
     expect(wants.safeDailyCents).toBe(26_181);
     expect(result.alerts.map((a) => a.code)).toEqual(['WANTS_WATCH']);
     expect(result.alerts[0]!.message).toBe(
-      'Deseos: llevas el 80 % de tu sobre. Te quedan RD$ 2,880 para el resto del mes (RD$ 261.81 al día).',
+      'Deudas: llevas el 80 % de tu sobre. Te quedan RD$ 2,880 para el resto del mes (RD$ 261.81 al día).',
     );
     expect(result.suggestions).toEqual([]);
     expect(result.health).toBe('AT_RISK');
@@ -354,7 +354,7 @@ describe('computeBudgetStatus — alertas y sugerencias', () => {
     expect(wants.status).toBe('WATCH');
     expect(wants.safeDailyCents).toBe(40_000);
     expect(result.alerts[0]!.message).toBe(
-      'Deseos: llevas el 69.44 % de tu sobre. Te quedan RD$ 4,400 para el resto del mes (RD$ 400 al día).',
+      'Deudas: llevas el 69.44 % de tu sobre. Te quedan RD$ 4,400 para el resto del mes (RD$ 400 al día).',
     );
     expect(result.health).toBe('AT_RISK');
   });
@@ -407,14 +407,14 @@ describe('computeBudgetStatus — alertas y sugerencias', () => {
     expect(wants.status).toBe('OVER');
     expect(result.alerts.map((a) => a.code)).toEqual(['WANTS_OVER']);
     expect(result.alerts[0]!.message).toBe(
-      'Deseos: te pasaste RD$ 12,000 de tu meta (llevas RD$ 26,400 de RD$ 14,400).',
+      'Deudas: te pasaste RD$ 12,000 de tu meta (llevas RD$ 26,400 de RD$ 14,400).',
     );
     expect(result.suggestions).toEqual([
       {
         code: 'WANTS_COVER',
         bucket: 'WANTS',
         message:
-          'Para cubrir el exceso de Deseos (RD$ 12,000), recorta ese monto en tus próximos gastos de deseos o cúbrelo desde otro sobre.',
+          'Para cubrir el exceso de Deudas (RD$ 12,000), recorta ese monto en tus próximos gastos de deudas o cúbrelo desde otro sobre.',
       },
     ]);
     expect(result.health).toBe('AT_RISK');
@@ -450,7 +450,7 @@ describe('computeBudgetStatus — alertas y sugerencias', () => {
       'Si cubres el exceso de Necesidades con tu ahorro, tu tasa de ahorro bajaría a 7.5 %.',
     );
     expect(result.suggestions[3]!.message).toBe(
-      'Si cubres el exceso de Deseos con tu ahorro, tu tasa de ahorro bajaría a 6.25 %.',
+      'Si cubres el exceso de Deudas con tu ahorro, tu tasa de ahorro bajaría a 6.25 %.',
     );
   });
 });

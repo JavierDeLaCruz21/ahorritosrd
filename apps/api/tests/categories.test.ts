@@ -225,7 +225,7 @@ describe('PATCH y DELETE /api/v1/categories/:id', () => {
       bucket: 'NEEDS',
     });
 
-    // El movimiento es una instantánea: sigue en Deseos.
+    // El movimiento es una instantánea: sigue en Deudas.
     const transaction = await ctx.app.inject({
       method: 'GET',
       url: `/api/v1/transactions/${expense.id}`,

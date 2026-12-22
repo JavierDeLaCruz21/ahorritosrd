@@ -4,7 +4,7 @@ import { allocateIncome, type Rule } from './rule';
 export interface WhatIfInput {
   netMonthlyCents: number;
   rule: Rule;
-  /** Recortes mensuales simulados sobre gastos variables de Necesidades y/o Deseos. */
+  /** Recortes mensuales simulados sobre gastos variables de Necesidades y/o Deudas. */
   reductions?: { needsCents?: number; wantsCents?: number };
   /** Horizonte de proyección en meses (por defecto 12). */
   months?: number;
@@ -33,7 +33,7 @@ export interface WhatIfResult {
 }
 
 /**
- * Simulador "¿Y si…?": si recortas X en Necesidades variables y/o Y en Deseos,
+ * Simulador "¿Y si…?": si recortas X en Necesidades variables y/o Y en Deudas,
  * ese dinero se redirige al ahorro. Responde cuánto cambia la tasa de ahorro
  * y cuánto habrías acumulado en `months` meses.
  */

@@ -19,7 +19,7 @@ describe('simulateWhatIf', () => {
     expect(result.deltaProjectedCents).toBe(0);
   });
 
-  it('recortar RD$2,000 en Deseos sube el ahorro a 24.17 % y suma RD$2,400,000 al año', () => {
+  it('recortar RD$2,000 en Deudas sube el ahorro a 24.17 % y suma RD$2,400,000 al año', () => {
     const result = simulateWhatIf({
       netMonthlyCents: 4_800_000,
       rule: DEFAULT_RULE,

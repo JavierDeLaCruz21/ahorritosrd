@@ -102,7 +102,7 @@ describe('GET /api/v1/reports/monthly', () => {
 
     // Hace 6 meses: sin movimientos (solo el fijo pendiente de Necesidades).
 
-    // Hace 3 meses: ingreso menor al del perfil, 1,600,000 en Deseos → sobre excedido.
+    // Hace 3 meses: ingreso menor al del perfil, 1,600,000 en Deudas → sobre excedido.
     await createIncome(ctx.app, user.cookie, {
       categoryName: 'Salario',
       amountCents: 4_000_000,
@@ -198,7 +198,7 @@ describe('GET /api/v1/reports/monthly', () => {
       health: 'AT_RISK',
     });
 
-    // Hace 3 meses: base = ingreso recibido (4,000,000); Deseos excedido.
+    // Hace 3 meses: base = ingreso recibido (4,000,000); Deudas excedido.
     expect(months[3]).toEqual({
       month: threeAgo,
       incomeReceivedCents: 4_000_000,

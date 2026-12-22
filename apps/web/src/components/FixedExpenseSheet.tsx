@@ -106,7 +106,7 @@ export function FixedExpenseSheet({
       return;
     }
     if (!categoryId) {
-      setError('Elige una categoría de Necesidades o Deseos.');
+      setError('Elige una categoría de Necesidades o Deudas.');
       return;
     }
     try {
@@ -252,7 +252,7 @@ export function FixedExpenseSheet({
               </select>
             )}
             <p className="hint">
-              Los gastos fijos solo pueden ser de Necesidades o Deseos. El ahorro va a tus metas.
+              Los gastos fijos solo pueden ser de Necesidades o Deudas. El ahorro va a tus metas.
             </p>
           </div>
 

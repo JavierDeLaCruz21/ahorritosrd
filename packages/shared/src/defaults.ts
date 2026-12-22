@@ -36,11 +36,11 @@ export const BUCKET_META: Record<Bucket, BucketMeta> = {
     defaultPercent: 50,
   },
   WANTS: {
-    label: 'Deseos',
-    shortLabel: 'Deseos',
-    overName: 'Deseos',
+    label: 'Deudas',
+    shortLabel: 'Deudas',
+    overName: 'Deudas',
     description:
-      'Lo que disfrutas: delivery, salidas, streaming, ropa, viajes y hobbies. Sin culpa, dentro de tu 30 %.',
+      'Pago de deudas y gastos personales: tarjetas, préstamos, cuotas, salidas y ocio. Dentro de tu 30 %.',
     color: '#FF8A3D',
     softColor: '#FFF1E6',
     icon: 'sparkles',
@@ -79,7 +79,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   { name: 'Teléfono', icon: 'smartphone', type: 'EXPENSE', bucket: 'NEEDS' },
   { name: 'Seguros', icon: 'shield', type: 'EXPENSE', bucket: 'NEEDS' },
   { name: 'Cuota mínima de deudas', icon: 'credit-card', type: 'EXPENSE', bucket: 'NEEDS' },
-  // ── Deseos (30 %) ───────────────────────────────────────────────────
+  // ── Deudas (30 %) ───────────────────────────────────────────────────
   { name: 'Delivery y restaurantes', icon: 'utensils', type: 'EXPENSE', bucket: 'WANTS' },
   { name: 'Ocio y entretenimiento', icon: 'ticket', type: 'EXPENSE', bucket: 'WANTS' },
   { name: 'Streaming y suscripciones', icon: 'tv', type: 'EXPENSE', bucket: 'WANTS' },
@@ -87,7 +87,7 @@ export const DEFAULT_CATEGORIES: readonly DefaultCategory[] = [
   { name: 'Café y salidas', icon: 'coffee', type: 'EXPENSE', bucket: 'WANTS' },
   { name: 'Viajes', icon: 'plane', type: 'EXPENSE', bucket: 'WANTS' },
   { name: 'Hobbies', icon: 'gamepad-2', type: 'EXPENSE', bucket: 'WANTS' },
-  { name: 'Otros deseos', icon: 'sparkles', type: 'EXPENSE', bucket: 'WANTS' },
+  { name: 'Otras deudas', icon: 'sparkles', type: 'EXPENSE', bucket: 'WANTS' },
   // ── Ahorro y deudas (20 %) ──────────────────────────────────────────
   { name: 'Fondo de emergencia', icon: 'life-buoy', type: 'EXPENSE', bucket: 'SAVINGS' },
   { name: 'Ahorro e inversión', icon: 'piggy-bank', type: 'EXPENSE', bucket: 'SAVINGS' },

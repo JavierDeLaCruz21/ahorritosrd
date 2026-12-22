@@ -31,6 +31,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { BrandLockup } from '../components/AppLayout';
+import { ThemeToggle } from '../components/ThemeToggle';
 import { useToast } from '../components/Toast';
 import { Button, Callout, MoneyInput, ProgressBar, Segmented, Spinner, cn } from '../components/ui';
 import { errorMessage } from '../lib/api';
@@ -346,6 +347,7 @@ export function OnboardingPage() {
             <span className="hidden text-xs font-semibold text-muted sm:inline">
               Paso {step + 1} de {STEPS.length}
             </span>
+            <ThemeToggle />
             <button
               type="button"
               className="icon-btn"
@@ -975,7 +977,7 @@ function StepDiagnosis({
         </div>
         <Callout tone="success">
           Mantienes la regla estricta: {formatBpsPercent(DEFAULT_RULE.needsBps)} Necesidades,{' '}
-          {formatBpsPercent(DEFAULT_RULE.wantsBps)} Deseos y{' '}
+          {formatBpsPercent(DEFAULT_RULE.wantsBps)} Deudas y{' '}
           {formatBpsPercent(DEFAULT_RULE.savingsBps)} para tu ahorro y deudas.
         </Callout>
       </div>
@@ -1067,7 +1069,7 @@ function StepDiagnosis({
               <span className="chip bg-needs-soft text-needs-ink">Recomendado</span>
             </p>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              Cubre tus fijos reales. Primero recorta Deseos y protege tu ahorro.
+              Cubre tus fijos reales. Primero recorta Deudas y protege tu ahorro.
             </p>
           </div>
           <span

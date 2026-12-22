@@ -16,7 +16,7 @@ export default defineConfig({
         name: 'AhorritosRD — Tu sueldo en tres sobres',
         short_name: 'AhorritosRD',
         description:
-          'Organiza tu sueldo con la regla 50/30/20 (Necesidades, Deseos y Ahorro) en pesos dominicanos.',
+          'Organiza tu sueldo con la regla 50/30/20 (Necesidades, Deudas y Ahorro) en pesos dominicanos.',
         lang: 'es-DO',
         dir: 'ltr',
         theme_color: '#F6F5F1',

@@ -40,17 +40,17 @@ en cada cosa. Y las reglas genéricas ignoran dos realidades dominicanas:
 2. En Santo Domingo, alquiler + servicios + transporte fácilmente superan la mitad
    del sueldo de alguien que vive solo.
 
-AhorritosRD convierte tu ingreso neto mensual en **tres sobres** —Necesidades, Deseos
+AhorritosRD convierte tu ingreso neto mensual en **tres sobres** —Necesidades, Deudas
 y Ahorro y deudas— y te dice, con tus números reales, cuánto llevas en cada uno,
 cuánto puedes gastar hoy y qué hacer si tu regla no cabe.
 
 ## La regla 50/30/20 de AhorritosRD
 
-| Sobre               | % por defecto | Qué entra                                                                                |
-| ------------------- | ------------- | ---------------------------------------------------------------------------------------- |
-| **Necesidades**     | 50 %          | Vivienda, servicios, supermercado, transporte, salud, seguros, cuotas mínimas de deudas. |
-| **Deseos**          | 30 %          | Delivery, salidas, streaming, ropa, viajes, hobbies. Sin culpa, dentro del 30 %.         |
-| **Ahorro y deudas** | 20 %          | Aportes a metas de ahorro, fondo de emergencia y pagos extra a deudas.                   |
+| Sobre               | % por defecto | Qué entra                                                                                      |
+| ------------------- | ------------- | ---------------------------------------------------------------------------------------------- |
+| **Necesidades**     | 50 %          | Vivienda, servicios, supermercado, transporte, salud, seguros, cuotas mínimas de deudas.       |
+| **Deudas**          | 30 %          | Pago de deudas y gastos personales: tarjetas, préstamos, cuotas, delivery, salidas, streaming… |
+| **Ahorro y deudas** | 20 %          | Aportes a metas de ahorro, fondo de emergencia y pagos extra a deudas.                         |
 
 Lo que hace propia a la lógica financiera:
 
@@ -65,23 +65,23 @@ Lo que hace propia a la lógica financiera:
   «En observación» (`WATCH`), con una alerta y una sugerencia de cuánto apartar. En
   el mes en curso se compara contra el ritmo esperado según lo cobrado
   (`asignado × min(1, recibido / base) × 0.8`), no contra el 100 % del mes.
-- **Semáforo con proyección.** Necesidades y Deseos pasan a «Ojo» (`WATCH`) en el
+- **Semáforo con proyección.** Necesidades y Deudas pasan a «Ojo» (`WATCH`) en el
   mes en curso al 80 % usado o si la proyección al cierre supera el sobre. En meses
   cerrados, terminar dentro del sobre es haber cumplido. Salud general:
   `GOOD` / `AT_RISK` / `CRITICAL`.
 - **Diagnóstico de viabilidad (`feasibilityCheck`).** Si tus fijos de necesidad no
   caben en el 50 %, AhorritosRD calcula una **regla sugerida**: sube Necesidades justo
-  lo necesario, recorta **primero Deseos** y **protege el ahorro en ≥ 20 %** siempre
+  lo necesario, recorta **primero Deudas** y **protege el ahorro en ≥ 20 %** siempre
   que sea posible. Si los fijos superan tu ingreso, lo dice de frente. La regla solo
   se guarda como `ADJUSTED` si difiere de 50/30/20; el botón «Restablecer 50/30/20»
   la devuelve a `STRICT`.
 - **Lectura quincenal.** El cálculo oficial es mensual, pero la interfaz muestra la
   quincena en curso, los días que quedan del ciclo de cobro y la referencia de cada
   sobre por quincena (mitad del sobre).
-- **«Puedes gastar hoy».** Reparte lo disponible de Necesidades y Deseos entre los
+- **«Puedes gastar hoy».** Reparte lo disponible de Necesidades y Deudas entre los
   días que quedan del mes, descontando ya los fijos reservados.
 - **Simulador «¿Y si…?».** Proyecta cuánto ahorrarías recortando Necesidades y/o
-  Deseos a 6, 12 o 24 meses. Se calcula en el navegador con el mismo motor.
+  Deudas a 6, 12 o 24 meses. Se calcula en el navegador con el mismo motor.
 
 Las reglas completas, con fórmulas y códigos de alerta, están en
 [`docs/business-rules.md`](docs/business-rules.md).

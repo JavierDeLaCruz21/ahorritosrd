@@ -7,17 +7,17 @@ entender por qué un número aparece en pantalla.
 ## 1. Los tres sobres
 
 Cada peso del ingreso base se reparte según la regla del perfil (por defecto
-**50 % Necesidades · 30 % Deseos · 20 % Ahorro y deudas**). El reparto se calcula
+**50 % Necesidades · 30 % Deudas · 20 % Ahorro y deudas**). El reparto se calcula
 con `allocateIncome(basisCents, rule)` y **la suma de los tres sobres es siempre
 igual al ingreso base** (el residuo de centavos se asigna de forma determinista).
 
-| Sobre               | Qué entra                                                                                |
-| ------------------- | ---------------------------------------------------------------------------------------- |
-| **Necesidades**     | Vivienda, servicios, supermercado, transporte, salud, seguros, cuotas mínimas de deudas. |
-| **Deseos**          | Delivery, salidas, streaming, ropa, viajes, hobbies. Sin culpa, dentro del 30 %.         |
-| **Ahorro y deudas** | Aportes a metas de ahorro, fondo de emergencia, pagos extra a deudas.                    |
+| Sobre               | Qué entra                                                                                      |
+| ------------------- | ---------------------------------------------------------------------------------------------- |
+| **Necesidades**     | Vivienda, servicios, supermercado, transporte, salud, seguros, cuotas mínimas de deudas.       |
+| **Deudas**          | Pago de deudas y gastos personales: tarjetas, préstamos, cuotas, delivery, salidas, streaming… |
+| **Ahorro y deudas** | Aportes a metas de ahorro, fondo de emergencia, pagos extra a deudas.                          |
 
-Los gastos fijos solo pueden pertenecer a categorías de **Necesidades** o **Deseos**.
+Los gastos fijos solo pueden pertenecer a categorías de **Necesidades** o **Deudas**.
 Un gasto con categoría de Ahorro se registra como aporte a una meta o como gasto
 normal de una categoría del sobre de Ahorro.
 
@@ -84,7 +84,7 @@ Los aportes a metas y los fijos no se extrapolan.
 
 | Sobre                    | `OVER`                             | `WATCH`                                                                                                  | `ON_TRACK`                                                             |
 | ------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| **Necesidades / Deseos** | `usado > asignado` (cualquier mes) | Solo en el mes en curso: `% usado ≥ 80` **o** proyección > asignado                                      | Resto. En meses cerrados, terminar dentro del sobre es haber cumplido. |
+| **Necesidades / Deudas** | `usado > asignado` (cualquier mes) | Solo en el mes en curso: `% usado ≥ 80` **o** proyección > asignado                                      | Resto. En meses cerrados, terminar dentro del sobre es haber cumplido. |
 | **Ahorro**               | Nunca                              | Faltó para la meta: mes pasado con ahorro < asignado, o mes en curso yendo por detrás del ritmo esperado | Meta cubierta o al día, o sin ingresos recibidos aún, o asignado = 0   |
 
 Ritmo esperado de ahorro en el mes en curso:
@@ -159,7 +159,7 @@ disponible total   = asignado total - gastado total - reservado total
    `fixedNeedsExceedIncomeCents > 0` y mensaje para subir ingresos o bajar fijos.
 4. Si los fijos caben en el ingreso pero no en Needs, construye una **regla sugerida**:
    - Necesidades sube hasta el porcentaje mínimo que cubre los fijos.
-   - El recorte sale primero de Deseos.
+   - El recorte sale primero de Deudas.
    - El ahorro se mantiene en al menos el 20 % (`savingsPreserved`) siempre que
      alcance; si no alcanza, se recorta también el ahorro y se reporta.
    - `adjustedRule` y `adjustedAllocation` usan puntos básicos enteros y suman 100 %.

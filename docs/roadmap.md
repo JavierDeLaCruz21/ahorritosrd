@@ -22,7 +22,7 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
 - `money`, `dates`, `schedule`, `rule` y `engine` en `packages/shared`.
 - Interpretación de la regla: ingreso base, reservas de fijos, ahorro como uso del
   sobre, proyección, estados, alertas, sugerencias y salud financiera.
-- `feasibilityCheck` (regla sugerida: subir necesidades, recortar deseos primero,
+- `feasibilityCheck` (regla sugerida: subir necesidades, recortar deudas primero,
   proteger ahorro ≥ 20 %) y `simulateWhatIf`.
 - Suite unitaria del paquete (8 archivos, 142 pruebas).
 
@@ -76,7 +76,7 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   sugerencia de aporte mensual y fondo de emergencia sugerido.
 - Reportes: rangos de 6 y 12 meses, KPIs, gráficas propias (CSS/SVG) de gasto por
   sobre y tasa de ahorro, detalle mensual por sobre y categoría.
-- Simulador "¿Y si…?": recortes en necesidades/deseos, horizonte 6/12/24 meses,
+- Simulador "¿Y si…?": recortes en necesidades/deudas, horizonte 6/12/24 meses,
   comparación base vs. escenario.
 
 ### Semana 9 — Ajustes y pulido ✅

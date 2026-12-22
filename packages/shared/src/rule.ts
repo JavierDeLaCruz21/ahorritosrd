@@ -150,7 +150,7 @@ export interface FeasibilityResult {
   needsGapCents: number;
   /** Cuánto sobra del sobre de necesidades después de fijos (0 si no caben). */
   needsSurplusCents: number;
-  /** Regla ajustada que cubre los fijos reduciendo primero Deseos y protegiendo el ahorro. null si es imposible. */
+  /** Regla ajustada que cubre los fijos reduciendo primero Deudas y protegiendo el ahorro. null si es imposible. */
   adjustedRule: Rule | null;
   adjustedAllocation: Allocation | null;
   /** true si la regla ajustada conserva (o supera) el % de ahorro de la regla de referencia. */
@@ -162,7 +162,7 @@ export interface FeasibilityResult {
 
 /**
  * Diagnóstico de viabilidad de la regla 50/30/20 frente a los gastos fijos de necesidad.
- * Si los fijos no caben, propone una regla ajustada (sube Necesidades, baja Deseos primero
+ * Si los fijos no caben, propone una regla ajustada (sube Necesidades, baja Deudas primero
  * y solo toca Ahorro si es inevitable) o, si los fijos superan el ingreso, lo advierte.
  */
 export function feasibilityCheck(input: FeasibilityInput): FeasibilityResult {

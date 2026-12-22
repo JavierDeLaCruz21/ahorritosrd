@@ -120,7 +120,7 @@ export function BucketsRing({
       className="relative inline-flex shrink-0 items-center justify-center"
       style={{ width: size, height: size }}
       role="img"
-      aria-label="Distribución de tu ingreso en los sobres de Necesidades, Deseos y Ahorro"
+      aria-label="Distribución de tu ingreso en los sobres de Necesidades, Deudas y Ahorro"
     >
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         {segments.map((segment) => (

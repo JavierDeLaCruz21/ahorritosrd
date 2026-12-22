@@ -668,8 +668,8 @@ function RuleSection() {
             <PercentField
               id="rule-wants"
               bucket="WANTS"
-              label="Deseos"
-              hint="Delivery, salidas, streaming, ropa…"
+              label="Deudas"
+              hint="Tarjetas, préstamos, cuotas…"
               value={wantsText}
               onValueChange={(value) => {
                 setWantsText(value);
@@ -878,7 +878,7 @@ function RuleSection() {
                       </div>
                       <p className="mt-2.5 text-xs leading-relaxed text-muted">
                         {feasibility.savingsPreserved
-                          ? `Tu ahorro se mantiene en ${formatBpsPercent(suggestedRule.savingsBps)} y el recorte sale de Deseos.`
+                          ? `Tu ahorro se mantiene en ${formatBpsPercent(suggestedRule.savingsBps)} y el recorte sale de Deudas.`
                           : `Con este ajuste tu ahorro queda en ${formatBpsPercent(suggestedRule.savingsBps)}, por debajo del ${formatBpsPercent(DEFAULT_RULE.savingsBps)} recomendado.`}
                         {fixedNeedsCount > 0
                           ? ' También puedes revisar tus gastos fijos en Presupuesto.'
@@ -1286,8 +1286,9 @@ function AppearanceSection() {
 
       <div className="mt-4">
         <InfoTip>
-          AhorritosRD respeta el tema de tu sistema la primera vez que entras. Si eliges uno aquí,
-          recordaremos tu preferencia en este navegador.
+          AhorritosRD respeta el tema de tu sistema la primera vez que entras. También puedes
+          cambiarlo al vuelo con el botón de sol/luna de la cabecera; recordaremos tu preferencia en
+          este navegador.
         </InfoTip>
       </div>
     </section>
