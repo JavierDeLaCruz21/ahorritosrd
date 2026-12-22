@@ -1,0 +1,31 @@
+# Blueprint de Render para la API de Quincena.
+# 1. Sube el repo a GitHub.
+# 2. En Render: New → Blueprint → selecciona el repo (detecta este archivo).
+# 3. Crea una base de datos PostgreSQL gratuita en Neon y pega su connection string
+#    en DATABASE_URL (con sslmode=require).
+# 4. Cuando Vercel te dé tu dominio, pégalo en APP_ORIGIN, por ejemplo:
+#    APP_ORIGIN=https://quincena.vercel.app
+#    (si usas dominio propio, sepáralos por coma: https://quincena.app,https://www.quincena.app)
+services:
+  - type: web
+    name: quincena-api
+    runtime: docker
+    plan: free
+    region: ohio
+    dockerfilePath: ./apps/api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: APP_ORIGIN
+        sync: false
+      - key: COOKIE_SECURE
+        value: 'true'
+      - key: SESSION_TTL_DAYS
+        value: '30'
+      - key: LOG_LEVEL
+        value: info

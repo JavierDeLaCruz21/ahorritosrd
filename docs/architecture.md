@@ -1,0 +1,220 @@
+# Arquitectura de Quincena
+
+## Visión general
+
+```
+┌──────────────────────────── Navegador (PWA) ────────────────────────────┐
+│  apps/web  ·  React 19 + Vite 7 + Tailwind 4 + React Query + Router     │
+│  ┌───────────────┐   ┌─────────────────────┐   ┌─────────────────────┐  │
+│  │ Pantallas     │──▶│ lib/queries.ts      │──▶│ lib/api.ts (fetch)  │  │
+│  │ (páginas)     │   │ (caché + mutaciones)│   │ cookies httpOnly    │  │
+│  └──────┬────────┘   └─────────────────────┘   └──────────┬──────────┘  │
+│         │ usa el motor para vistas previas               │ /api/v1/*   │
+└─────────┼─────────────────────────────────────────────────┼─────────────┘
+          │                                                 │ mismo origen
+          ▼                                                 ▼
+┌─────────────────────┐                        ┌──────────────────────────┐
+│ packages/shared     │◀───── importado ───────│ apps/api · Fastify 5     │
+│ motor 50/30/20 puro │                        │ rutas → servicios → lib  │
+│ Zod schemas + DTOs  │─────── contratos ─────▶│ Prisma 6                 │
+└─────────────────────┘                        └────────────┬─────────────┘
+                                                            │ SQL
+                                                            ▼
+                                                 ┌──────────────────────┐
+                                                 │ PostgreSQL           │
+                                                 │ (Neon en producción) │
+                                                 └──────────────────────┘
+```
+
+- **Desarrollo:** Vite (puerto 5173) hace proxy de `/api` a la API (puerto 3000).
+- **Producción:** Vercel sirve la web y reescribe `/api/*` hacia Render. La cookie
+  de sesión es _first-party_ del dominio de la web, sin problemas de terceros.
+
+## Estructura del repositorio
+
+```
+.
+├── apps/
+│   ├── api/                    Fastify 5 + Prisma 6 + PostgreSQL
+│   │   ├── prisma/             schema.prisma, migraciones, seed.ts
+│   │   ├── scripts/            local-db.ts (PostgreSQL embebido en :5433)
+│   │   ├── src/
+│   │   │   ├── app.ts          plugins, hooks de sesión/CSRF, errores, rutas
+│   │   │   ├── env.ts          configuración validada desde el entorno
+│   │   │   ├── errors.ts       AppError + códigos de error
+│   │   │   ├── routes/         auth, profile, categories, fixed-expenses,
+│   │   │   │                   transactions, budget, goals, reports
+│   │   │   ├── services/       budget.ts (carga y orquesta el motor)
+│   │   │   └── lib/            auth (hash, cookies), mappers, http
+│   │   ├── tests/              integración con PostgreSQL embebido (:55433)
+│   │   └── Dockerfile
+│   └── web/                    React 19 + Vite 7 + Tailwind 4 (PWA)
+│       ├── public/             iconos PWA, favicon, robots.txt
+│       ├── src/
+│       │   ├── pages/          Login, Onboarding, Dashboard, Transactions,
+│       │   │                   Budget, Savings, Reports, Settings, NotFound
+│       │   ├── components/     AppLayout, ui, charts, sheets, Toast
+│       │   ├── lib/            api, queries, format, status, icons, theme
+│       │   └── index.css       tokens de diseño, tema oscuro, componentes
+│       └── vite.config.ts      PWA (Workbox), proxy /api
+├── packages/
+│   └── shared/                 motor 50/30/20 + Zod + DTOs + utilidades
+│       ├── src/                money, dates, schedule, rule, engine, simulate,
+│       │                       goals, defaults, schemas, types
+│       └── tests/              8 archivos / 142 pruebas
+├── docs/                       ADRs, reglas de negocio, arquitectura, roadmap,
+│                               capturas de pantalla
+├── .github/workflows/ci.yml
+├── docker-compose.yml          PostgreSQL opcional para desarrollo
+├── render.yaml                 blueprint de Render para la API
+├── vercel.json                 build de la web + rewrite /api/* → Render
+└── pnpm-workspace.yaml
+```
+
+## Capa compartida (`packages/shared`)
+
+| Módulo        | Contenido                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `money.ts`    | Centavos enteros, `formatDop`, `parseAmountToCents`, `allocateByBps`, `round2`, `MAX_AMOUNT_CENTS`.                      |
+| `dates.ts`    | `ISODate` (`YYYY-MM-DD`), claves `YYYY-MM`, `todayInSantoDomingo`, `monthRange`, `addMonthsToMonthKey`, `lastMonthKeys`. |
+| `schedule.ts` | Frecuencia de pago y segmentos de quincena (`segmentsForMonth`, `segmentIndexForDate`).                                  |
+| `rule.ts`     | Regla en puntos básicos: validación, reparto (`allocateIncome`), `feasibilityCheck`, formateo.                           |
+| `engine.ts`   | `computeBudgetStatus(input)` — sobres, reservas, proyección, estados, alertas, sugerencias y salud.                      |
+| `simulate.ts` | `simulateWhatIf` para el simulador "¿Y si…?".                                                                            |
+| `goals.ts`    | Progreso de metas y aporte mensual sugerido.                                                                             |
+| `defaults.ts` | Categorías predeterminadas, sugerencias de fijos del onboarding, iconos.                                                 |
+| `schemas.ts`  | Esquemas Zod de todos los request/response + tipos inferidos (`schemas.test.ts`).                                        |
+| `types.ts`    | DTOs de sesión, perfil, presupuesto, reportes, metas.                                                                    |
+
+El motor es **puro**: no accede a red, reloj ni base de datos. La API lo alimenta con
+datos de Prisma; la web lo usa para previsualizar el reparto en Ajustes/Onboarding y
+para el simulador de Reportes.
+
+## API (`apps/api`)
+
+### Arranque y plugins (`src/app.ts`)
+
+Orden deliberado: `cookie` → `helmet` → `cors` → `rate-limit` → hooks `onRequest`
+(CSRF por `Origin` y carga de sesión deslizante) → `notFoundHandler` y
+`errorHandler` → rutas. El manejador de errores se registra **antes** de las rutas
+para que los plugins encapsulados lo hereden.
+
+- Autenticación por plugin: cada archivo de rutas agrega
+  `app.addHook('preHandler', app.requireAuth)`; `requireAuth` solo comprueba que el
+  hook de sesión haya poblado `request.auth`.
+- Los decoradores (`config`, `prisma`, `requireAuth`, `request.auth`) están tipados
+  en `src/fastify.d.ts`.
+- Errores: `AppError` (status + código + mensaje), `ZodError` → 400
+  `VALIDATION_ERROR`, errores conocidos de Prisma (`P2002` → 409, `P2025` → 404,
+  `P2003` → 409), errores 4xx de Fastify y `INTERNAL_ERROR` genérico para el resto.
+  Formato único: `{ "error": { "code": "...", "message": "..." } }`.
+
+### Endpoints (prefijo `/api/v1`)
+
+| Método y ruta                                                                       | Descripción                                                                                     |
+| ----------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `GET /health` (también `/api/v1/health`)                                            | Health check para Render.                                                                       |
+| `POST /auth/register` · `POST /auth/login` · `POST /auth/logout`                    | Sesión (201/200/204). Login rota cookie. Rate limit 20/min.                                     |
+| `GET /auth/me`                                                                      | `SessionResponse` o 401.                                                                        |
+| `POST /auth/change-password`                                                        | Revoca todas las sesiones y emite una nueva.                                                    |
+| `GET /profile` · `PATCH /profile`                                                   | Perfil (ingreso, frecuencia, regla). `PATCH` devuelve `SessionResponse`.                        |
+| `POST /onboarding/complete`                                                         | Crea/actualiza perfil, fijos iniciales y primera meta.                                          |
+| `GET/POST /categories` · `PATCH/DELETE /categories/:id`                             | Categorías; `?month=` añade `spentThisMonthCents`; DELETE 409 `CATEGORY_IN_USE`.                |
+| `GET/POST /fixed-expenses` · `PATCH/DELETE /fixed-expenses/:id`                     | Fijos; `?month=` añade `paidThisMonth`, `paidTransactionId`, `paidDate`.                        |
+| `GET/POST /transactions` · `GET/PATCH/DELETE /transactions/:id`                     | Listado paginado (`month`, `from`, `to`, `type`, `bucket`, `categoryId`, `q`, `page`, `limit`). |
+| `POST /transactions` con `fixedExpenseId`                                           | Paga un gasto fijo (un solo pago por mes y fijo).                                               |
+| `GET /budget/status?month=`                                                         | `{ status, goals, byCategory, fixedExpenses }`.                                                 |
+| `GET/POST /goals` · `GET/PATCH/DELETE /goals/:id`                                   | Metas (`status` opcional; por defecto no archivadas).                                           |
+| `POST /goals/:id/contributions` · `DELETE /goals/:id/contributions/:contributionId` | Aportes (el POST devuelve la meta actualizada).                                                 |
+| `GET /reports/monthly?months=6&endMonth=`                                           | Historial de 1 a 24 meses.                                                                      |
+
+### Persistencia (Prisma)
+
+`User` → `Session`, `Profile` (1‑1), `Category`, `FixedExpense`, `Transaction`,
+`Goal` → `GoalContribution`. Convenciones:
+
+- Dinero en `Int` (centavos), fechas de negocio en `DATE`, enums de PostgreSQL para
+  sobre, tipo de categoría/movimiento, frecuencia, modo de regla y estado de meta.
+- `Transaction.bucket` es la instantánea del sobre; `Transaction.fixedExpenseId`
+  enlaza el pago de un fijo (`onDelete: SetNull`).
+- `Category` única por `(userId, type, name)`; `FixedExpense.category` y
+  `Transaction.category` con `onDelete: Restrict` (la API valida antes y devuelve
+  `CATEGORY_IN_USE`).
+- Todas las consultas de negocio filtran por `userId`.
+
+## Web (`apps/web`)
+
+- **Enrutado** (`src/App.tsx`): `/login` (público; redirige si hay sesión),
+  `/onboarding` (solo sesión sin completar), y bajo `RequireAuth` + `AppLayout`:
+  `/`, `/movimientos`, `/presupuesto`, `/ahorro`, `/reportes`, `/ajustes` (con
+  `?tab=perfil|regla|categorias|apariencia|seguridad`). `*` → 404.
+  Las pantallas internas se cargan con `React.lazy` + `Suspense`.
+- **Estado del servidor:** React Query (`lib/queries.ts`) con `staleTime` de 30 s,
+  reintentos solo para errores de red/5xx y claves `qk.*`. Las mutaciones invalidan
+  las consultas afectadas (presupuesto, metas, transacciones, categorías…).
+- **Sesión:** `useSession()` consulta `GET /auth/me`; un 401 significa "sin sesión"
+  y los guards redirigen conservando `location.state.from` para volver tras login.
+- **Diseño:** tokens CSS en `src/index.css` (canvas, surface, ink, muted, line,
+  colores por sobre), tema oscuro con la clase `.dark` en `<html>` (sin destello
+  gracias a un script inline en `index.html`) y utilidades de componente (`.card`,
+  `.btn`, `.field`, `.chip`, `.tabular`…). `cn()` usa `tailwind-merge`.
+- **Layout** (`components/AppLayout.tsx`): sidebar en escritorio (`lg+`), barra
+  superior y navegación inferior en móvil, botón flotante "Nuevo movimiento",
+  aviso de conexión perdida (`online`/`offline`), scroll al inicio al cambiar de
+  ruta y host del `TransactionSheet` para el alta rápida desde cualquier pantalla.
+- **Gráficas:** propias con CSS/SVG (`components/charts.tsx`): anillo de sobres,
+  columnas mensuales y línea de tasa de ahorro. Sin librería de gráficas.
+- **PWA:** `vite-plugin-pwa` con `generateSW` + Workbox (precache del shell, fuente
+  Manrope y assets; `autoUpdate`; fallback de navegación a `index.html` excepto
+  `/api/*`). Las respuestas de la API **no se cachean** para no persistir datos
+  financieros en el navegador. Con la app instalada y sin red se muestra el shell y
+  el aviso de offline; las acciones requieren conexión.
+- **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
+  icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
+  respetado desde CSS, `viewport-fit=cover` y utilidad `.safe-bottom`.
+
+## Seguridad (resumen)
+
+Ver [ADR 0004](adr/0004-sesiones-opacas-httponly.md). Puntos clave: cookie httpOnly
+`SameSite=Lax` + `Secure` en producción, token opaco con hash SHA-256 en base de
+datos, rotación en login, sesión deslizante de 30 días, Argon2id, revocación total
+al cambiar contraseña, verificación de `Origin` en mutaciones, CORS con allowlist,
+helmet, rate limit global y estricto en auth, cuerpo máximo de 100 KB, y respuestas
+de error sin detalles internos.
+
+## Entornos y despliegue
+
+| Entorno    | Base de datos                                                                         | API                                      | Web                                                              |
+| ---------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
+| Local      | PostgreSQL embebido (`pnpm db:local`, puerto 5433) o `docker compose up -d db` (5432) | `pnpm --filter @quincena/api dev` (3000) | `pnpm --filter @quincena/web dev` (5173)                         |
+| Pruebas    | PostgreSQL embebido propio (puerto 55433, base recreada por corrida)                  | `app.inject()` (sin puerto)              | —                                                                |
+| Producción | Neon PostgreSQL                                                                       | Render (Docker, `apps/api/Dockerfile`)   | Vercel (raíz del repo, `vercel.json`, rewrite `/api/*` → Render) |
+
+El contenedor de la API ejecuta `prisma migrate deploy` al arrancar y luego
+`node dist/index.js`. Variables de la API: `DATABASE_URL`, `APP_ORIGIN`,
+`NODE_ENV=production`, `COOKIE_SECURE=true`, `SESSION_TTL_DAYS`, `LOG_LEVEL`,
+`PORT` (lo inyecta Render). La web no necesita variables de entorno: la URL de la
+API vive en el rewrite de `vercel.json` (raíz del repo).
+
+## Pruebas
+
+- **`packages/shared`** (Vitest, 142 pruebas): reglas, reparto, viabilidad, motor
+  (mes en curso/pasado/futuro, reservas, ahorro, alertas, sugerencias, salud),
+  simulador, metas, quincenas, dinero, fechas y esquemas Zod.
+- **`apps/api`** (Vitest + `app.inject()`, 77 pruebas): auth y sesiones, perfil,
+  onboarding, categorías, gastos fijos, movimientos (incluye pagos de fijos,
+  validaciones y aislamiento entre usuarios), presupuesto, metas y reportes.
+  `globalSetup` levanta PostgreSQL embebido, recrea `quincena_test` y aplica las
+  migraciones reales; las pruebas no necesitan Docker.
+- **Web:** `tsc --noEmit` + `vite build` (incluye generación del service worker).
+- **Lint:** ESLint 9 flat config (TypeScript + reglas clásicas de React Hooks).
+
+## Decisiones relacionadas
+
+- [ADR 0001 — Monorepo y motor compartido](adr/0001-monorepo-y-motor-compartido.md)
+- [ADR 0002 — Dinero en centavos enteros](adr/0002-dinero-en-centavos-enteros.md)
+- [ADR 0003 — Regla 50/30/20 y diagnóstico](adr/0003-regla-50-30-20-y-diagnostico.md)
+- [ADR 0004 — Sesiones opacas httpOnly](adr/0004-sesiones-opacas-httponly.md)
+- [ADR 0005 — Mes calendario y quincenas](adr/0005-mes-calendario-y-quincenas.md)
+- [ADR 0006 — Gastos compartidos fuera de la v1](adr/0006-gastos-compartidos-fuera-de-v1.md)
+- [Reglas de negocio](business-rules.md)

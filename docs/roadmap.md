@@ -1,0 +1,121 @@
+# Roadmap — Quincena (plan relajado de 10 semanas)
+
+Objetivo: llevar a Quincena de idea a **v1 desplegable y pulida** en 10 semanas a
+ritmo relajado, priorizando (1) lógica financiera correcta, (2) UX/UI pulida,
+(3) arquitectura limpia y (4) app funcionando desplegada. El alcance de la v1 se
+cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-de-v1.md)).
+
+## Semanas
+
+### Semana 1 — Producto y base del monorepo ✅
+
+- Investigación del contexto: pesos dominicanos (DOP), salario quincenal típico
+  (15 y último día), deducciones de nómina (AFP, SFS, ISR), alquileres en Santo
+  Domingo y por qué el 50/30/20 estricto no siempre cabe.
+- Definición de la regla 50/30/20 de Quincena, alcance v1, fuera de alcance (v2) y
+  flujos principales (onboarding, registro rápido, presupuesto, ahorro, reportes).
+- Monorepo pnpm (`shared`, `api`, `web`), TypeScript estricto, Prettier, ESLint,
+  scripts raíz y decisiones base (centavos enteros, fechas `YYYY-MM-DD`).
+
+### Semana 2 — Motor 50/30/20 con pruebas primero ✅
+
+- `money`, `dates`, `schedule`, `rule` y `engine` en `packages/shared`.
+- Interpretación de la regla: ingreso base, reservas de fijos, ahorro como uso del
+  sobre, proyección, estados, alertas, sugerencias y salud financiera.
+- `feasibilityCheck` (regla sugerida: subir necesidades, recortar deseos primero,
+  proteger ahorro ≥ 20 %) y `simulateWhatIf`.
+- Suite unitaria del paquete (8 archivos, 142 pruebas).
+
+### Semana 3 — API: cimientos, datos y sesiones ✅
+
+- Fastify 5 + Prisma 6 + PostgreSQL; esquema y primera migración.
+- PostgreSQL embebido para desarrollo (`pnpm db:local`) y para pruebas.
+- Sesiones opacas en cookie httpOnly (hash SHA-256, sliding 30 días, rotación en
+  login, revocación), Argon2id, verificación de `Origin`, CORS, helmet, rate limit.
+- Endpoints de auth, perfil y onboarding; manejo de errores uniforme.
+
+### Semana 4 — API de negocio ✅
+
+- Categorías (predeterminadas + propias, unicidad, protección de borrado).
+- Gastos fijos y su pago mediante movimientos vinculados (un pago por mes).
+- Movimientos: CRUD, filtros, búsqueda, paginación, snapshot de sobre.
+- Presupuesto (`/budget/status`), metas y aportes, reportes mensuales.
+- Pruebas de integración de toda la API (77 pruebas) y seed con 6 meses de ejemplo.
+
+### Semana 5 — Sistema de diseño y shell de la PWA ✅
+
+- Tokens de color claro/oscuro, tipografía Manrope, utilidades de componente y
+  animaciones; modo oscuro sin destello.
+- Componentes base (botones, campos, modales, diálogos de confirmación, toasts,
+  segmented, barras de progreso, skeletons, estados vacíos/error).
+- `AppLayout` responsive (sidebar escritorio; barra superior + navegación inferior +
+  FAB en móvil), aviso de offline, alta rápida de movimientos.
+- Configuración PWA: manifest, iconos, Workbox, precache selectivo sin cachear API.
+
+### Semana 6 — Entrada y onboarding ✅
+
+- Login / registro con panel de marca, cuenta demo en un clic y retorno a la ruta
+  original.
+- Onboarding en 5 pasos: ingreso y ciclo de pago → gastos fijos frecuentes →
+  diagnóstico de viabilidad en vivo (con regla sugerida) → plan en tres sobres →
+  primera meta de ahorro.
+- Creación inicial consistente vía `POST /onboarding/complete`.
+
+### Semana 7 — Tablero, movimientos y presupuesto ✅
+
+- Tablero: saludo contextual, anillo de sobres, "Puedes gastar hoy", alertas y
+  sugerencias, metas, últimos movimientos y fijos por pagar.
+- Movimientos: navegación por mes, filtros por tipo y sobre, búsqueda con debounce,
+  lista infinita agrupada por día, edición y eliminación.
+- Presupuesto: regla e ingreso, ciclo/quincena, tarjetas por sobre, desglose por
+  categoría, gestión de fijos (pagar, deshacer, editar, activar/pausar).
+
+### Semana 8 — Ahorro, reportes y simulador ✅
+
+- Metas: crear/editar/archivar, aportes, historial desplegable, eliminar aportes,
+  sugerencia de aporte mensual y fondo de emergencia sugerido.
+- Reportes: rangos de 6 y 12 meses, KPIs, gráficas propias (CSS/SVG) de gasto por
+  sobre y tasa de ahorro, detalle mensual por sobre y categoría.
+- Simulador "¿Y si…?": recortes en necesidades/deseos, horizonte 6/12/24 meses,
+  comparación base vs. escenario.
+
+### Semana 9 — Ajustes y pulido ✅
+
+- Ajustes con pestañas enlazables (`?tab=`): perfil, regla 50/30/20 con
+  diagnóstico en vivo, categorías (gastos por sobre e ingresos), apariencia y
+  seguridad (cambio de contraseña, datos de cuenta, cerrar sesión).
+- Pulido: estados vacíos con llamada a la acción, errores con reintento, skeletons,
+  toasts, foco visible, `prefers-reduced-motion`, textos claros en es-DO, revisión
+  de desbordes horizontales en móvil.
+- Pruebas manuales del flujo completo en navegador (registro → onboarding →
+  operaciones → ajustes → cierre de sesión).
+
+### Semana 10 — Calidad, despliegue y documentación ✅
+
+- CI en GitHub Actions: instalación congelada, build de shared, pruebas de shared y
+  API, lint, build/typecheck de la web.
+- Contenedor de la API (`apps/api/Dockerfile`) con migraciones al arrancar y
+  blueprint de Render (`render.yaml`); rewrite para Vercel (`vercel.json`).
+- Documentación: README en español, ADRs, reglas de negocio, arquitectura y este
+  roadmap.
+- Revisión final: `pnpm install`, builds, pruebas, lint y commit inicial.
+
+> **Despliegue real:** los artefactos de despliegue están listos en el repo. Para
+> publicarlo solo faltan las cuentas y credenciales (Neon, Render y Vercel) y pegar
+> la URL resultante de Render en el rewrite de `vercel.json`. Ver el
+> README.
+
+## Después de la v1 (backlog priorizado)
+
+| Prioridad | Idea                                    | Notas                                                                                                                    |
+| --------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| Alta      | **Gastos compartidos (v2)**             | Grupos, división por partes/porcentajes, "me deben / debo", liquidaciones. Tu parte entra al sobre como un gasto normal. |
+| Alta      | **Recordatorios de gastos fijos**       | Notificaciones push (Web Push) unos días antes del vencimiento, con botón para pagar.                                    |
+| Media     | **Presupuestos por categoría**          | Límites opcionales dentro de cada sobre (p. ej. tope mensual de delivery) con alertas propias.                           |
+| Media     | **Modo offline de escritura**           | Cola local (IndexedDB) de movimientos creados sin conexión y sincronización con resolución de conflictos.                |
+| Media     | **Pruebas E2E**                         | Playwright: registro, onboarding, alta de gasto, pago de fijo, aporte a meta y reportes.                                 |
+| Media     | **Importar estados de cuenta**          | CSV/OFX de bancos dominicanos y tarjetas para categorizar gastos masivamente.                                            |
+| Baja      | **Metas con fecha y Rhythms de ahorro** | Aportes automáticos sugeridos por quincena, "redondeo" de gastos al ahorro.                                              |
+| Baja      | **Biometría / Passkeys**                | WebAuthn como alternativa a la contraseña.                                                                               |
+| Baja      | **Internacionalización**                | Inglés y otros mercados (DOP → moneda configurable).                                                                     |
+| Baja      | **Tema del sistema automático**         | Opción "seguir al sistema" además de claro/oscuro.                                                                       |

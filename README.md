@@ -1,0 +1,361 @@
+# Quincena
+
+**Tu sueldo en tres sobres.** Una PWA de finanzas personales que aplica la regla
+**50/30/20** al día a día de jóvenes que viven solos en República Dominicana:
+pesos dominicanos (RD$), salario quincenal y gastos fijos que no siempre caben en
+el 50 % de Necesidades.
+
+> React 19 · Vite 7 · Tailwind CSS 4 · Fastify 5 · Prisma 6 · PostgreSQL · TypeScript · PWA
+
+<p>
+  <img src="docs/screenshots/inicio.png" width="270" alt="Tablero: tu mes en tres sobres, disponible del mes, puedes gastar hoy y alertas" />
+  <img src="docs/screenshots/presupuesto.png" width="270" alt="Presupuesto: regla de reparto, ciclo de cobro quincenal y sobres" />
+  <img src="docs/screenshots/ahorro.png" width="270" alt="Ahorro: sobre de ahorro del mes y metas" />
+</p>
+<p>
+  <img src="docs/screenshots/reportes.png" width="270" alt="Reportes: KPIs, gasto por sobre y tasa de ahorro" />
+  <img src="docs/screenshots/movimientos.png" width="270" alt="Movimientos: lista agrupada por día con filtros y búsqueda" />
+  <img src="docs/screenshots/ajustes-regla.png" width="270" alt="Ajustes: regla 50/30/20 editable con diagnóstico de viabilidad" />
+</p>
+
+## Demo
+
+- **En vivo:** _pendiente de desplegar — sigue los pasos de [Despliegue](#despliegue) y coloca aquí tu URL de Vercel._
+- **Cuenta demo local (incluida en el seed):**
+  - Correo: `demo@quincena.app`
+  - Contraseña: `demo1234`
+  - En la pantalla de login también puedes pulsar **«Probar con la cuenta demo»**.
+
+La cuenta demo (Ana, RD$ 52,000 netos al mes, pago quincenal los días 15 y fin de
+mes) trae 6 meses de movimientos realistas, 5 gastos fijos de necesidad, 2 metas de
+ahorro (fondo de emergencia y viaje) y categorías propias para que el tablero y los
+reportes se vean desde el primer clic.
+
+## El problema
+
+Las apps de gastos suelen decirte **en qué** gastaste, no **cuánto deberías** gastar
+en cada cosa. Y las reglas genéricas ignoran dos realidades dominicanas:
+
+1. Buena parte de los salarios se cobran **quincenalmente** (día 15 y último día).
+2. En Santo Domingo, alquiler + servicios + transporte fácilmente superan la mitad
+   del sueldo de alguien que vive solo.
+
+Quincena convierte tu ingreso neto mensual en **tres sobres** —Necesidades, Deseos
+y Ahorro y deudas— y te dice, con tus números reales, cuánto llevas en cada uno,
+cuánto puedes gastar hoy y qué hacer si tu regla no cabe.
+
+## La regla 50/30/20 de Quincena
+
+| Sobre               | % por defecto | Qué entra                                                                                |
+| ------------------- | ------------- | ---------------------------------------------------------------------------------------- |
+| **Necesidades**     | 50 %          | Vivienda, servicios, supermercado, transporte, salud, seguros, cuotas mínimas de deudas. |
+| **Deseos**          | 30 %          | Delivery, salidas, streaming, ropa, viajes, hobbies. Sin culpa, dentro del 30 %.         |
+| **Ahorro y deudas** | 20 %          | Aportes a metas de ahorro, fondo de emergencia y pagos extra a deudas.                   |
+
+Lo que hace propia a la lógica financiera:
+
+- **Ingreso base adaptable.** En el mes en curso se presupuesta con
+  `max(ingreso esperado del perfil, ingresos ya registrados)`: si aún no cobras, se
+  usan tus sobres esperados; si entra un bono o freelance, los sobres crecen.
+- **Gastos fijos reservados.** Un fijo activo sin pagar ya está **apartado** dentro
+  de su sobre (`committedCents`): no es dinero gastado, pero reduce tu disponible y
+  cuenta para el % usado. Pagarlo crea un movimiento vinculado; se permite un solo
+  pago por fijo y mes.
+- **El ahorro nunca se marca en rojo.** Si aportaste menos de lo previsto, queda
+  «En observación» (`WATCH`), con una alerta y una sugerencia de cuánto apartar. En
+  el mes en curso se compara contra el ritmo esperado según lo cobrado
+  (`asignado × min(1, recibido / base) × 0.8`), no contra el 100 % del mes.
+- **Semáforo con proyección.** Necesidades y Deseos pasan a «Ojo» (`WATCH`) en el
+  mes en curso al 80 % usado o si la proyección al cierre supera el sobre. En meses
+  cerrados, terminar dentro del sobre es haber cumplido. Salud general:
+  `GOOD` / `AT_RISK` / `CRITICAL`.
+- **Diagnóstico de viabilidad (`feasibilityCheck`).** Si tus fijos de necesidad no
+  caben en el 50 %, Quincena calcula una **regla sugerida**: sube Necesidades justo
+  lo necesario, recorta **primero Deseos** y **protege el ahorro en ≥ 20 %** siempre
+  que sea posible. Si los fijos superan tu ingreso, lo dice de frente. La regla solo
+  se guarda como `ADJUSTED` si difiere de 50/30/20; el botón «Restablecer 50/30/20»
+  la devuelve a `STRICT`.
+- **Lectura quincenal.** El cálculo oficial es mensual, pero la interfaz muestra la
+  quincena en curso, los días que quedan del ciclo de cobro y la referencia de cada
+  sobre por quincena (mitad del sobre).
+- **«Puedes gastar hoy».** Reparte lo disponible de Necesidades y Deseos entre los
+  días que quedan del mes, descontando ya los fijos reservados.
+- **Simulador «¿Y si…?».** Proyecta cuánto ahorrarías recortando Necesidades y/o
+  Deseos a 6, 12 o 24 meses. Se calcula en el navegador con el mismo motor.
+
+Las reglas completas, con fórmulas y códigos de alerta, están en
+[`docs/business-rules.md`](docs/business-rules.md).
+
+## Funcionalidades
+
+- **Onboarding en 5 pasos:** ingreso y ciclo de pago → gastos fijos frecuentes →
+  diagnóstico de viabilidad en vivo → plan en tres sobres → primera meta de ahorro.
+- **Tablero:** saludo contextual, anillo de los tres sobres, «Puedes gastar hoy»,
+  alertas y sugerencias accionables, avance de metas, fijos por pagar y últimos
+  movimientos.
+- **Movimientos:** alta rápida desde cualquier pantalla (gasto, ingreso o aporte),
+  lista infinita agrupada por día, navegación por mes, filtros por tipo y sobre,
+  búsqueda con debounce, edición y eliminación. Pagar un gasto fijo desde el
+  movimiento lo deja vinculado al fijo.
+- **Presupuesto:** regla vigente, ingreso base y recibido, ciclo de cobro, tarjetas
+  por sobre con gasto, reservado, disponible y gasto diario seguro, desglose por
+  categoría y gestión de gastos fijos (pagar, deshacer pago, editar, pausar).
+- **Ahorro:** metas con monto, fecha límite opcional e icono; aportes con historial,
+  eliminación de aportes, sugerencia de aporte mensual para llegar a tiempo, fondo
+  de emergencia sugerido (3 meses de tus gastos fijos de necesidad) y archivado.
+- **Reportes:** rangos de 6 y 12 meses, KPIs del periodo, gasto vs. meta por sobre,
+  tasa de ahorro mes a mes, detalle mensual por sobre y categoría, y simulador
+  «¿Y si…?».
+- **Ajustes con pestañas enlazables (`?tab=`):** perfil, regla 50/30/20 con
+  diagnóstico en vivo, categorías (predeterminadas y propias por sobre), apariencia
+  (claro/oscuro) y seguridad (cambio de contraseña y cierre de sesión).
+- **PWA instalable:** manifest, iconos, service worker con precache del shell y
+  actualización automática. Las respuestas de la API **no** se cachean; sin conexión
+  se muestra el shell y un aviso, y las acciones requieren red.
+- **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
+  en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,
+  `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.
+
+## Stack y arquitectura
+
+| Capa                         | Tecnología                                                                      | Por qué                                                                        |
+| ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Motor financiero y contratos | TypeScript puro + Zod (`packages/shared`)                                       | Una sola fuente de verdad para API, web y pruebas; 142 pruebas unitarias.      |
+| API                          | Node 22 + Fastify 5 + Prisma 6 (`apps/api`)                                     | Rápido, tipado y explícito; validación Zod, DTOs y manejo de errores uniforme. |
+| Base de datos                | PostgreSQL (Neon en producción)                                                 | Dinero en centavos enteros (`Int`), fechas de negocio `DATE`, enums.           |
+| Web                          | React 19 + Vite 7 + Tailwind CSS 4 + TanStack Query + React Router (`apps/web`) | PWA ligera, caché de servidor clara y carga diferida por ruta.                 |
+| Pruebas                      | Vitest + `app.inject()` + PostgreSQL embebido                                   | Sin Docker ni base externa para correr la suite completa.                      |
+| Despliegue                   | Render (API en Docker) + Vercel (web) + Neon                                    | Cookies first-party vía rewrite `/api/*`.                                      |
+
+```
+┌──────────────────────── Navegador (PWA) ────────────────────────┐
+│  apps/web · React 19 + Vite + Tailwind + React Query + Router   │
+│   pantallas ──▶ lib/queries.ts ──▶ lib/api.ts (fetch, cookies)  │
+└───────────────┬─────────────────────────────────┬───────────────┘
+                │ importa el motor               │ /api/v1/*  (mismo origen)
+                ▼                                 ▼
+     ┌─────────────────────┐          ┌──────────────────────────┐
+     │ packages/shared     │◀────────▶│ apps/api · Fastify 5     │
+     │ motor 50/30/20 puro │ contratos│ rutas → servicios → lib  │
+     │ Zod + DTOs + utils  │          │ Prisma 6                 │
+     └─────────────────────┘          └────────────┬─────────────┘
+                                                   │ SQL
+                                                   ▼
+                                        ┌──────────────────────┐
+                                        │ PostgreSQL           │
+                                        └──────────────────────┘
+```
+
+- En desarrollo, Vite hace proxy de `/api` a la API (`http://localhost:3000`).
+- En producción, Vercel sirve la web y reescribe `/api/*` hacia Render, así la
+  cookie de sesión es _first-party_ del dominio de la web.
+
+```
+apps/
+  api/      Fastify 5 + Prisma 6 + PostgreSQL (rutas, servicios, lib, tests, Dockerfile)
+  web/      React 19 + Vite 7 + Tailwind 4 (pages, components, lib, PWA)
+packages/
+  shared/   money, dates, schedule, rule (feasibilityCheck), engine, simulate, goals,
+            defaults, schemas Zod y DTOs
+docs/       arquitectura, reglas de negocio, roadmap, ADRs y capturas
+```
+
+Más detalle en [`docs/architecture.md`](docs/architecture.md).
+
+## Seguridad
+
+- **Sesiones opacas:** cookie `httpOnly` + `SameSite=Lax` (+ `Secure` en
+  producción) con token aleatorio; en la base de datos solo se guarda su hash
+  SHA-256. Sesión deslizante de 30 días, rotación del token en login y revocación
+  total al cambiar la contraseña.
+- **Contraseñas con Argon2id** (`@node-rs/argon2`); en login con correo inexistente
+  se verifica un hash dummy para no filtrar qué cuentas existen.
+- **CSRF:** las peticiones mutantes con cabecera `Origin` deben venir de un origen
+  permitido (`APP_ORIGIN`); CORS con `credentials` y la misma allowlist.
+- **Rate limiting:** 300 req/min global y 20 req/min en `/auth/*`; helmet; cuerpo
+  máximo de 100 KB; respuestas de error sin detalles internos.
+- **Validación y aislamiento:** todos los cuerpos y queries pasan por Zod; cada
+  consulta de negocio filtra por `userId` (un recurso ajeno responde 404).
+
+Ver [ADR 0004](docs/adr/0004-sesiones-opacas-httponly.md).
+
+## Cómo ejecutarlo en local
+
+**Requisitos:** Node.js 22 o superior y pnpm 12 (`corepack enable`). No necesitas
+Docker ni instalar PostgreSQL: el proyecto levanta un **PostgreSQL embebido** en el
+puerto 5433 con sus datos en `.data/pg` (ignorado por git).
+
+```powershell
+pnpm install
+# Crea la configuración local a partir del ejemplo:
+Copy-Item apps/api/.env.example apps/api/.env   # macOS/Linux: cp apps/api/.env.example apps/api/.env
+pnpm db:generate
+pnpm dev
+```
+
+`pnpm dev` compila `@quincena/shared` y levanta a la vez el PostgreSQL embebido
+(`:5433`), el motor en modo watch, la API (`:3000`) y la web (`:5173`). Espera a ver
+`[db] PostgreSQL listo` y, **la primera vez**, en otra terminal:
+
+```powershell
+pnpm db:deploy
+pnpm db:seed
+```
+
+Luego abre <http://localhost:5173> e inicia sesión con la cuenta demo (o pulsa
+«Probar con la cuenta demo»). Para detener todo, `Ctrl+C` en ambas terminales.
+
+<details>
+<summary>Alternativa: PostgreSQL propio con Docker</summary>
+
+```powershell
+docker compose up -d db
+# apps/api/.env → DATABASE_URL="postgresql://postgres:password@localhost:5432/quincena?schema=public"
+pnpm db:deploy
+pnpm db:seed
+pnpm dev   # (puedes omitir db:local si ya tienes el PostgreSQL de Docker)
+```
+
+</details>
+
+### Variables de entorno (API)
+
+Todas viven en `apps/api/.env` (ver `apps/api/.env.example`). La web no necesita
+variables: en desarrollo usa el proxy de Vite y en producción el rewrite de
+`vercel.json`.
+
+| Variable              | Por defecto               | Descripción                                                                    |
+| --------------------- | ------------------------- | ------------------------------------------------------------------------------ |
+| `DATABASE_URL`        | — (obligatoria)           | Cadena de conexión PostgreSQL.                                                 |
+| `PORT`                | `3000`                    | Puerto HTTP de la API.                                                         |
+| `HOST`                | `0.0.0.0`                 | Interfaz de escucha.                                                           |
+| `NODE_ENV`            | `development`             | `development` \| `test` \| `production`.                                       |
+| `APP_ORIGIN`          | `http://localhost:5173`   | Orígenes permitidos para CORS y verificación de `Origin` (separados por coma). |
+| `COOKIE_SECURE`       | `true` en producción      | Fuerza cookies solo por HTTPS.                                                 |
+| `COOKIE_DOMAIN`       | vacío                     | Dominio opcional de la cookie.                                                 |
+| `SESSION_TTL_DAYS`    | `30`                      | Duración de la sesión deslizante en días.                                      |
+| `LOG_LEVEL`           | `info` (`silent` en test) | Nivel de logs de Pino.                                                         |
+| `RATE_LIMIT_DISABLED` | `false`                   | Solo para pruebas: desactiva el rate limit.                                    |
+
+### Scripts de la raíz
+
+| Script                              | Qué hace                                                           |
+| ----------------------------------- | ------------------------------------------------------------------ |
+| `pnpm dev`                          | Compila `shared` y levanta DB embebida + shared watch + API + web. |
+| `pnpm dev:api`                      | Solo DB embebida + API (útil si la web corre aparte).              |
+| `pnpm db:local`                     | PostgreSQL embebido en `:5433` (datos en `.data/pg`).              |
+| `pnpm db:generate`                  | Genera el cliente Prisma.                                          |
+| `pnpm db:deploy`                    | Aplica las migraciones pendientes.                                 |
+| `pnpm db:migrate`                   | Crea una migración nueva en desarrollo.                            |
+| `pnpm db:seed`                      | (Re)crea la cuenta demo con 6 meses de datos.                      |
+| `pnpm test`                         | Compila `shared` y corre todas las pruebas (shared + API).         |
+| `pnpm test:unit`                    | Solo las pruebas del motor 50/30/20.                               |
+| `pnpm typecheck`                    | `tsc --noEmit` en todo el monorepo.                                |
+| `pnpm lint`                         | ESLint 9 (flat config) en todo el monorepo.                        |
+| `pnpm build`                        | Build de producción de los tres paquetes.                          |
+| `pnpm format` / `pnpm format:check` | Prettier.                                                          |
+
+## Pruebas y calidad
+
+```powershell
+pnpm test         # 142 pruebas del motor (shared) + 77 de integración (API)
+pnpm typecheck
+pnpm lint
+pnpm build
+```
+
+- **`packages/shared`** (142 pruebas): dinero en centavos, fechas y zonas horarias,
+  quincenas, regla y reparto, `feasibilityCheck`, motor 50/30/20 (mes en curso,
+  pasado y futuro; reservas de fijos; ahorro; alertas; sugerencias; salud),
+  simulador, metas y esquemas Zod.
+- **`apps/api`** (77 pruebas de integración con `app.inject()`): auth, sesiones y
+  CSRF, perfil y onboarding, categorías, gastos fijos, movimientos (incluido el pago
+  de fijos y el aislamiento entre usuarios), presupuesto, metas, aportes y reportes.
+  El `globalSetup` de Vitest levanta su propio PostgreSQL embebido en `:55433`,
+  recrea `quincena_test` y aplica las migraciones reales; no requiere Docker.
+- **Web:** `tsc --noEmit` + `vite build` (incluye la generación del service worker).
+- **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre instalación
+  congelada, generación de Prisma, build de shared, pruebas, lint, build de la web y
+  typecheck en cada push y pull request a `main`.
+
+Flujo verificado en navegador: registro → onboarding completo de 5 pasos → tablero;
+alta, edición y borrado de movimientos; creación y borrado de categorías; regla con
+diagnóstico y regla sugerida; cambio de tema; cierre de sesión.
+
+## API REST (resumen)
+
+Prefijo `/api/v1`. Errores uniformes: `{ "error": { "code": "...", "message": "..." } }`.
+La lista completa con parámetros está en
+[`docs/architecture.md#endpoints-prefijo-apiv1`](docs/architecture.md#endpoints-prefijo-apiv1).
+
+| Recurso             | Endpoints                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Salud               | `GET /health` (también fuera de `/api/v1`)                                                                                           |
+| Auth                | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`                         |
+| Perfil y onboarding | `GET/PATCH /profile`, `POST /onboarding/complete`                                                                                    |
+| Categorías          | `GET/POST /categories`, `PATCH/DELETE /categories/:id`                                                                               |
+| Gastos fijos        | `GET/POST /fixed-expenses`, `PATCH/DELETE /fixed-expenses/:id`                                                                       |
+| Movimientos         | `GET/POST /transactions`, `GET/PATCH/DELETE /transactions/:id`                                                                       |
+| Presupuesto         | `GET /budget/status?month=YYYY-MM`                                                                                                   |
+| Metas               | `GET/POST /goals`, `GET/PATCH/DELETE /goals/:id`, `POST /goals/:id/contributions`, `DELETE /goals/:id/contributions/:contributionId` |
+| Reportes            | `GET /reports/monthly?months=6&endMonth=YYYY-MM`                                                                                     |
+
+## Despliegue
+
+La topología recomendada es **Neon** (PostgreSQL) + **Render** (API en Docker) +
+**Vercel** (web). La configuración ya está en el repositorio.
+
+1. **Neon:** crea un proyecto y copia su cadena de conexión directa (añade
+   `?sslmode=require` si no viene incluida).
+2. **Render:** _New → Blueprint_ y selecciona el repositorio. Render detecta
+   [`render.yaml`](render.yaml) y construye `apps/api/Dockerfile` (contexto: raíz del
+   repo). Define:
+   - `DATABASE_URL`: la cadena de Neon.
+   - `APP_ORIGIN`: la URL pública de la web en Vercel (p. ej.
+     `https://quincena.vercel.app`; si usas dominio propio, separa los orígenes con
+     coma). Puedes ajustarla después de crear el proyecto en Vercel.
+   - El contenedor ejecuta `prisma migrate deploy` al arrancar y expone
+     `GET /api/v1/health` como health check.
+3. **Vercel:** importa el repositorio **sin cambiar el Root Directory** (raíz del
+   repo). [`vercel.json`](vercel.json) instala con pnpm, compila `shared` + `web`,
+   publica `apps/web/dist` y reescribe `/api/*` hacia
+   `https://quincena-api.onrender.com/api/*` (si tu servicio de Render tiene otro
+   dominio, actualiza esa línea y vuelve a desplegar). Gracias al rewrite, la cookie
+   de sesión es first-party y `Secure` funciona sin configurar CORS adicional.
+4. **Cierra el círculo:** copia la URL que te dio Vercel en `APP_ORIGIN` de Render
+   (la API la usa para CORS y para validar `Origin` en peticiones mutantes).
+5. **Datos demo en producción (opcional):** desde la _Shell_ de Render en
+   `/app/apps/api`: `pnpm exec tsx prisma/seed.ts` (el seed es idempotente: recrea la
+   cuenta demo).
+
+Notas:
+
+- El plan gratuito de Render duerme el servicio tras un rato de inactividad; la
+  primera petición puede tardar ~50 s (la web muestra su estado de carga/error con
+  botón de reintento).
+- Para construir la imagen localmente: `docker build -f apps/api/Dockerfile -t quincena-api .`
+- La API no necesita la URL de la web en tiempo de build; todo se configura por
+  variables de entorno.
+
+## Documentación
+
+- [Arquitectura](docs/architecture.md) — capas, endpoints, persistencia, web y PWA.
+- [Reglas de negocio](docs/business-rules.md) — sobres, reservas, proyección,
+  alertas, viabilidad, metas, reportes y simulador.
+- [Roadmap de 10 semanas](docs/roadmap.md) — qué se construyó cada semana y backlog v2.
+- ADRs:
+  - [0001 — Monorepo pnpm con motor 50/30/20 compartido](docs/adr/0001-monorepo-y-motor-compartido.md)
+  - [0002 — Dinero en centavos enteros y fechas `YYYY-MM-DD`](docs/adr/0002-dinero-en-centavos-enteros.md)
+  - [0003 — Regla 50/30/20 estricta por defecto, flexible con diagnóstico](docs/adr/0003-regla-50-30-20-y-diagnostico.md)
+  - [0004 — Sesiones opacas en cookies httpOnly](docs/adr/0004-sesiones-opacas-httponly.md)
+  - [0005 — Periodo mensual calendario con lectura quincenal](docs/adr/0005-mes-calendario-y-quincenas.md)
+  - [0006 — Gastos compartidos fuera de la v1](docs/adr/0006-gastos-compartidos-fuera-de-v1.md)
+
+## Alcance y siguientes pasos
+
+La v1 cubre finanzas **personales**: registro, onboarding, presupuesto 50/30/20,
+gastos fijos, movimientos, metas de ahorro, reportes y simulador. Los **gastos
+compartidos** (compañeros de piso, pareja) quedaron fuera a propósito para priorizar
+la lógica financiera y la experiencia; están planificados para la v2 junto con
+recordatorios de gastos fijos, presupuestos por categoría, escritura offline y
+pruebas E2E. Ver [`docs/roadmap.md`](docs/roadmap.md).

@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /$
+Disallow: /movimientos
+Disallow: /presupuesto
+Disallow: /ahorro
+Disallow: /reportes
+Disallow: /ajustes
+Disallow: /onboarding
+Disallow: /api/

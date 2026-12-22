@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+.data/
+.env
+.env.local
+*.log
+.DS_Store
+Thumbs.db
+.vite/
+playwright-report/
+test-results/
+apps/web/dev-dist/
+*.tsbuildinfo

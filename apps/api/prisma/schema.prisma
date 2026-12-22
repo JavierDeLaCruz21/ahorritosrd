@@ -1,0 +1,195 @@
+// Esquema de datos de Quincena.
+// Convenciones:
+//  - Todo el dinero se guarda en centavos enteros (Int). RD$ 1,234.56 = 123456.
+//  - Las fechas de negocio son DATE (sin hora): se leen/escriben como YYYY-MM-DD en UTC.
+//  - Cada tabla de negocio cuelga de User y se filtra siempre por userId.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Bucket {
+  NEEDS
+  WANTS
+  SAVINGS
+}
+
+enum CategoryType {
+  EXPENSE
+  INCOME
+}
+
+enum TransactionType {
+  INCOME
+  EXPENSE
+}
+
+enum IncomeType {
+  FIXED
+  VARIABLE
+}
+
+enum PayFrequency {
+  MONTHLY
+  SEMIMONTHLY
+}
+
+enum RuleMode {
+  STRICT
+  ADJUSTED
+}
+
+enum GoalStatus {
+  ACTIVE
+  COMPLETED
+  ARCHIVED
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  profile       Profile?
+  sessions      Session[]
+  categories    Category[]
+  fixedExpenses FixedExpense[]
+  transactions  Transaction[]
+  goals         Goal[]
+}
+
+model Session {
+  id         String   @id @default(cuid())
+  tokenHash  String   @unique
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime
+  createdAt  DateTime @default(now())
+  lastUsedAt DateTime @default(now())
+  userAgent  String?
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Profile {
+  id                    String       @id @default(cuid())
+  userId                String       @unique
+  user                  User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Ingreso neto mensual esperado, en centavos.
+  monthlyNetIncomeCents Int          @default(0)
+  incomeType            IncomeType   @default(FIXED)
+  frequency             PayFrequency @default(SEMIMONTHLY)
+  /// Primer día de pago (1-28) si la frecuencia es quincenal.
+  firstPayDay           Int          @default(15)
+  /// Regla en puntos básicos: 5000 + 3000 + 2000 = 10000 (50/30/20).
+  needsBps              Int          @default(5000)
+  wantsBps              Int          @default(3000)
+  savingsBps            Int          @default(2000)
+  ruleMode              RuleMode     @default(STRICT)
+  onboardingCompleted   Boolean      @default(false)
+  createdAt             DateTime     @default(now())
+  updatedAt             DateTime     @updatedAt
+}
+
+model Category {
+  id        String       @id @default(cuid())
+  userId    String
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String
+  type      CategoryType
+  /// Bolsillo 50/30/20 de las categorías de gasto. null en las de ingreso.
+  bucket    Bucket?
+  icon      String       @default("circle")
+  isSystem  Boolean      @default(false)
+  sortOrder Int          @default(0)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  transactions  Transaction[]
+  fixedExpenses FixedExpense[]
+
+  @@unique([userId, type, name])
+  @@index([userId])
+}
+
+model FixedExpense {
+  id          String   @id @default(cuid())
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  name        String
+  amountCents Int
+  /// Día de vencimiento (1-31). Si el mes es más corto se usa su último día.
+  dueDay      Int
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  transactions Transaction[]
+
+  @@index([userId])
+  @@index([categoryId])
+}
+
+model Transaction {
+  id             String          @id @default(cuid())
+  userId         String
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type           TransactionType
+  amountCents    Int
+  date           DateTime        @db.Date
+  note           String?
+  /// Instantánea del bolsillo al registrar el gasto (null en ingresos).
+  bucket         Bucket?
+  categoryId     String
+  category       Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  /// Si el gasto paga un gasto fijo, apunta a él. Al borrar el fijo queda null.
+  fixedExpenseId String?
+  fixedExpense   FixedExpense?   @relation(fields: [fixedExpenseId], references: [id], onDelete: SetNull)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([userId, date])
+  @@index([userId, type, date])
+  @@index([categoryId])
+  @@index([fixedExpenseId])
+}
+
+model Goal {
+  id            String             @id @default(cuid())
+  userId        String
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name          String
+  icon          String             @default("piggy-bank")
+  targetCents   Int
+  deadline      DateTime?          @db.Date
+  status        GoalStatus         @default(ACTIVE)
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  contributions GoalContribution[]
+
+  @@index([userId])
+}
+
+model GoalContribution {
+  id          String   @id @default(cuid())
+  goalId      String
+  goal        Goal     @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  amountCents Int
+  date        DateTime @db.Date
+  note        String?
+  createdAt   DateTime @default(now())
+
+  @@index([goalId, date])
+}

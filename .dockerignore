@@ -1,0 +1,20 @@
+# Contexto de build de la API (raíz del monorepo).
+**/node_modules
+**/dist
+**/coverage
+**/.data
+**/dev-dist
+**/*.log
+**/*.tsbuildinfo
+.git
+.github
+.data
+.env
+**/.env
+docs
+apps/web/public
+apps/web/src
+apps/web/scripts
+apps/web/index.html
+apps/web/vite.config.ts
+vercel.json

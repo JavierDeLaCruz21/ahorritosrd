@@ -1,0 +1,55 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    name: Tests, lint y build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar pnpm (versión de packageManager)
+        uses: pnpm/action-setup@v4
+
+      - name: Configurar Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Instalar dependencias
+        run: pnpm install --frozen-lockfile
+
+      - name: Generar cliente Prisma
+        run: pnpm --filter @quincena/api exec prisma generate
+
+      - name: Construir el paquete compartido
+        run: pnpm --filter @quincena/shared build
+
+      - name: Pruebas del motor 50/30/20 (shared)
+        run: pnpm --filter @quincena/shared test
+
+      - name: Pruebas de integración de la API
+        # Las pruebas levantan su propio PostgreSQL embebido y aplican migraciones reales.
+        run: pnpm --filter @quincena/api test
+
+      - name: Lint
+        run: pnpm lint
+
+      - name: Build de la web (incluye typecheck con tsc)
+        run: pnpm --filter @quincena/web build
+
+      - name: Typecheck de la API y shared
+        run: pnpm --filter @quincena/api typecheck && pnpm --filter @quincena/shared typecheck

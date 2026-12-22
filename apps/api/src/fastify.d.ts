@@ -1,0 +1,24 @@
+import type { FastifyReply } from 'fastify';
+import type { Profile, User } from '@prisma/client';
+import type { AppConfig } from './env';
+import type { Db } from './prisma';
+
+export interface AuthContext {
+  sessionId: string;
+  token: string;
+  user: Pick<User, 'id' | 'name' | 'email' | 'createdAt'>;
+  profile: Profile | null;
+  expiresAt: Date;
+}
+
+declare module 'fastify' {
+  interface FastifyInstance {
+    config: AppConfig;
+    prisma: Db;
+    requireAuth: (request: FastifyRequest, reply: FastifyReply) => Promise<void>;
+  }
+
+  interface FastifyRequest {
+    auth: AuthContext | null;
+  }
+}
