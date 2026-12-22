@@ -5,7 +5,7 @@
 
 ## Contexto
 
-La propuesta de Quincena es la regla **50 % Necesidades · 30 % Deseos · 20 % Ahorro
+La propuesta de AhorritosRD es la regla **50 % Necesidades · 30 % Deseos · 20 % Ahorro
 y deudas**. Pero en República Dominicana muchos jóvenes que viven solos destinan
 más de la mitad de su sueldo a alquiler, transporte y servicios. Si la app permite
 cambiar los porcentajes libremente desde el primer segundo, la regla se vuelve

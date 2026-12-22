@@ -1,4 +1,4 @@
-# Quincena
+# AhorritosRD
 
 **Tu sueldo en tres sobres.** Una PWA de finanzas personales que aplica la regla
 **50/30/20** al día a día de jóvenes que viven solos en República Dominicana:
@@ -22,7 +22,7 @@ el 50 % de Necesidades.
 
 - **En vivo:** _pendiente de desplegar — sigue los pasos de [Despliegue](#despliegue) y coloca aquí tu URL de Vercel._
 - **Cuenta demo local (incluida en el seed):**
-  - Correo: `demo@quincena.app`
+  - Correo: `demo@ahorritosrd.app`
   - Contraseña: `demo1234`
   - En la pantalla de login también puedes pulsar **«Probar con la cuenta demo»**.
 
@@ -40,11 +40,11 @@ en cada cosa. Y las reglas genéricas ignoran dos realidades dominicanas:
 2. En Santo Domingo, alquiler + servicios + transporte fácilmente superan la mitad
    del sueldo de alguien que vive solo.
 
-Quincena convierte tu ingreso neto mensual en **tres sobres** —Necesidades, Deseos
+AhorritosRD convierte tu ingreso neto mensual en **tres sobres** —Necesidades, Deseos
 y Ahorro y deudas— y te dice, con tus números reales, cuánto llevas en cada uno,
 cuánto puedes gastar hoy y qué hacer si tu regla no cabe.
 
-## La regla 50/30/20 de Quincena
+## La regla 50/30/20 de AhorritosRD
 
 | Sobre               | % por defecto | Qué entra                                                                                |
 | ------------------- | ------------- | ---------------------------------------------------------------------------------------- |
@@ -70,7 +70,7 @@ Lo que hace propia a la lógica financiera:
   cerrados, terminar dentro del sobre es haber cumplido. Salud general:
   `GOOD` / `AT_RISK` / `CRITICAL`.
 - **Diagnóstico de viabilidad (`feasibilityCheck`).** Si tus fijos de necesidad no
-  caben en el 50 %, Quincena calcula una **regla sugerida**: sube Necesidades justo
+  caben en el 50 %, AhorritosRD calcula una **regla sugerida**: sube Necesidades justo
   lo necesario, recorta **primero Deseos** y **protege el ahorro en ≥ 20 %** siempre
   que sea posible. Si los fijos superan tu ingreso, lo dice de frente. La regla solo
   se guarda como `ADJUSTED` si difiere de 50/30/20; el botón «Restablecer 50/30/20»
@@ -193,7 +193,7 @@ pnpm db:generate
 pnpm dev
 ```
 
-`pnpm dev` compila `@quincena/shared` y levanta a la vez el PostgreSQL embebido
+`pnpm dev` compila `@ahorritosrd/shared` y levanta a la vez el PostgreSQL embebido
 (`:5433`), el motor en modo watch, la API (`:3000`) y la web (`:5173`). Espera a ver
 `[db] PostgreSQL listo` y, **la primera vez**, en otra terminal:
 
@@ -210,7 +210,7 @@ Luego abre <http://localhost:5173> e inicia sesión con la cuenta demo (o pulsa
 
 ```powershell
 docker compose up -d db
-# apps/api/.env → DATABASE_URL="postgresql://postgres:password@localhost:5432/quincena?schema=public"
+# apps/api/.env → DATABASE_URL="postgresql://postgres:password@localhost:5432/ahorritosrd?schema=public"
 pnpm db:deploy
 pnpm db:seed
 pnpm dev   # (puedes omitir db:local si ya tienes el PostgreSQL de Docker)
@@ -272,7 +272,7 @@ pnpm build
   CSRF, perfil y onboarding, categorías, gastos fijos, movimientos (incluido el pago
   de fijos y el aislamiento entre usuarios), presupuesto, metas, aportes y reportes.
   El `globalSetup` de Vitest levanta su propio PostgreSQL embebido en `:55433`,
-  recrea `quincena_test` y aplica las migraciones reales; no requiere Docker.
+  recrea `ahorritosrd_test` y aplica las migraciones reales; no requiere Docker.
 - **Web:** `tsc --noEmit` + `vite build` (incluye la generación del service worker).
 - **CI:** [`.github/workflows/ci.yml`](.github/workflows/ci.yml) corre instalación
   congelada, generación de Prisma, build de shared, pruebas, lint, build de la web y
@@ -312,14 +312,14 @@ La topología recomendada es **Neon** (PostgreSQL) + **Render** (API en Docker) 
    repo). Define:
    - `DATABASE_URL`: la cadena de Neon.
    - `APP_ORIGIN`: la URL pública de la web en Vercel (p. ej.
-     `https://quincena.vercel.app`; si usas dominio propio, separa los orígenes con
+     `https://ahorritosrd.vercel.app`; si usas dominio propio, separa los orígenes con
      coma). Puedes ajustarla después de crear el proyecto en Vercel.
    - El contenedor ejecuta `prisma migrate deploy` al arrancar y expone
      `GET /api/v1/health` como health check.
 3. **Vercel:** importa el repositorio **sin cambiar el Root Directory** (raíz del
    repo). [`vercel.json`](vercel.json) instala con pnpm, compila `shared` + `web`,
    publica `apps/web/dist` y reescribe `/api/*` hacia
-   `https://quincena-api.onrender.com/api/*` (si tu servicio de Render tiene otro
+   `https://ahorritosrd-api.onrender.com/api/*` (si tu servicio de Render tiene otro
    dominio, actualiza esa línea y vuelve a desplegar). Gracias al rewrite, la cookie
    de sesión es first-party y `Secure` funciona sin configurar CORS adicional.
 4. **Cierra el círculo:** copia la URL que te dio Vercel en `APP_ORIGIN` de Render
@@ -333,7 +333,7 @@ Notas:
 - El plan gratuito de Render duerme el servicio tras un rato de inactividad; la
   primera petición puede tardar ~50 s (la web muestra su estado de carga/error con
   botón de reintento).
-- Para construir la imagen localmente: `docker build -f apps/api/Dockerfile -t quincena-api .`
+- Para construir la imagen localmente: `docker build -f apps/api/Dockerfile -t ahorritosrd-api .`
 - La API no necesita la URL de la web en tiempo de build; todo se configura por
   variables de entorno.
 

@@ -1,4 +1,4 @@
-// Esquema de datos de Quincena.
+// Esquema de datos de AhorritosRD.
 // Convenciones:
 //  - Todo el dinero se guarda en centavos enteros (Int). RD$ 1,234.56 = 123456.
 //  - Las fechas de negocio son DATE (sin hora): se leen/escriben como YYYY-MM-DD en UTC.

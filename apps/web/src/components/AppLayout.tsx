@@ -74,7 +74,7 @@ export function BrandLockup({ compact = false }: { compact?: boolean }) {
     <span className="inline-flex items-center gap-2.5">
       <BrandMark size={compact ? 30 : 34} />
       <span className="flex flex-col leading-none">
-        <span className="text-[17px] font-extrabold tracking-tight text-ink">Quincena</span>
+        <span className="text-[17px] font-extrabold tracking-tight text-ink">AhorritosRD</span>
         {!compact ? (
           <span className="mt-1 text-[10.5px] font-semibold tracking-wide text-muted uppercase">
             Tu sueldo en tres sobres
@@ -215,7 +215,7 @@ export function AppLayout() {
           <div className="mt-4 rounded-2xl border border-line bg-canvas p-3">
             <div className="flex items-center gap-2.5">
               <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-needs-soft text-sm font-extrabold text-needs-ink">
-                {(user?.name ?? 'Q').trim().charAt(0).toUpperCase()}
+                {(user?.name ?? 'A').trim().charAt(0).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-bold text-ink">{user?.name ?? 'Tu cuenta'}</p>

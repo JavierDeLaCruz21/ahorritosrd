@@ -4,7 +4,7 @@ import {
   type Bucket,
   type BucketStatusLevel,
   type HealthLevel,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 
 /** Color de cada sobre (variable CSS que respeta el tema claro/oscuro). */
 export const BUCKET_COLOR: Record<Bucket, string> = {

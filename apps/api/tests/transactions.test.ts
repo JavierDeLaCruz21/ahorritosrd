@@ -6,7 +6,7 @@ import {
   type ApiErrorBody,
   type TransactionDTO,
   type TransactionListResponse,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   auth,
@@ -399,7 +399,7 @@ describe('GET /api/v1/transactions (listado, filtros y paginación)', () => {
       categoryName: 'Salario',
       amountCents: 2_600_000,
       date: dateInMonthClamped(month, 1),
-      note: 'Quincena',
+      note: 'AhorritosRD',
     });
     await createExpense(ctx.app, user.cookie, {
       categoryName: 'Supermercado',
@@ -489,7 +489,11 @@ describe('GET /api/v1/transactions (listado, filtros y paginación)', () => {
 
     const incomes = await list(user.cookie, 'type=INCOME');
     expect(incomes.body.total).toBe(1);
-    expect(incomes.body.items[0]).toMatchObject({ type: 'INCOME', bucket: null, note: 'Quincena' });
+    expect(incomes.body.items[0]).toMatchObject({
+      type: 'INCOME',
+      bucket: null,
+      note: 'AhorritosRD',
+    });
 
     const wants = await list(user.cookie, 'bucket=WANTS');
     expect(wants.body.items.map((tx) => tx.amountCents)).toEqual([45_000, 90_000]);

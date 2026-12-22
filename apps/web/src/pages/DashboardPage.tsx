@@ -7,7 +7,7 @@ import {
   type Bucket,
   type BudgetAlert,
   type GoalDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import {
   ArrowDownLeft,
   ArrowRight,

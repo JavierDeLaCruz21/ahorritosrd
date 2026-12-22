@@ -10,7 +10,7 @@ import {
   type Bucket,
   type ReportMonthDTO,
   type TransactionDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { ArrowDownRight, ChartColumn, Lightbulb, Sparkles, TrendingUp } from 'lucide-react';
 import { useMemo, useState, type ReactNode } from 'react';
 import { MonthlySpendChart, SavingsRateChart } from '../components/charts';

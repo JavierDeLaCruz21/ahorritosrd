@@ -13,8 +13,8 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'robots.txt'],
       manifest: {
         id: '/',
-        name: 'Quincena — Tu sueldo en tres sobres',
-        short_name: 'Quincena',
+        name: 'AhorritosRD — Tu sueldo en tres sobres',
+        short_name: 'AhorritosRD',
         description:
           'Organiza tu sueldo con la regla 50/30/20 (Necesidades, Deseos y Ahorro) en pesos dominicanos.',
         lang: 'es-DO',

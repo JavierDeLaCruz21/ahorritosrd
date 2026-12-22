@@ -1,4 +1,4 @@
-import { addMonthsToMonthKey } from '@quincena/shared';
+import { addMonthsToMonthKey } from '@ahorritosrd/shared';
 import {
   ChevronLeft,
   ChevronRight,

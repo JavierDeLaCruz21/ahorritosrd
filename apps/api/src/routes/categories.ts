@@ -6,7 +6,7 @@ import {
   monthRange,
   monthSchema,
   type CategoryDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { badRequest, conflict, notFound } from '../errors';

@@ -4,7 +4,7 @@ import {
   isValidISODate,
   parseAmountToCents,
   type GoalDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { Archive, ArchiveRestore, Trash2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { errorMessage } from '../lib/api';

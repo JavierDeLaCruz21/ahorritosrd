@@ -19,7 +19,7 @@ import {
   type ReportBucketSummary,
   type ReportMonthDTO,
   type ReportResponse,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { notFound } from '../errors';
 import {
   toFixedExpenseDTO,

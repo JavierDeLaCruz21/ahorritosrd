@@ -4,7 +4,7 @@ import {
   type Bucket,
   type CategoryDTO,
   type CategoryType,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { errorMessage } from '../lib/api';
 import { CATEGORY_ICON_CHOICES, CategoryIcon } from '../lib/icons';

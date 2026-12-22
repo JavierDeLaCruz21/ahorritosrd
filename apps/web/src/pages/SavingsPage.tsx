@@ -5,7 +5,7 @@ import {
   formatDop,
   type GoalContributionDTO,
   type GoalDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import {
   Archive,
   ChevronDown,

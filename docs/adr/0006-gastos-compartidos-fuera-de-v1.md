@@ -26,8 +26,8 @@ arquitectura limpia.
 
 - **Incluirlo en v1 con modelo simplificado.** Aun así exige UI de grupos, estados
   de deudas y pruebas; retrasaría el despliegue y la madurez del núcleo.
-- **"Splitwise dentro de Quincena".** Cambia el foco del producto y compite con
-  apps especializadas; Quincena aporta más valor explicando cómo un gasto compartido
+- **"Splitwise dentro de AhorritosRD".** Cambia el foco del producto y compite con
+  apps especializadas; AhorritosRD aporta más valor explicando cómo un gasto compartido
   encaja en tus sobres.
 
 ## Consecuencias

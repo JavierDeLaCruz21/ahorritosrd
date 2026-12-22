@@ -1,4 +1,4 @@
-# Reglas de negocio — Quincena
+# Reglas de negocio — AhorritosRD
 
 Este documento describe el comportamiento financiero de la app tal como lo implementa
 `packages/shared` (motor puro) y lo orquesta `apps/api`. Es la referencia para

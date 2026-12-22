@@ -2,7 +2,7 @@
  * Genera los iconos de la PWA a partir de un SVG (anillo 50/30/20; azul = Necesidades,
  * naranja = Deseos, verde = Ahorro). Uso:
  *
- *   pnpm --filter @quincena/web icons
+ *   pnpm --filter @ahorritosrd/web icons
  *
  * Requiere `sharp` (devDependency). Los PNG quedan en `public/icons/`.
  */

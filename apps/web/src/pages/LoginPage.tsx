@@ -1,4 +1,4 @@
-import { BUCKETS, BUCKET_META, formatDop } from '@quincena/shared';
+import { BUCKETS, BUCKET_META, formatDop } from '@ahorritosrd/shared';
 import { ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
@@ -9,7 +9,7 @@ import { errorMessage } from '../lib/api';
 import { useLogin, useRegister, useSession } from '../lib/queries';
 import { BUCKET_COLOR } from '../lib/status';
 
-const DEMO_EMAIL = 'demo@quincena.app';
+const DEMO_EMAIL = 'demo@ahorritosrd.app';
 const DEMO_PASSWORD = 'demo1234';
 
 type Mode = 'login' | 'register';
@@ -126,7 +126,7 @@ export function LoginPage() {
           <div className="flex items-center gap-3">
             <BrandMark size={40} />
             <div className="leading-tight">
-              <p className="text-xl font-extrabold tracking-tight">Quincena</p>
+              <p className="text-xl font-extrabold tracking-tight">AhorritosRD</p>
               <p className="text-[11px] font-semibold tracking-wider text-white/55 uppercase">
                 Tu sueldo en tres sobres
               </p>
@@ -191,7 +191,7 @@ export function LoginPage() {
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center gap-2.5 lg:hidden">
             <BrandMark size={34} />
-            <span className="text-lg font-extrabold tracking-tight text-ink">Quincena</span>
+            <span className="text-lg font-extrabold tracking-tight text-ink">AhorritosRD</span>
           </div>
 
           <div className="mb-6">
@@ -355,8 +355,8 @@ export function LoginPage() {
 
           {mode === 'register' ? (
             <p className="mt-4 text-center text-xs leading-relaxed text-muted">
-              Quincena es un proyecto de portafolio: tus datos se guardan de forma segura y puedes
-              borrar tus movimientos cuando quieras.
+              AhorritosRD es un proyecto de portafolio: tus datos se guardan de forma segura y
+              puedes borrar tus movimientos cuando quieras.
             </p>
           ) : (
             <p className="mt-4 text-center text-xs leading-relaxed text-muted">

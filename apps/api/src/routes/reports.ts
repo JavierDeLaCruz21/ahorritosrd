@@ -1,4 +1,4 @@
-import { reportsQuerySchema, type ReportResponse } from '@quincena/shared';
+import { reportsQuerySchema, type ReportResponse } from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
 import { parseWith } from '../lib/http';
 import { loadMonthlyReport } from '../services/budget';

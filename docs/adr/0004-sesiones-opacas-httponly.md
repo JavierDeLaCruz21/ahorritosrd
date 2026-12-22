@@ -12,7 +12,7 @@ almacenados en `localStorage` (expuestos a XSS y difíciles de revocar).
 
 ## Decisión
 
-1. **Cookie de sesión httpOnly** llamada `quincena_session` con `HttpOnly`,
+1. **Cookie de sesión httpOnly** llamada `ahorritosrd_session` con `HttpOnly`,
    `SameSite=Lax`, `Path=/`, `Secure` en producción (`COOKIE_SECURE=true` por
    defecto con `NODE_ENV=production`) y `Max-Age` de 30 días.
 2. **Token opaco aleatorio** (32 bytes en base64url). En la base de datos solo se

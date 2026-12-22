@@ -1,7 +1,7 @@
 /**
- * Datos de demostración de Quincena.
+ * Datos de demostración de AhorritosRD.
  *
- * Crea la cuenta demo@quincena.app / demo1234 (Ana Pérez, 25 años, vive sola en
+ * Crea la cuenta demo@ahorritosrd.app / demo1234 (Ana Pérez, 25 años, vive sola en
  * Santo Domingo, ingreso neto RD$52,000 quincenal) con:
  *  - categorías por defecto + una categoría propia ("Gimnasio")
  *  - gastos fijos de necesidades y deseos
@@ -25,7 +25,7 @@ import {
   parseISODate,
   parseMonthKey,
   todayInSantoDomingo,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 
 const envPath = resolve(process.cwd(), '.env');
 if (existsSync(envPath)) {
@@ -38,7 +38,7 @@ if (existsSync(envPath)) {
 
 const prisma = new PrismaClient();
 
-const DEMO_EMAIL = 'demo@quincena.app';
+const DEMO_EMAIL = 'demo@ahorritosrd.app';
 const DEMO_PASSWORD = 'demo1234';
 const DEMO_NAME = 'Ana Pérez';
 const NET_INCOME_CENTS = 5_200_000; // RD$52,000 al mes

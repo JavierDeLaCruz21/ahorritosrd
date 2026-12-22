@@ -6,7 +6,7 @@ import {
   todayInSantoDomingo,
   type ApiErrorBody,
   type CategoryDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   auth,

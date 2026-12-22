@@ -1,4 +1,4 @@
-# Arquitectura de Quincena
+# Arquitectura de AhorritosRD
 
 ## Visión general
 
@@ -184,11 +184,11 @@ de error sin detalles internos.
 
 ## Entornos y despliegue
 
-| Entorno    | Base de datos                                                                         | API                                      | Web                                                              |
-| ---------- | ------------------------------------------------------------------------------------- | ---------------------------------------- | ---------------------------------------------------------------- |
-| Local      | PostgreSQL embebido (`pnpm db:local`, puerto 5433) o `docker compose up -d db` (5432) | `pnpm --filter @quincena/api dev` (3000) | `pnpm --filter @quincena/web dev` (5173)                         |
-| Pruebas    | PostgreSQL embebido propio (puerto 55433, base recreada por corrida)                  | `app.inject()` (sin puerto)              | —                                                                |
-| Producción | Neon PostgreSQL                                                                       | Render (Docker, `apps/api/Dockerfile`)   | Vercel (raíz del repo, `vercel.json`, rewrite `/api/*` → Render) |
+| Entorno    | Base de datos                                                                         | API                                         | Web                                                              |
+| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
+| Local      | PostgreSQL embebido (`pnpm db:local`, puerto 5433) o `docker compose up -d db` (5432) | `pnpm --filter @ahorritosrd/api dev` (3000) | `pnpm --filter @ahorritosrd/web dev` (5173)                      |
+| Pruebas    | PostgreSQL embebido propio (puerto 55433, base recreada por corrida)                  | `app.inject()` (sin puerto)                 | —                                                                |
+| Producción | Neon PostgreSQL                                                                       | Render (Docker, `apps/api/Dockerfile`)      | Vercel (raíz del repo, `vercel.json`, rewrite `/api/*` → Render) |
 
 El contenedor de la API ejecuta `prisma migrate deploy` al arrancar y luego
 `node dist/index.js`. Variables de la API: `DATABASE_URL`, `APP_ORIGIN`,
@@ -204,7 +204,7 @@ API vive en el rewrite de `vercel.json` (raíz del repo).
 - **`apps/api`** (Vitest + `app.inject()`, 77 pruebas): auth y sesiones, perfil,
   onboarding, categorías, gastos fijos, movimientos (incluye pagos de fijos,
   validaciones y aislamiento entre usuarios), presupuesto, metas y reportes.
-  `globalSetup` levanta PostgreSQL embebido, recrea `quincena_test` y aplica las
+  `globalSetup` levanta PostgreSQL embebido, recrea `ahorritosrd_test` y aplica las
   migraciones reales; las pruebas no necesitan Docker.
 - **Web:** `tsc --noEmit` + `vite build` (incluye generación del service worker).
 - **Lint:** ESLint 9 flat config (TypeScript + reglas clásicas de React Hooks).

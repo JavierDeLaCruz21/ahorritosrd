@@ -16,7 +16,7 @@ import {
   type CategoryDTO,
   type OnboardingCompleteInput,
   type Rule,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import {
   ArrowLeft,
   ArrowRight,
@@ -507,7 +507,7 @@ export function OnboardingPage() {
                 icon={step === 4 ? Sparkles : undefined}
               >
                 {step === 4
-                  ? 'Entrar a Quincena'
+                  ? 'Entrar a AhorritosRD'
                   : step === 2
                     ? 'Ver mi plan'
                     : step === 1
@@ -1333,8 +1333,8 @@ function StepPlan({
       </div>
 
       <Callout tone="info">
-        Cada vez que registres un gasto o pagues un gasto fijo, Quincena lo descuenta del sobre que
-        le corresponde y te dice cuánto puedes gastar al día sin pasarte. Si un sobre se queda
+        Cada vez que registres un gasto o pagues un gasto fijo, AhorritosRD lo descuenta del sobre
+        que le corresponde y te dice cuánto puedes gastar al día sin pasarte. Si un sobre se queda
         corto, te avisamos antes de que se descuadre todo el mes.
       </Callout>
     </div>

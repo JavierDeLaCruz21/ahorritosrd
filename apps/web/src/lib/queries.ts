@@ -28,7 +28,7 @@ import type {
   TransactionDTO,
   TransactionListResponse,
   TransactionUpdateInput,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { ApiError, apiFetch } from './api';
 
 // ── Claves de caché ─────────────────────────────────────────────────────

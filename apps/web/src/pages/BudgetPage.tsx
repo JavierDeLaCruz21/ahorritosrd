@@ -9,7 +9,7 @@ import {
   type Bucket,
   type CategorySpendingDTO,
   type FixedExpenseDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import {
   ArrowDownLeft,
   CalendarClock,

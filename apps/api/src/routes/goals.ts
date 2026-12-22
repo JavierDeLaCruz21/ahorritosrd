@@ -8,7 +8,7 @@ import {
   monthKeyOf,
   todayInSantoDomingo,
   type GoalDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
 import { z } from 'zod';
 import { badRequest, notFound } from '../errors';

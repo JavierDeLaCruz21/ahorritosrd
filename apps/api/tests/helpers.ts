@@ -8,15 +8,15 @@ import {
   type Rule,
   type SessionResponse,
   type TransactionDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import type { FastifyInstance, LightMyRequestResponse } from 'fastify';
 import { buildApp } from '../src/app';
 import type { AppConfig } from '../src/env';
 
 export const TEST_DATABASE_URL =
   process.env.TEST_DATABASE_URL ??
-  'postgresql://postgres:password@localhost:55433/quincena_test?schema=public';
-export const SESSION_COOKIE = 'quincena_session';
+  'postgresql://postgres:password@localhost:55433/ahorritosrd_test?schema=public';
+export const SESSION_COOKIE = 'ahorritosrd_session';
 
 export interface TestContext {
   app: FastifyInstance;

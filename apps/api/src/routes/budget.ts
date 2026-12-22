@@ -1,4 +1,4 @@
-import { monthQuerySchema, type BudgetStatusResponse } from '@quincena/shared';
+import { monthQuerySchema, type BudgetStatusResponse } from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
 import { parseWith } from '../lib/http';
 import { loadBudgetStatus } from '../services/budget';

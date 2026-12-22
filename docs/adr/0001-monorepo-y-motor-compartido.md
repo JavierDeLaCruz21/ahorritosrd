@@ -5,7 +5,7 @@
 
 ## Contexto
 
-Quincena tiene tres piezas con reglas de negocio en común: la API (Node + Fastify),
+AhorritosRD tiene tres piezas con reglas de negocio en común: la API (Node + Fastify),
 la web (React) y las pruebas. La regla 50/30/20, el cálculo de la quincena, el
 formato de dinero en RD$ y los contratos de entrada/salida deben coincidir
 exactamente entre el servidor y la interfaz. Si se duplican, es cuestión de tiempo
@@ -50,7 +50,7 @@ Reglas de dependencia:
   motor protegen a la API y a la web a la vez; los tipos de request/response se
   comparten vía Zod + `z.infer`.
 - **Negativas:** hay que compilar `shared` antes de typechequear/probar API o web
-  (`pnpm --filter @quincena/shared build`; el script raíz `pnpm test`/`pnpm typecheck`
+  (`pnpm --filter @ahorritosrd/shared build`; el script raíz `pnpm test`/`pnpm typecheck`
   ya lo hace). En Docker y CI se ejecuta ese paso explícitamente.
 - La API expone DTOs explícitos y no devuelve modelos de Prisma directamente, para
   que un cambio de esquema no filtre campos internos (hash de contraseña, tokens).

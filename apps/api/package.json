@@ -1,9 +1,9 @@
 {
-  "name": "@quincena/api",
+  "name": "@ahorritosrd/api",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "API REST de Quincena: auth por sesiones, regla 50/30/20, metas de ahorro y reportes.",
+  "description": "API REST de AhorritosRD: auth por sesiones, regla 50/30/20, metas de ahorro y reportes.",
   "scripts": {
     "dev": "tsx watch --clear-screen=false src/index.ts",
     "build": "tsup",
@@ -24,7 +24,7 @@
     "@fastify/rate-limit": "^11.3.1",
     "@node-rs/argon2": "^2.2.2",
     "@prisma/client": "6.19.3",
-    "@quincena/shared": "workspace:*",
+    "@ahorritosrd/shared": "workspace:*",
     "fastify": "^5.12.10",
     "zod": "4.6.7"
   },

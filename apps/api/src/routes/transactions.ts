@@ -9,7 +9,7 @@ import {
   utcDateToISODate,
   type TransactionDTO,
   type TransactionListResponse,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
 import { badRequest, conflict, notFound } from '../errors';
 import { normalizeNote, parseWith, routeParam } from '../lib/http';

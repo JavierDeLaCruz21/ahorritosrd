@@ -3,27 +3,27 @@
 #
 #   docker compose up -d db
 #   # apps/api/.env:
-#   # DATABASE_URL="postgresql://postgres:password@localhost:5432/quincena?schema=public"
+#   # DATABASE_URL="postgresql://postgres:password@localhost:5432/ahorritosrd?schema=public"
 #   pnpm db:migrate
 #   pnpm db:seed
 services:
   db:
     image: postgres:16-alpine
-    container_name: quincena-db
+    container_name: ahorritosrd-db
     restart: unless-stopped
     environment:
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: password
-      POSTGRES_DB: quincena
+      POSTGRES_DB: ahorritosrd
     ports:
       - '5432:5432'
     volumes:
-      - quincena_pgdata:/var/lib/postgresql/data
+      - ahorritosrd_pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ['CMD-SHELL', 'pg_isready -U postgres -d quincena']
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d ahorritosrd']
       interval: 5s
       timeout: 5s
       retries: 10
 
 volumes:
-  quincena_pgdata:
+  ahorritosrd_pgdata:

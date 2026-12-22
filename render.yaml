@@ -1,14 +1,14 @@
-# Blueprint de Render para la API de Quincena.
+# Blueprint de Render para la API de AhorritosRD.
 # 1. Sube el repo a GitHub.
 # 2. En Render: New → Blueprint → selecciona el repo (detecta este archivo).
 # 3. Crea una base de datos PostgreSQL gratuita en Neon y pega su connection string
 #    en DATABASE_URL (con sslmode=require).
 # 4. Cuando Vercel te dé tu dominio, pégalo en APP_ORIGIN, por ejemplo:
-#    APP_ORIGIN=https://quincena.vercel.app
-#    (si usas dominio propio, sepáralos por coma: https://quincena.app,https://www.quincena.app)
+#    APP_ORIGIN=https://ahorritosrd.vercel.app
+#    (si usas dominio propio, sepáralos por coma: https://ahorritosrd.app,https://www.ahorritosrd.app)
 services:
   - type: web
-    name: quincena-api
+    name: ahorritosrd-api
     runtime: docker
     plan: free
     region: ohio

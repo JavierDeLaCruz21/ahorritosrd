@@ -2,12 +2,12 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
   "installCommand": "pnpm install --frozen-lockfile",
-  "buildCommand": "pnpm --filter @quincena/shared build && pnpm --filter @quincena/web build",
+  "buildCommand": "pnpm --filter @ahorritosrd/shared build && pnpm --filter @ahorritosrd/web build",
   "outputDirectory": "apps/web/dist",
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://quincena-api.onrender.com/api/:path*"
+      "destination": "https://ahorritosrd-api.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",

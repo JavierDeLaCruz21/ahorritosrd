@@ -1,6 +1,6 @@
-# Roadmap — Quincena (plan relajado de 10 semanas)
+# Roadmap — AhorritosRD (plan relajado de 10 semanas)
 
-Objetivo: llevar a Quincena de idea a **v1 desplegable y pulida** en 10 semanas a
+Objetivo: llevar a AhorritosRD de idea a **v1 desplegable y pulida** en 10 semanas a
 ritmo relajado, priorizando (1) lógica financiera correcta, (2) UX/UI pulida,
 (3) arquitectura limpia y (4) app funcionando desplegada. El alcance de la v1 se
 cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-de-v1.md)).
@@ -12,7 +12,7 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
 - Investigación del contexto: pesos dominicanos (DOP), salario quincenal típico
   (15 y último día), deducciones de nómina (AFP, SFS, ISR), alquileres en Santo
   Domingo y por qué el 50/30/20 estricto no siempre cabe.
-- Definición de la regla 50/30/20 de Quincena, alcance v1, fuera de alcance (v2) y
+- Definición de la regla 50/30/20 de AhorritosRD, alcance v1, fuera de alcance (v2) y
   flujos principales (onboarding, registro rápido, presupuesto, ahorro, reportes).
 - Monorepo pnpm (`shared`, `api`, `web`), TypeScript estricto, Prettier, ESLint,
   scripts raíz y decisiones base (centavos enteros, fechas `YYYY-MM-DD`).

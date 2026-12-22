@@ -242,11 +242,11 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
   });
 
   // ── Rutas ─────────────────────────────────────────────────────────────
-  app.get('/health', async () => ({ status: 'ok', service: 'quincena-api' }));
+  app.get('/health', async () => ({ status: 'ok', service: 'ahorritosrd-api' }));
 
   await app.register(
     async (api) => {
-      api.get('/health', async () => ({ status: 'ok', service: 'quincena-api' }));
+      api.get('/health', async () => ({ status: 'ok', service: 'ahorritosrd-api' }));
       await api.register(authRoutes);
       await api.register(profileRoutes);
       await api.register(categoriesRoutes);

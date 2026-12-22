@@ -4,7 +4,7 @@ import {
   isValidISODate,
   parseAmountToCents,
   type GoalDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { useEffect, useState } from 'react';
 import { errorMessage } from '../lib/api';
 import { todayISO } from '../lib/format';

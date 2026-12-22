@@ -3,7 +3,7 @@ import {
   DEFAULT_RULE,
   type ApiErrorBody,
   type SessionResponse,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { hashToken } from '../src/lib/auth';
 import {
@@ -59,7 +59,7 @@ describe('POST /api/v1/auth/register', () => {
     // Cookie: opaca (43 chars base64url = 256 bits), HttpOnly, SameSite=Lax, 30 días.
     const rawCookie = rawSessionCookie(res);
     expect(rawCookie).toBeDefined();
-    expect(rawCookie).toMatch(/^quincena_session=[A-Za-z0-9_-]{43};/);
+    expect(rawCookie).toMatch(/^ahorritosrd_session=[A-Za-z0-9_-]{43};/);
     expect(rawCookie).toMatch(/HttpOnly/i);
     expect(rawCookie).toMatch(/SameSite=Lax/i);
     expect(rawCookie).toMatch(/Path=\//);
@@ -218,7 +218,7 @@ describe('login y sesiones', () => {
     expect(logout.statusCode).toBe(204);
     const cleared = rawSessionCookie(logout);
     expect(cleared).toBeDefined();
-    expect(cleared).toMatch(/^quincena_session=;/);
+    expect(cleared).toMatch(/^ahorritosrd_session=;/);
     expect(cleared).toMatch(/Max-Age=0|Expires=Thu, 01 Jan 1970/i);
 
     expect(await ctx.prisma.session.count()).toBe(0);
@@ -246,7 +246,7 @@ describe('login y sesiones', () => {
       ...auth(user.cookie),
     });
     expect(res.statusCode).toBe(401);
-    expect(rawSessionCookie(res)).toMatch(/^quincena_session=;/);
+    expect(rawSessionCookie(res)).toMatch(/^ahorritosrd_session=;/);
     expect(await ctx.prisma.session.count({ where: { userId: user.userId } })).toBe(0);
   });
 

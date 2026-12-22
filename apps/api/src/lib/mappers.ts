@@ -20,7 +20,7 @@ import {
   type ProfileDTO,
   type TransactionDTO,
   type UserDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 
 export function toUserDTO(user: Pick<User, 'id' | 'name' | 'email' | 'createdAt'>): UserDTO {
   return {

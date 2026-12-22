@@ -8,7 +8,7 @@ import {
   type CategoryDTO,
   type ISODate,
   type TransactionDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { Check, Trash2 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { errorMessage } from '../lib/api';

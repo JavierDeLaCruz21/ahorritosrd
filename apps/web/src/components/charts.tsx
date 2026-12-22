@@ -6,7 +6,7 @@ import {
   type Bucket,
   type BucketStatus,
   type ReportMonthDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { useId, type ReactNode } from 'react';
 import { BUCKET_COLOR } from '../lib/status';
 

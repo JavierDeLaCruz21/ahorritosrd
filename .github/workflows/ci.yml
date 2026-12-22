@@ -33,23 +33,23 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Generar cliente Prisma
-        run: pnpm --filter @quincena/api exec prisma generate
+        run: pnpm --filter @ahorritosrd/api exec prisma generate
 
       - name: Construir el paquete compartido
-        run: pnpm --filter @quincena/shared build
+        run: pnpm --filter @ahorritosrd/shared build
 
       - name: Pruebas del motor 50/30/20 (shared)
-        run: pnpm --filter @quincena/shared test
+        run: pnpm --filter @ahorritosrd/shared test
 
       - name: Pruebas de integración de la API
         # Las pruebas levantan su propio PostgreSQL embebido y aplican migraciones reales.
-        run: pnpm --filter @quincena/api test
+        run: pnpm --filter @ahorritosrd/api test
 
       - name: Lint
         run: pnpm lint
 
       - name: Build de la web (incluye typecheck con tsc)
-        run: pnpm --filter @quincena/web build
+        run: pnpm --filter @ahorritosrd/web build
 
       - name: Typecheck de la API y shared
-        run: pnpm --filter @quincena/api typecheck && pnpm --filter @quincena/shared typecheck
+        run: pnpm --filter @ahorritosrd/api typecheck && pnpm --filter @ahorritosrd/shared typecheck

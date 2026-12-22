@@ -7,7 +7,7 @@ import {
   todayInSantoDomingo,
   type BudgetStatusResult,
   type ISODate,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 
 export function todayISO(): ISODate {
   return todayInSantoDomingo();

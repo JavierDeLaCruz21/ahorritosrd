@@ -1,4 +1,4 @@
-import type { SessionResponse } from '@quincena/shared';
+import type { SessionResponse } from '@ahorritosrd/shared';
 import type { Prisma } from '@prisma/client';
 import { toProfileDTO, toUserDTO } from './mappers';
 

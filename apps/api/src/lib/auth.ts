@@ -31,7 +31,7 @@ let dummyHashPromise: Promise<string> | null = null;
  * (evita filtrar qué cuentas están registradas por tiempo de respuesta).
  */
 export function getDummyHash(): Promise<string> {
-  dummyHashPromise ??= hashPassword('quincena-dummy-password-for-timing');
+  dummyHashPromise ??= hashPassword('ahorritosrd-dummy-password-for-timing');
   return dummyHashPromise;
 }
 

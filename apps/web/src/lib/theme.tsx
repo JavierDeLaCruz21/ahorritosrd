@@ -10,7 +10,7 @@ import {
 
 export type Theme = 'light' | 'dark';
 
-const STORAGE_KEY = 'quincena-theme';
+const STORAGE_KEY = 'ahorritosrd-theme';
 
 function initialTheme(): Theme {
   if (typeof document === 'undefined') return 'light';

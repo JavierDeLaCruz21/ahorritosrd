@@ -17,7 +17,7 @@ import {
   type CategoryDTO,
   type CategoryType,
   type Rule,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import {
   CalendarDays,
   Check,
@@ -1262,7 +1262,7 @@ function AppearanceSection() {
     <section aria-label="Apariencia">
       <SectionHeading
         title="Apariencia"
-        description="Elige cómo se ve Quincena en este dispositivo. El tema se guarda para tu próxima visita."
+        description="Elige cómo se ve AhorritosRD en este dispositivo. El tema se guarda para tu próxima visita."
       />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -1286,7 +1286,7 @@ function AppearanceSection() {
 
       <div className="mt-4">
         <InfoTip>
-          Quincena respeta el tema de tu sistema la primera vez que entras. Si eliges uno aquí,
+          AhorritosRD respeta el tema de tu sistema la primera vez que entras. Si eliges uno aquí,
           recordaremos tu preferencia en este navegador.
         </InfoTip>
       </div>
@@ -1619,7 +1619,7 @@ function SecuritySection() {
             <div className="min-w-0 flex-1">
               <h3 className="text-base font-extrabold text-ink">Tu cuenta</h3>
               <p className="mt-0.5 text-xs text-muted">
-                Quincena es un proyecto de portafolio. Estos son los datos de tu cuenta.
+                AhorritosRD es un proyecto de portafolio. Estos son los datos de tu cuenta.
               </p>
             </div>
           </div>

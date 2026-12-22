@@ -4,7 +4,7 @@ import {
   type ApiErrorBody,
   type FixedExpenseDTO,
   type TransactionDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import {
   auth,

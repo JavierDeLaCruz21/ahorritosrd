@@ -6,7 +6,7 @@ import {
   onboardingCompleteSchema,
   profileUpdateSchema,
   type SessionResponse,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
 import { badRequest, notFound } from '../errors';
 import { parseWith } from '../lib/http';

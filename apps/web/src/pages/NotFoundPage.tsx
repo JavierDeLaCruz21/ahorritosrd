@@ -18,7 +18,7 @@ export function NotFoundPage() {
       <div className="relative w-full max-w-md">
         <div className="mb-8 flex items-center justify-center gap-2.5">
           <BrandMark size={36} />
-          <span className="text-lg font-extrabold tracking-tight text-ink">Quincena</span>
+          <span className="text-lg font-extrabold tracking-tight text-ink">AhorritosRD</span>
         </div>
 
         <div className="card p-7 sm:p-9">

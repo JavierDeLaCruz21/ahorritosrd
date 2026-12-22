@@ -1,7 +1,7 @@
 # syntax=docker/dockerfile:1.7
-# Imagen de producción de la API de Quincena (Fastify + Prisma + PostgreSQL).
+# Imagen de producción de la API de AhorritosRD (Fastify + Prisma + PostgreSQL).
 # El contexto de build es la raíz del monorepo:
-#   docker build -f apps/api/Dockerfile -t quincena-api .
+#   docker build -f apps/api/Dockerfile -t ahorritosrd-api .
 
 FROM node:22-bookworm-slim AS base
 ENV PNPM_HOME="/pnpm"
@@ -20,8 +20,8 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/shared/package.json packages/shared/
 COPY apps/api/package.json apps/api/
 COPY apps/web/package.json apps/web/
-# Solo la API y sus dependencias internas (@quincena/shared).
-RUN pnpm install --frozen-lockfile --filter @quincena/api...
+# Solo la API y sus dependencias internas (@ahorritosrd/shared).
+RUN pnpm install --frozen-lockfile --filter @ahorritosrd/api...
 
 # ── Build ────────────────────────────────────────────────────────────────
 FROM base AS build
@@ -32,9 +32,9 @@ COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
 COPY packages/shared ./packages/shared
 COPY apps/api ./apps/api
 COPY apps/web/package.json ./apps/web/package.json
-RUN pnpm --filter @quincena/shared build \
-  && pnpm --filter @quincena/api exec prisma generate \
-  && pnpm --filter @quincena/api build
+RUN pnpm --filter @ahorritosrd/shared build \
+  && pnpm --filter @ahorritosrd/api exec prisma generate \
+  && pnpm --filter @ahorritosrd/api build
 
 # ── Runtime ──────────────────────────────────────────────────────────────
 FROM base AS runner

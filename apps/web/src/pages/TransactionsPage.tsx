@@ -4,7 +4,7 @@ import {
   formatDop,
   type Bucket,
   type TransactionDTO,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import { Plus, ReceiptText, Repeat, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { useQuickAdd } from '../components/AppLayout';

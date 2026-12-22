@@ -2,7 +2,7 @@
  * PostgreSQL local sin Docker ni instalación: usa el binario embebido de
  * `embedded-postgres` y guarda los datos en `.data/pg` (ignorado por git).
  *
- *   pnpm db:local   →  postgresql://postgres:password@localhost:5433/quincena
+ *   pnpm db:local   →  postgresql://postgres:password@localhost:5433/ahorritosrd
  *
  * Los datos son persistentes entre reinicios. Mezcla UTF-8 y locale "C" para
  * evitar problemas de codificación en Windows.
@@ -18,7 +18,7 @@ const databaseDir = resolve(repoRoot, '.data/pg');
 const port = Number(process.env.LOCAL_DB_PORT ?? 5433);
 const user = 'postgres';
 const password = 'password';
-const database = process.env.LOCAL_DB_NAME ?? 'quincena';
+const database = process.env.LOCAL_DB_NAME ?? 'ahorritosrd';
 
 const alreadyInitialised = existsSync(resolve(databaseDir, 'PG_VERSION'));
 

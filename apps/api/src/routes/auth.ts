@@ -5,7 +5,7 @@ import {
   loginSchema,
   registerSchema,
   type SessionResponse,
-} from '@quincena/shared';
+} from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
 import { AppError, conflict } from '../errors';
 import {

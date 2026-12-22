@@ -32,7 +32,7 @@ export interface AppConfig {
   rateLimitEnabled: boolean;
 }
 
-export const SESSION_COOKIE_NAME = 'quincena_session';
+export const SESSION_COOKIE_NAME = 'ahorritosrd_session';
 
 function parseOrigins(raw: string | undefined): string[] {
   return (raw ?? '')

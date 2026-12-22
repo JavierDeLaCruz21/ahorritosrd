@@ -8,5 +8,5 @@ export default defineConfig({
   clean: true,
   sourcemap: true,
   // Compartimos el motor 50/30/20 dentro del bundle; el resto de dependencias quedan externas.
-  noExternal: ['@quincena/shared'],
+  noExternal: ['@ahorritosrd/shared'],
 });

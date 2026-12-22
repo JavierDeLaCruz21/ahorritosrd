@@ -1,7 +1,7 @@
 /**
  * Arranque global de las pruebas de integración de la API:
  *  1. Inicia un PostgreSQL embebido en el puerto 55433 (datos en .data/test-pg).
- *  2. Recrea la base `quincena_test` desde cero.
+ *  2. Recrea la base `ahorritosrd_test` desde cero.
  *  3. Aplica las migraciones reales con `prisma migrate deploy`.
  *
  * No requiere Docker ni una instalación local de PostgreSQL.
@@ -17,7 +17,7 @@ const apiRoot = resolve(here, '..');
 const repoRoot = resolve(apiRoot, '../..');
 const dataDir = resolve(repoRoot, '.data/test-pg');
 const port = Number(process.env.TEST_DB_PORT ?? 55433);
-const database = 'quincena_test';
+const database = 'ahorritosrd_test';
 const testDatabaseUrl = `postgresql://postgres:password@localhost:${port}/${database}?schema=public`;
 
 let pg: EmbeddedPostgres | null = null;
