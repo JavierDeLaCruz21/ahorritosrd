@@ -1,17 +1,14 @@
 import { BUCKETS, BUCKET_META, formatDop } from '@ahorritosrd/shared';
-import { ArrowRight, Eye, EyeOff, Sparkles } from 'lucide-react';
+import { Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/AppLayout';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useToast } from '../components/Toast';
-import { Button, Callout, Spinner, cn } from '../components/ui';
+import { Button, Callout } from '../components/ui';
 import { errorMessage } from '../lib/api';
 import { useAuthProviders, useLogin, useRegister, useSession } from '../lib/queries';
 import { BUCKET_COLOR } from '../lib/status';
-
-const DEMO_EMAIL = 'demo@ahorritosrd.app';
-const DEMO_PASSWORD = 'demo1234';
 
 const OAUTH_ERRORS: Record<string, string> = {
   google_cancelled: 'Cancelaste el inicio de sesión con Google.',
@@ -71,7 +68,6 @@ export function LoginPage() {
   const [oauthError, setOauthError] = useState<string | null>(() =>
     oauthErrorMessage(new URLSearchParams(location.search).get('authError')),
   );
-  const [demoLoading, setDemoLoading] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from ?? '/';
   const submitting = loginMutation.isPending || registerMutation.isPending;
@@ -119,24 +115,6 @@ export function LoginPage() {
       }
     } catch (err) {
       setError(errorMessage(err));
-    }
-  }
-
-  async function handleDemo() {
-    setError(null);
-    setOauthError(null);
-    setDemoLoading(true);
-    try {
-      const result = await loginMutation.mutateAsync({
-        email: DEMO_EMAIL,
-        password: DEMO_PASSWORD,
-      });
-      toast('Entraste con la cuenta demo.', { tone: 'success' });
-      afterAuth(result.profile.onboardingCompleted);
-    } catch (err) {
-      setError(errorMessage(err));
-    } finally {
-      setDemoLoading(false);
     }
   }
 
@@ -268,43 +246,11 @@ export function LoginPage() {
               </Callout>
             ) : null}
 
-            {mode === 'login' ? (
-              <button
-                type="button"
-                onClick={() => void handleDemo()}
-                disabled={submitting || demoLoading}
-                className="group flex w-full items-center gap-3 rounded-2xl border border-needs/30 bg-needs-soft/70 p-3.5 text-left transition hover:border-needs/60 disabled:opacity-60"
-              >
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-surface text-needs shadow-card">
-                  {demoLoading ? (
-                    <Spinner className="size-5" />
-                  ) : (
-                    <Sparkles className="size-[18px]" aria-hidden="true" />
-                  )}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold text-ink">
-                    Probar con la cuenta demo
-                  </span>
-                  <span className="block text-xs text-muted">
-                    Ana, RD$ 52,000 al mes, con 6 meses de ejemplo
-                  </span>
-                </span>
-                <ArrowRight
-                  className="size-4 shrink-0 text-needs transition group-hover:translate-x-0.5"
-                  aria-hidden="true"
-                />
-              </button>
-            ) : null}
-
             <button
               type="button"
               onClick={startGoogle}
-              disabled={!googleEnabled || submitting || demoLoading}
-              className={cn(
-                'flex w-full items-center justify-center gap-2.5 rounded-2xl border border-line-strong bg-surface px-4 py-3 text-sm font-bold text-ink transition hover:border-ink/30 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-55',
-                mode === 'login' && 'mt-3',
-              )}
+              disabled={!googleEnabled || submitting}
+              className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-line-strong bg-surface px-4 py-3 text-sm font-bold text-ink transition hover:border-ink/30 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-55"
             >
               <GoogleMark />
               Continuar con Google
@@ -408,13 +354,7 @@ export function LoginPage() {
 
               {error ? <Callout tone="danger">{error}</Callout> : null}
 
-              <Button
-                type="submit"
-                size="lg"
-                block
-                loading={submitting}
-                className={cn(mode === 'login' && 'mt-2')}
-              >
+              <Button type="submit" size="lg" block loading={submitting}>
                 {mode === 'login' ? 'Iniciar sesión' : 'Crear mi cuenta'}
               </Button>
             </form>
@@ -431,17 +371,9 @@ export function LoginPage() {
             </button>
           </p>
 
-          {mode === 'register' ? (
-            <p className="mt-4 text-center text-xs leading-relaxed text-muted">
-              AhorritosRD es un proyecto de portafolio: tus datos se guardan de forma segura y
-              puedes borrar tus movimientos cuando quieras.
-            </p>
-          ) : (
-            <p className="mt-4 text-center text-xs leading-relaxed text-muted">
-              Cuenta demo: <span className="font-semibold text-ink-soft">{DEMO_EMAIL}</span> ·{' '}
-              <span className="font-semibold text-ink-soft">{DEMO_PASSWORD}</span>
-            </p>
-          )}
+          <p className="mt-4 text-center text-xs leading-relaxed text-muted">
+            Tus datos son privados: cada cuenta ve solo sus propios movimientos.
+          </p>
         </div>
       </main>
     </div>

@@ -54,8 +54,8 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
 
 ### Semana 6 — Entrada y onboarding ✅
 
-- Login / registro con panel de marca, cuenta demo en un clic y retorno a la ruta
-  original.
+- Login / registro con panel de marca, sesión persistente, retorno a la ruta original
+  y acceso con Google opcional.
 - Onboarding en 5 pasos: ingreso y ciclo de pago → gastos fijos frecuentes →
   diagnóstico de viabilidad en vivo (con regla sugerida) → plan en tres sobres →
   primera meta de ahorro.

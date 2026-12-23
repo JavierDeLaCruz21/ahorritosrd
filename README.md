@@ -18,18 +18,21 @@ el 50 % de Necesidades.
   <img src="docs/screenshots/ajustes-regla.png" width="270" alt="Ajustes: regla 50/30/20 editable con diagnóstico de viabilidad" />
 </p>
 
-## Demo
+## Pruébala
 
-- **En vivo:** _pendiente de desplegar — sigue los pasos de [Despliegue](#despliegue) y coloca aquí tu URL de Vercel._
-- **Cuenta demo local (incluida en el seed):**
-  - Correo: `demo@ahorritosrd.app`
-  - Contraseña: `demo1234`
-  - En la pantalla de login también puedes pulsar **«Probar con la cuenta demo»**.
+- **En vivo:** <https://ahorritosrd.vercel.app>
+- **API:** <https://ahorritosrd-api-7scz.onrender.com>
+- **Código:** <https://github.com/JavierDeLaCruz21/ahorritosrd>
 
-La cuenta demo (Ana, RD$ 52,000 netos al mes, pago quincenal los días 15 y fin de
-mes) trae 6 meses de movimientos realistas, 5 gastos fijos de necesidad, 2 metas de
-ahorro (fondo de emergencia y viaje) y categorías propias para que el tablero y los
-reportes se vean desde el primer clic.
+No hay cuenta demo compartida: cada persona crea su propia cuenta desde
+**Regístrate gratis** y empieza con sus datos reales (el onboarding pide ingreso,
+ciclo de pago, gastos fijos y primera meta). El registro solo necesita nombre,
+correo y una contraseña de al menos 8 caracteres.
+
+Para desarrollo local, `pnpm db:seed` sigue creando una cuenta de ejemplo
+(`demo@ahorritosrd.app` / `demo1234`) con 6 meses de movimientos realistas, 5 gastos
+fijos de necesidad, 2 metas de ahorro y categorías propias; ese seed no se ejecuta en
+producción.
 
 ## El problema
 
@@ -89,9 +92,9 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 ## Funcionalidades
 
 - **Acceso con correo o Google:** registro e inicio de sesión con contraseña
-  (Argon2id), cuenta demo en un clic y «Continuar con Google» (OAuth 2.0
-  Authorization Code + PKCE). Las cuentas de Google pueden vincularse a una cuenta
-  local con el mismo correo verificado.
+  (Argon2id) y «Continuar con Google» (OAuth 2.0 Authorization Code + PKCE). Cada
+  cuenta ve solo sus propios datos. Las cuentas de Google pueden vincularse a una
+  cuenta local con el mismo correo verificado.
 - **Onboarding en 5 pasos:** ingreso y ciclo de pago → gastos fijos frecuentes →
   diagnóstico de viabilidad en vivo → plan en tres sobres → primera meta de ahorro.
 - **Tablero:** saludo contextual, anillo de los tres sobres, «Puedes gastar hoy»,
@@ -209,11 +212,12 @@ pnpm dev
 
 ```powershell
 pnpm db:deploy
-pnpm db:seed
 ```
 
-Luego abre <http://localhost:5173> e inicia sesión con la cuenta demo (o pulsa
-«Probar con la cuenta demo»). Para detener todo, `Ctrl+C` en ambas terminales.
+Luego abre <http://localhost:5173> y crea tu cuenta con **Regístrate gratis** (o
+inicia sesión si ya tienes una). Si quieres datos de ejemplo locales, ejecuta
+opcionalmente `pnpm db:seed` y entra con `demo@ahorritosrd.app` / `demo1234`; esa
+cuenta solo existe en tu base local. Para detener todo, `Ctrl+C` en ambas terminales.
 
 Para habilitar **Continuar con Google** en local, crea un ID de cliente OAuth 2.0
 (tipo «Aplicación web») en Google Cloud Console, autoriza la URI
@@ -269,7 +273,7 @@ variables: en desarrollo usa el proxy de Vite y en producción el rewrite de
 | `pnpm db:generate`                  | Genera el cliente Prisma.                                          |
 | `pnpm db:deploy`                    | Aplica las migraciones pendientes.                                 |
 | `pnpm db:migrate`                   | Crea una migración nueva en desarrollo.                            |
-| `pnpm db:seed`                      | (Re)crea la cuenta demo con 6 meses de datos.                      |
+| `pnpm db:seed`                      | (Re)crea la cuenta de ejemplo local con 6 meses de datos.          |
 | `pnpm test`                         | Compila `shared` y corre todas las pruebas (shared + API).         |
 | `pnpm test:unit`                    | Solo las pruebas del motor 50/30/20.                               |
 | `pnpm typecheck`                    | `tsc --noEmit` en todo el monorepo.                                |
@@ -332,13 +336,13 @@ La topología recomendada es **Neon** (PostgreSQL) + **Render** (API en Docker) 
 
 - **Web (PWA):** <https://ahorritosrd.vercel.app>
 - **API:** <https://ahorritosrd-api-7scz.onrender.com> (salud en `/api/v1/health`)
-- **Base de datos:** Neon PostgreSQL en `aws-us-east-2` (Ohio), con migraciones y
-  cuenta demo cargadas
+- **Base de datos:** Neon PostgreSQL en `aws-us-east-2` (Ohio), con las migraciones
+  aplicadas
 - **Repositorio:** <https://github.com/JavierDeLaCruz21/ahorritosrd>
 
-En producción la cuenta demo es `demo@ahorritosrd.app` / `demo1234`. El botón de
-Google aparece deshabilitado hasta definir `GOOGLE_CLIENT_ID` y
-`GOOGLE_CLIENT_SECRET` en Render.
+Cada persona crea su propia cuenta desde **Regístrate gratis**; no hay cuenta demo en
+producción. El botón de Google aparece deshabilitado hasta definir
+`GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en Render.
 
 1. **Neon:** crea un proyecto y copia su cadena de conexión directa (añade
    `?sslmode=require` si no viene incluida).
@@ -366,9 +370,6 @@ Google aparece deshabilitado hasta definir `GOOGLE_CLIENT_ID` y
    `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y, si la web y la API no comparten
    dominio, `GOOGLE_REDIRECT_URI` con esa misma URL. Sin estas variables la app
    funciona con correo/contraseña y el botón de Google aparece deshabilitado.
-6. **Datos demo en producción (opcional):** desde la _Shell_ de Render en
-   `/app/apps/api`: `pnpm exec tsx prisma/seed.ts` (el seed es idempotente: recrea la
-   cuenta demo).
 
 Notas:
 
