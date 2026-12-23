@@ -113,6 +113,13 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
 > configuradas en Render. La PWA ofrece instalación guiada en Android, iOS/iPadOS y
 > navegadores integrados.
 
+## v1.1 — Cuentas seguras
+
+- Verificación en dos pasos (TOTP) opcional por cuenta: compatible con apps de
+  autenticación, códigos de recuperación de un solo uso, desafío temporal de login y
+  re-autenticación para acciones sensibles (ver
+  [ADR 0008](adr/0008-verificacion-dos-pasos-totp.md)).
+
 ## Después de la v1 (backlog priorizado)
 
 | Prioridad | Idea                                    | Notas                                                                                                                    |

@@ -17,6 +17,7 @@ import { goalsRoutes } from './routes/goals';
 import { profileRoutes } from './routes/profile';
 import { reportsRoutes } from './routes/reports';
 import { transactionsRoutes } from './routes/transactions';
+import { twoFactorRoutes } from './routes/two-factor';
 
 export interface BuildAppOptions {
   config?: Partial<AppConfig>;
@@ -156,6 +157,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
       user,
       profile,
       expiresAt: session.expiresAt,
+      reauthenticatedAt: session.reauthenticatedAt,
     };
 
     if (now - session.lastUsedAt.getTime() > SESSION_RENEW_INTERVAL_MS) {
@@ -248,6 +250,7 @@ export async function buildApp(options: BuildAppOptions = {}): Promise<FastifyIn
     async (api) => {
       api.get('/health', async () => ({ status: 'ok', service: 'ahorritosrd-api' }));
       await api.register(authRoutes);
+      await api.register(twoFactorRoutes);
       await api.register(profileRoutes);
       await api.register(categoriesRoutes);
       await api.register(fixedExpensesRoutes);

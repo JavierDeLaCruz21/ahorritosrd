@@ -51,7 +51,7 @@ export interface CreatedSession {
 }
 
 export async function createSession(
-  db: Db,
+  db: Pick<Db, 'session'>,
   userId: string,
   userAgent: string | undefined,
   config: AppConfig,

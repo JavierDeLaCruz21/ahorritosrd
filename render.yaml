@@ -11,6 +11,9 @@
 #    https://<tu-dominio-web>/api/v1/auth/google/callback
 #    Si la web y la API no comparten dominio, define también GOOGLE_REDIRECT_URI
 #    con esa misma URL.
+# 6. Verificación en dos pasos (obligatoria): define TOTP_ENCRYPTION_KEY con 32 bytes
+#    en base64 (44 caracteres) o 64 caracteres hexadecimales. Si falta o es inválida,
+#    la API no arranca.
 services:
   - type: web
     name: ahorritosrd-api
@@ -33,6 +36,8 @@ services:
       - key: GOOGLE_CLIENT_SECRET
         sync: false
       - key: GOOGLE_REDIRECT_URI
+        sync: false
+      - key: TOTP_ENCRYPTION_KEY
         sync: false
       - key: COOKIE_SECURE
         value: 'true'

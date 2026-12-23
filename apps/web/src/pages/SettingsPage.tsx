@@ -49,6 +49,7 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuickAdd } from '../components/AppLayout';
 import { CategorySheet } from '../components/CategorySheet';
 import { useInstallGuide } from '../components/InstallPrompt';
+import { TwoFactorSettings } from '../components/TwoFactorSettings';
 import { useToast } from '../components/Toast';
 import {
   Button,
@@ -96,7 +97,7 @@ const TABS: TabMeta[] = [
   {
     key: 'seguridad',
     label: 'Seguridad',
-    description: 'Acceso, contraseña y sesión',
+    description: 'Acceso, contraseña y 2FA',
     icon: Shield,
   },
 ];
@@ -1581,7 +1582,7 @@ function SecuritySection() {
     <section aria-label="Seguridad y cuenta">
       <SectionHeading
         title="Seguridad y cuenta"
-        description="Contraseña, acceso con Google y datos de tu cuenta."
+        description="Contraseña, verificación en dos pasos, acceso con Google y datos de tu cuenta."
       />
 
       <div className="space-y-4">
@@ -1700,6 +1701,8 @@ function SecuritySection() {
             </div>
           </div>
         )}
+
+        <TwoFactorSettings hasPassword={hasPassword} googleLinked={googleLinked} />
 
         {/* Cuenta */}
         <div className="card p-5 sm:p-6">

@@ -1,5 +1,6 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { parseTotpEncryptionKey } from './lib/totp';
 
 // Carga apps/api/.env si existe (sin dependencia de dotenv). En tests y producción
 // las variables se inyectan por entorno; si el archivo no existe se ignora.
@@ -34,10 +35,13 @@ export interface AppConfig {
   googleClientId: string | undefined;
   googleClientSecret: string | undefined;
   googleRedirectUri: string | undefined;
+  /** Clave de 32 bytes (base64 o hex) para cifrar los secretos TOTP con AES-256-GCM. */
+  totpEncryptionKey: string | undefined;
 }
 
 export const SESSION_COOKIE_NAME = 'ahorritosrd_session';
 export const GOOGLE_STATE_COOKIE_NAME = 'ahorritosrd_google_state';
+export const TWO_FACTOR_COOKIE_NAME = 'ahorritosrd_2fa';
 
 function parseOrigins(raw: string | undefined): string[] {
   return (raw ?? '')
@@ -82,6 +86,7 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || undefined,
     googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() || undefined,
     googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() || undefined,
+    totpEncryptionKey: process.env.TOTP_ENCRYPTION_KEY?.trim() || undefined,
     ...overrides,
   };
   return config;
@@ -99,6 +104,14 @@ export function assertConfig(config: AppConfig): void {
   if (Boolean(config.googleClientId) !== Boolean(config.googleClientSecret)) {
     throw new Error(
       'Google OAuth está incompleto: define GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET juntos.',
+    );
+  }
+  try {
+    parseTotpEncryptionKey(config.totpEncryptionKey);
+  } catch (error) {
+    const detail = error instanceof Error ? error.message : 'valor inválido';
+    throw new Error(
+      `Falta o es inválida TOTP_ENCRYPTION_KEY: ${detail} Genera una con: node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"`,
     );
   }
 }

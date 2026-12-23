@@ -58,6 +58,12 @@ model User {
   passwordHash String?
   /// Identificador estable de la cuenta de Google (claim `sub`). null si no está vinculada.
   googleId     String?  @unique
+  /// Secreto TOTP cifrado con AES-256-GCM. null si nunca se inició la configuración.
+  twoFactorSecretCiphertext String?
+  /// Momento en que se confirmó la verificación en dos pasos. null = desactivada.
+  twoFactorEnabledAt        DateTime?
+  /// Último paso de 30 s usado en un código TOTP (protección contra replay).
+  twoFactorLastUsedStep     Int?
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
@@ -67,6 +73,8 @@ model User {
   fixedExpenses FixedExpense[]
   transactions  Transaction[]
   goals         Goal[]
+  twoFactorChallenges TwoFactorChallenge[]
+  recoveryCodes       RecoveryCode[]
 }
 
 model Session {
@@ -75,12 +83,43 @@ model Session {
   userId     String
   user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   expiresAt  DateTime
-  createdAt  DateTime @default(now())
-  lastUsedAt DateTime @default(now())
+  createdAt  DateTime  @default(now())
+  lastUsedAt DateTime  @default(now())
+  /// Última re-autenticación explícita (contraseña o Google) para acciones sensibles.
+  reauthenticatedAt DateTime?
   userAgent  String?
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+/// Desafío temporal de dos pasos tras validar la contraseña o Google.
+model TwoFactorChallenge {
+  id          String   @id @default(cuid())
+  tokenHash   String   @unique
+  userId      String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt   DateTime
+  attempts    Int      @default(0)
+  maxAttempts Int      @default(5)
+  /// Ruta interna a la que volver tras verificar (flujos con Google).
+  returnTo    String?
+  createdAt   DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+/// Código de recuperación de un solo uso; solo se guarda su hash Argon2id.
+model RecoveryCode {
+  id        String    @id @default(cuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  codeHash  String
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId, usedAt])
 }
 
 model Profile {

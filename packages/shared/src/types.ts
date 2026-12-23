@@ -37,6 +37,45 @@ export interface SessionResponse {
   profile: ProfileDTO;
 }
 
+/** Login con contraseña que requiere completar el segundo factor antes de tener sesión. */
+export interface TwoFactorRequiredResponse {
+  twoFactorRequired: true;
+  challengeTtlSeconds: number;
+}
+
+export type LoginResponse = SessionResponse | TwoFactorRequiredResponse;
+
+export function isTwoFactorRequired(
+  response: LoginResponse,
+): response is TwoFactorRequiredResponse {
+  return 'twoFactorRequired' in response;
+}
+
+export interface TwoFactorStatusResponse {
+  enabled: boolean;
+  enabledAt: string | null;
+  recoveryCodesRemaining: number;
+}
+
+export interface TwoFactorSetupResponse {
+  secret: string;
+  otpauthUri: string;
+  accountName: string;
+  issuer: string;
+  algorithm: 'SHA1';
+  digits: number;
+  period: number;
+}
+
+export interface TwoFactorRecoveryCodesResponse {
+  recoveryCodes: string[];
+}
+
+export interface TwoFactorVerifyResponse extends SessionResponse {
+  /** Ruta interna de retorno cuando el desafío vino de un callback de Google. */
+  returnTo?: string;
+}
+
 export interface CategoryRef {
   id: string;
   name: string;

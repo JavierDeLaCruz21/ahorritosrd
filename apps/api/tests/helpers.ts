@@ -42,6 +42,7 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
       googleClientId: undefined,
       googleClientSecret: undefined,
       googleRedirectUri: undefined,
+      totpEncryptionKey: Buffer.alloc(32, 7).toString('base64'),
       ...overrides,
     },
   });
@@ -56,7 +57,7 @@ export async function closeTestApp(ctx: TestContext): Promise<void> {
 
 export async function resetDatabase(prisma: PrismaClient): Promise<void> {
   await prisma.$executeRawUnsafe(
-    'TRUNCATE TABLE "GoalContribution", "Goal", "Transaction", "FixedExpense", "Category", "Session", "Profile", "User" RESTART IDENTITY CASCADE',
+    'TRUNCATE TABLE "GoalContribution", "Goal", "Transaction", "FixedExpense", "Category", "Session", "TwoFactorChallenge", "RecoveryCode", "Profile", "User" RESTART IDENTITY CASCADE',
   );
 }
 

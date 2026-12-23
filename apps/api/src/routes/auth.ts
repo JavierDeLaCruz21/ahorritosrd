@@ -6,9 +6,10 @@ import {
   registerSchema,
   type AuthProvidersResponse,
   type SessionResponse,
+  type TwoFactorRequiredResponse,
 } from '@ahorritosrd/shared';
 import type { FastifyInstance, FastifyReply } from 'fastify';
-import { GOOGLE_STATE_COOKIE_NAME } from '../env';
+import { GOOGLE_STATE_COOKIE_NAME, TWO_FACTOR_COOKIE_NAME } from '../env';
 import { AppError, conflict } from '../errors';
 import {
   clearSessionCookie,
@@ -38,6 +39,8 @@ import {
 import { parseWith } from '../lib/http';
 import { toProfileDTO, toUserDTO } from '../lib/mappers';
 import { buildSessionResponse } from '../lib/session';
+import { TWO_FACTOR_CHALLENGE_TTL_SECONDS } from '../lib/totp';
+import { clearTwoFactorChallengeCookie, issueTwoFactorChallenge } from '../lib/two-factor';
 
 const AUTH_RATE_LIMIT = { rateLimit: { max: 20, timeWindow: '1 minute' } } as const;
 
@@ -71,6 +74,21 @@ function googleDisplayName(profile: GoogleProfile): string {
 
 function redirectWithAuthError(reply: FastifyReply, origin: string, code: string): FastifyReply {
   return reply.redirect(`${normalizeOrigin(origin)}/login?authError=${encodeURIComponent(code)}`);
+}
+
+function withQuery(url: string, key: string, value: string): string {
+  const separator = url.includes('?') ? '&' : '?';
+  return `${url}${separator}${encodeURIComponent(key)}=${encodeURIComponent(value)}`;
+}
+
+function redirectWithReauthError(
+  reply: FastifyReply,
+  origin: string,
+  returnTo: string,
+  code: string,
+): FastifyReply {
+  const target = `${normalizeOrigin(origin)}${sanitizeReturnTo(returnTo)}`;
+  return reply.redirect(withQuery(target, 'reauthError', code));
 }
 
 export async function authRoutes(app: FastifyInstance): Promise<void> {
@@ -140,6 +158,25 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       throw new AppError(401, 'INVALID_CREDENTIALS', 'Correo o contraseña incorrectos');
     }
 
+    // Con 2FA activo no se emite sesión todavía: se abre un desafío de 5 minutos.
+    if (user.twoFactorEnabledAt) {
+      const challenge = await issueTwoFactorChallenge(prisma, reply, config, user.id);
+      request.log.info(
+        {
+          audit: '2fa.challenge_issued',
+          userId: user.id,
+          flow: 'password',
+          challengeId: challenge.id,
+        },
+        '2fa.challenge_issued',
+      );
+      const body: TwoFactorRequiredResponse = {
+        twoFactorRequired: true,
+        challengeTtlSeconds: TWO_FACTOR_CHALLENGE_TTL_SECONDS,
+      };
+      return reply.send(body);
+    }
+
     // Rotación de sesión: cualquier sesión previa de esta cookie se revoca.
     const previousToken = request.cookies[config.cookieName];
     if (previousToken) {
@@ -165,19 +202,44 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
   // GET /api/v1/auth/google — inicia OAuth 2.0 Authorization Code + PKCE con Google.
   app.get('/auth/google', { config: AUTH_RATE_LIMIT }, async (request, reply) => {
     const origin = resolveWebOrigin(request, config);
+    const query = request.query as { returnTo?: unknown; mode?: unknown } | undefined;
+    const reauth = query?.mode === 'reauth';
+    const returnTo = sanitizeReturnTo(query?.returnTo);
+
+    if (reauth) {
+      if (!request.auth) {
+        return reply.redirect(`${normalizeOrigin(origin)}/login`);
+      }
+      if (!request.auth.user.googleId) {
+        return redirectWithReauthError(reply, origin, returnTo, 'google_not_linked');
+      }
+    }
+
     const settings = getGoogleSettings(config, origin);
     if (!settings || !isGoogleRedirectUriSupported(settings.redirectUri)) {
+      if (reauth) {
+        return redirectWithReauthError(reply, origin, returnTo, 'google_unavailable');
+      }
       return redirectWithAuthError(reply, origin, 'google_unavailable');
     }
 
     const { state, codeVerifier, codeChallenge } = createGoogleAuthRequest();
-    const returnTo = sanitizeReturnTo(
-      (request.query as { returnTo?: unknown } | undefined)?.returnTo,
-    );
     setGoogleStateCookie(
       reply,
       config,
-      encodeGoogleState({ state, codeVerifier, origin, returnTo }),
+      encodeGoogleState({
+        state,
+        codeVerifier,
+        origin,
+        returnTo,
+        ...(reauth && request.auth
+          ? {
+              mode: 'reauth' as const,
+              reauthSessionId: request.auth.sessionId,
+              reauthUserId: request.auth.user.id,
+            }
+          : { mode: 'login' as const }),
+      }),
     );
     return reply.redirect(buildGoogleAuthUrl(settings, state, codeChallenge));
   });
@@ -225,6 +287,40 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return redirectWithAuthError(reply, origin, 'google_email_unverified');
     }
 
+    // Re-autenticación con Google para acciones sensibles (2FA, etc.).
+    if (saved.mode === 'reauth') {
+      const auth = request.auth;
+      if (
+        !auth ||
+        auth.sessionId !== saved.reauthSessionId ||
+        auth.user.id !== saved.reauthUserId
+      ) {
+        return redirectWithReauthError(reply, origin, saved.returnTo, 'reauth_session');
+      }
+      if (
+        !auth.user.googleId ||
+        auth.user.googleId !== googleProfile.googleId ||
+        auth.user.email !== googleProfile.email
+      ) {
+        return redirectWithReauthError(reply, origin, saved.returnTo, 'google_mismatch');
+      }
+      try {
+        await prisma.session.update({
+          where: { id: auth.sessionId },
+          data: { reauthenticatedAt: new Date() },
+        });
+      } catch (error) {
+        request.log.error({ err: error }, 'No se pudo marcar la re-autenticación de la sesión');
+        return redirectWithReauthError(reply, origin, saved.returnTo, 'reauth_session');
+      }
+      request.log.info(
+        { audit: 'auth.reauthenticated_google', userId: auth.user.id },
+        'auth.reauthenticated_google',
+      );
+      const target = `${origin}${sanitizeReturnTo(saved.returnTo)}`;
+      return reply.redirect(withQuery(target, 'reauth', '1'));
+    }
+
     let user: {
       id: string;
       name: string;
@@ -232,6 +328,7 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       createdAt: Date;
       passwordHash: string | null;
       googleId: string | null;
+      twoFactorEnabledAt: Date | null;
     };
     try {
       user = await prisma.$transaction(async (tx) => {
@@ -274,6 +371,28 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
       return redirectWithAuthError(reply, origin, 'google_failed');
     }
 
+    // Si la cuenta tiene 2FA, el callback redirige al login para pedir el código
+    // sin emitir una sesión todavía; el returnTo queda guardado en el desafío.
+    if (user.twoFactorEnabledAt) {
+      const challenge = await issueTwoFactorChallenge(
+        prisma,
+        reply,
+        config,
+        user.id,
+        saved.returnTo,
+      );
+      request.log.info(
+        {
+          audit: '2fa.challenge_issued',
+          userId: user.id,
+          flow: 'google',
+          challengeId: challenge.id,
+        },
+        '2fa.challenge_issued',
+      );
+      return reply.redirect(`${origin}/login?twoFactor=1`);
+    }
+
     // Rotación de sesión: revoke any previous session tied to this browser cookie.
     const previousToken = request.cookies[config.cookieName];
     if (previousToken) {
@@ -291,7 +410,14 @@ export async function authRoutes(app: FastifyInstance): Promise<void> {
     if (token) {
       await prisma.session.deleteMany({ where: { tokenHash: hashToken(token) } });
     }
+    const challengeToken = request.cookies[TWO_FACTOR_COOKIE_NAME];
+    if (challengeToken) {
+      await prisma.twoFactorChallenge.deleteMany({
+        where: { tokenHash: hashToken(challengeToken) },
+      });
+    }
     clearSessionCookie(reply, config);
+    clearTwoFactorChallengeCookie(reply, config);
     return reply.status(204).send();
   });
 

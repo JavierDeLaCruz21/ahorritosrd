@@ -130,6 +130,29 @@ para que los plugins encapsulados lo hereden.
 | `POST /goals/:id/contributions` · `DELETE /goals/:id/contributions/:contributionId` | Aportes (el POST devuelve la meta actualizada).                                                 |
 | `GET /reports/monthly?months=6&endMonth=`                                           | Historial de 1 a 24 meses.                                                                      |
 
+### Verificación en dos pasos (`routes/two-factor.ts`)
+
+| Método y ruta                              | Descripción                                                                                               |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------- |
+| `GET /auth/2fa/status`                     | `{ enabled, enabledAt, recoveryCodesRemaining }` de la sesión actual.                                     |
+| `POST /auth/2fa/setup`                     | Re-autentica (`currentPassword` o ventana de Google) y genera un secreto TOTP pendiente con `otpauthUri`. |
+| `POST /auth/2fa/enable`                    | Confirma el primer código TOTP, activa 2FA y devuelve 10 códigos de recuperación (una sola vez).          |
+| `POST /auth/2fa/disable`                   | Re-autentica, borra secreto, códigos y desafíos.                                                          |
+| `POST /auth/2fa/recovery-codes/regenerate` | Re-autentica y reemplaza el lote de códigos de recuperación.                                              |
+| `POST /auth/2fa/verify`                    | Completa el login con cookie `ahorritosrd_2fa` usando un código TOTP; rota la sesión.                     |
+| `POST /auth/2fa/verify-recovery`           | Igual, usando un código de recuperación de un solo uso.                                                   |
+| `POST /auth/2fa/cancel`                    | Descarta el desafío de login y limpia la cookie.                                                          |
+
+Con 2FA activo, `POST /auth/login` responde `{ twoFactorRequired: true, challengeTtlSeconds: 300 }`
+sin emitir sesión y `GET /auth/google/callback` redirige a `/login?twoFactor=1` sin
+emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
+`TWO_FACTOR_CHALLENGE_EXPIRED`, `TWO_FACTOR_CHALLENGE_INVALID`,
+`TWO_FACTOR_TOO_MANY_ATTEMPTS` (429), `INVALID_TWO_FACTOR_CODE`,
+`INVALID_RECOVERY_CODE`, `REAUTH_REQUIRED` (403), `INVALID_CURRENT_PASSWORD` (400),
+`TWO_FACTOR_ALREADY_ENABLED` (409) y `TWO_FACTOR_SETUP_REQUIRED` (409).
+`TOTP_ENCRYPTION_KEY` es obligatoria para arrancar. Detalle en
+[ADR 0008](adr/0008-verificacion-dos-pasos-totp.md).
+
 ### Persistencia (Prisma)
 
 `User` → `Session`, `Profile` (1‑1), `Category`, `FixedExpense`, `Transaction`,
@@ -144,6 +167,11 @@ para que los plugins encapsulados lo hereden.
 - `Category` única por `(userId, type, name)`; `FixedExpense.category` y
   `Transaction.category` con `onDelete: Restrict` (la API valida antes y devuelve
   `CATEGORY_IN_USE`).
+- `User.twoFactorEnabledAt`, `User.twoFactorSecretCiphertext` (AES-256-GCM,
+  `v1.iv.tag.ct` en base64url) y `User.twoFactorLastUsedStep`; `Session.reauthenticatedAt`
+  (ventana de 5 min para acciones sensibles); `TwoFactorChallenge` (hash SHA-256 del
+  token, `attempts`/`maxAttempts`, `expiresAt` y `returnTo`); `RecoveryCode` (hash
+  Argon2id y `usedAt`). Ambos modelos nuevos se borran en cascada con el usuario.
 - Todas las consultas de negocio filtran por `userId`.
 
 ## Web (`apps/web`)
@@ -158,6 +186,14 @@ para que los plugins encapsulados lo hereden.
   las consultas afectadas (presupuesto, metas, transacciones, categorías…).
 - **Sesión:** `useSession()` consulta `GET /auth/me`; un 401 significa "sin sesión"
   y los guards redirigen conservando `location.state.from` para volver tras login.
+- **2FA en la web:** `LoginPage` muestra un paso de verificación (código TOTP o
+  código de recuperación) cuando `/auth/login` responde `twoFactorRequired` o cuando
+  Google redirige a `/login?twoFactor=1`; `useTwoFactorVerify` completa la sesión y
+  respeta `returnTo`. En Ajustes › Seguridad, `components/TwoFactorSettings.tsx`
+  dibuja el QR en el cliente con `qrcode` a partir de `otpauthUri`, muestra la clave
+  manual, permite copiar/descargar los códigos de recuperación y pide
+  re-autenticación con contraseña (modal) o con Google (`mode=reauth`, vuelta con
+  `?reauth=1`).
 - **Diseño:** tokens CSS en `src/index.css` (canvas, surface, ink, muted, line,
   colores por sobre), tema oscuro con la clase `.dark` en `<html>` (sin destello
   gracias a un script inline en `index.html`) y utilidades de componente (`.card`,
@@ -195,14 +231,17 @@ para que los plugins encapsulados lo hereden.
 
 ## Seguridad (resumen)
 
-Ver [ADR 0004](adr/0004-sesiones-opacas-httponly.md) y
-[ADR 0007](adr/0007-google-oauth-authorization-code.md). Puntos clave: cookie
+Ver [ADR 0004](adr/0004-sesiones-opacas-httponly.md),
+[ADR 0007](adr/0007-google-oauth-authorization-code.md) y
+[ADR 0008](adr/0008-verificacion-dos-pasos-totp.md). Puntos clave: cookie
 httpOnly `SameSite=Lax` + `Secure` en producción, token opaco con hash SHA-256 en
 base de datos, rotación en login, sesión deslizante de 30 días, Argon2id, revocación
 total al cambiar contraseña, Google OAuth 2.0 Authorization Code + PKCE con `state`
-y correo verificado, verificación de `Origin` en mutaciones, CORS con allowlist,
-helmet, rate limit global y estricto en auth, cuerpo máximo de 100 KB, y respuestas
-de error sin detalles internos.
+y correo verificado, 2FA TOTP con secreto cifrado AES-256-GCM, ventana ±30 s,
+anti-replay, desafío de 5 min / 5 intentos y códigos de recuperación Argon2id de un
+solo uso, re-autenticación para acciones sensibles, verificación de `Origin` en
+mutaciones, CORS con allowlist, helmet, rate limit global y estricto en auth, cuerpo
+máximo de 100 KB, y respuestas de error sin detalles internos.
 
 ## Entornos y despliegue
 
@@ -215,18 +254,20 @@ de error sin detalles internos.
 El contenedor de la API ejecuta `prisma migrate deploy` al arrancar y luego
 `node dist/index.js`. Variables de la API: `DATABASE_URL`, `APP_ORIGIN`,
 `NODE_ENV=production`, `COOKIE_SECURE=true`, `SESSION_TTL_DAYS`, `LOG_LEVEL`,
-`PORT` (lo inyecta Render) y, para Google OAuth, `GOOGLE_CLIENT_ID`,
-`GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI` (opcional). La web no necesita
-variables de entorno: la URL de la API vive en el rewrite de `vercel.json` (raíz del
-repo).
+`PORT` (lo inyecta Render), `TOTP_ENCRYPTION_KEY` (obligatoria), y, para Google OAuth,
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI` (opcional). La web
+no necesita variables de entorno: la URL de la API vive en el rewrite de
+`vercel.json` (raíz del repo).
 
 ## Pruebas
 
 - **`packages/shared`** (Vitest, 142 pruebas): reglas, reparto, viabilidad, motor
   (mes en curso/pasado/futuro, reservas, ahorro, alertas, sugerencias, salud),
   simulador, metas, quincenas, dinero, fechas y esquemas Zod.
-- **`apps/api`** (Vitest + `app.inject()`, 90 pruebas): auth y sesiones, Google OAuth
-  (con `fetch` simulado: creación, vinculación, state, errores, conflicto y open
+- **`apps/api`** (Vitest + `app.inject()`, 103 pruebas): 2FA TOTP (vectores RFC 6238,
+  cifrado AES-256-GCM, ventana ±30 s, replay, límite de intentos, recuperación de un
+  solo uso, re-autenticación con contraseña y con Google), auth y sesiones, Google
+  OAuth (con `fetch` simulado: creación, vinculación, state, errores, conflicto y open
   redirect), perfil, onboarding, categorías, gastos fijos, movimientos (incluye pagos
   de fijos, validaciones y aislamiento entre usuarios), presupuesto, metas y reportes.
   `globalSetup` levanta PostgreSQL embebido, recrea `ahorritosrd_test` y aplica las
@@ -243,4 +284,5 @@ repo).
 - [ADR 0005 — Mes calendario y quincenas](adr/0005-mes-calendario-y-quincenas.md)
 - [ADR 0006 — Gastos compartidos fuera de la v1](adr/0006-gastos-compartidos-fuera-de-v1.md)
 - [ADR 0007 — Google OAuth Authorization Code + PKCE](adr/0007-google-oauth-authorization-code.md)
+- [ADR 0008 — Verificación en dos pasos (TOTP) con desafío temporal](adr/0008-verificacion-dos-pasos-totp.md)
 - [Reglas de negocio](business-rules.md)

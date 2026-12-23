@@ -6,29 +6,35 @@ import {
   useQueryClient,
   type QueryClient,
 } from '@tanstack/react-query';
-import type {
-  AuthProvidersResponse,
-  Bucket,
-  BudgetStatusResponse,
-  CategoryCreateInput,
-  CategoryDTO,
-  CategoryUpdateInput,
-  ContributionCreateInput,
-  FixedExpenseCreateInput,
-  FixedExpenseDTO,
-  FixedExpenseUpdateInput,
-  GoalCreateInput,
-  GoalDTO,
-  GoalStatus,
-  GoalUpdateInput,
-  OnboardingCompleteInput,
-  ProfileUpdateInput,
-  ReportResponse,
-  SessionResponse,
-  TransactionCreateInput,
-  TransactionDTO,
-  TransactionListResponse,
-  TransactionUpdateInput,
+import {
+  isTwoFactorRequired,
+  type AuthProvidersResponse,
+  type Bucket,
+  type BudgetStatusResponse,
+  type CategoryCreateInput,
+  type CategoryDTO,
+  type CategoryUpdateInput,
+  type ContributionCreateInput,
+  type FixedExpenseCreateInput,
+  type FixedExpenseDTO,
+  type FixedExpenseUpdateInput,
+  type GoalCreateInput,
+  type GoalDTO,
+  type GoalStatus,
+  type GoalUpdateInput,
+  type LoginResponse,
+  type OnboardingCompleteInput,
+  type ProfileUpdateInput,
+  type ReportResponse,
+  type SessionResponse,
+  type TransactionCreateInput,
+  type TransactionDTO,
+  type TransactionListResponse,
+  type TransactionUpdateInput,
+  type TwoFactorRecoveryCodesResponse,
+  type TwoFactorSetupResponse,
+  type TwoFactorStatusResponse,
+  type TwoFactorVerifyResponse,
 } from '@ahorritosrd/shared';
 import { ApiError, apiFetch } from './api';
 
@@ -44,6 +50,7 @@ export interface TransactionFilters {
 export const qk = {
   me: ['me'] as const,
   authProviders: ['auth-providers'] as const,
+  twoFactorStatus: ['two-factor-status'] as const,
   budget: (month?: string) => ['budget', month ?? 'current'] as const,
   categories: (month?: string) => ['categories', month ?? 'all'] as const,
   transactions: (filters: TransactionFilters) => ['transactions', filters] as const,
@@ -175,11 +182,83 @@ export function useLogin() {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: (input: { email: string; password: string }) =>
-      apiFetch<SessionResponse>('/auth/login', { method: 'POST', body: input }),
-    onSuccess: (session) => {
+      apiFetch<LoginResponse>('/auth/login', { method: 'POST', body: input }),
+    onSuccess: (result) => {
+      if (isTwoFactorRequired(result)) return;
       removeFinance(qc);
-      qc.setQueryData(qk.me, session);
+      qc.setQueryData(qk.me, result);
     },
+  });
+}
+
+export function useTwoFactorVerify() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ code, method = 'totp' }: { code: string; method?: 'totp' | 'recovery' }) =>
+      apiFetch<TwoFactorVerifyResponse>(
+        method === 'recovery' ? '/auth/2fa/verify-recovery' : '/auth/2fa/verify',
+        { method: 'POST', body: { code } },
+      ),
+    onSuccess: () => {
+      removeFinance(qc);
+    },
+  });
+}
+
+export function useCancelTwoFactorChallenge() {
+  return useMutation({
+    mutationFn: () => apiFetch<void>('/auth/2fa/cancel', { method: 'POST' }),
+  });
+}
+
+export function useTwoFactorStatus(options: { enabled?: boolean } = {}) {
+  return useQuery({
+    queryKey: qk.twoFactorStatus,
+    queryFn: () => apiFetch<TwoFactorStatusResponse>('/auth/2fa/status'),
+    enabled: options.enabled ?? true,
+    staleTime: 30_000,
+  });
+}
+
+export function useTwoFactorSetup() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { currentPassword?: string }) =>
+      apiFetch<TwoFactorSetupResponse>('/auth/2fa/setup', { method: 'POST', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.twoFactorStatus }),
+  });
+}
+
+export function useTwoFactorEnable() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { code: string }) =>
+      apiFetch<TwoFactorRecoveryCodesResponse>('/auth/2fa/enable', {
+        method: 'POST',
+        body: input,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.twoFactorStatus }),
+  });
+}
+
+export function useTwoFactorDisable() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { currentPassword?: string }) =>
+      apiFetch<{ enabled: false }>('/auth/2fa/disable', { method: 'POST', body: input }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.twoFactorStatus }),
+  });
+}
+
+export function useRegenerateRecoveryCodes() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { currentPassword?: string }) =>
+      apiFetch<TwoFactorRecoveryCodesResponse>('/auth/2fa/recovery-codes/regenerate', {
+        method: 'POST',
+        body: input,
+      }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: qk.twoFactorStatus }),
   });
 }
 

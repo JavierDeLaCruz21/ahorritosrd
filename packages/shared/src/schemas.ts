@@ -73,6 +73,40 @@ export const changePasswordSchema = z.object({
 });
 export type ChangePasswordInput = z.infer<typeof changePasswordSchema>;
 
+export const twoFactorCodeSchema = z
+  .string()
+  .trim()
+  .regex(/^\d{6}$/, 'El código debe tener 6 dígitos');
+export type TwoFactorCodeInput = z.infer<typeof twoFactorCodeSchema>;
+
+export const twoFactorVerifySchema = z.object({
+  code: twoFactorCodeSchema,
+});
+export type TwoFactorVerifyInput = z.infer<typeof twoFactorVerifySchema>;
+
+export const twoFactorRecoveryCodeSchema = z.object({
+  code: z
+    .string()
+    .trim()
+    .min(8, 'Escribe tu código de recuperación')
+    .max(32, 'Código de recuperación inválido'),
+});
+export type TwoFactorRecoveryCodeInput = z.infer<typeof twoFactorRecoveryCodeSchema>;
+
+export const twoFactorEnableSchema = z.object({
+  code: twoFactorCodeSchema,
+});
+export type TwoFactorEnableInput = z.infer<typeof twoFactorEnableSchema>;
+
+export const twoFactorReauthSchema = z.object({
+  currentPassword: z
+    .string()
+    .min(1, 'Escribe tu contraseña actual')
+    .max(128, 'La contraseña es demasiado larga')
+    .optional(),
+});
+export type TwoFactorReauthInput = z.infer<typeof twoFactorReauthSchema>;
+
 // ── Perfil y onboarding ───────────────────────────────────────────────
 export const profileUpdateSchema = z.object({
   name: z.string().trim().min(2, 'Escribe tu nombre').max(80).optional(),

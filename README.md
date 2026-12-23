@@ -95,6 +95,12 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   (Argon2id) y «Continuar con Google» (OAuth 2.0 Authorization Code + PKCE). Cada
   cuenta ve solo sus propios datos. Las cuentas de Google pueden vincularse a una
   cuenta local con el mismo correo verificado.
+- **Verificación en dos pasos (TOTP):** opcional por cuenta y compatible con Google
+  Authenticator, Microsoft Authenticator, Authy y otras apps estándar. Al activarla
+  recibes 10 códigos de recuperación de un solo uso; cada código TOTP sirve una vez,
+  vale 30 s con ±30 s de tolerancia y el secreto se guarda cifrado con AES-256-GCM.
+  Funciona con cuentas de correo y de Google, y las acciones sensibles (activar,
+  desactivar, regenerar) piden re-autenticación.
 - **Onboarding en 5 pasos:** ingreso y ciclo de pago → gastos fijos frecuentes →
   diagnóstico de viabilidad en vivo → plan en tres sobres → primera meta de ahorro.
 - **Tablero:** saludo contextual, anillo de los tres sobres, «Puedes gastar hoy»,
@@ -115,8 +121,8 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   «¿Y si…?».
 - **Ajustes con pestañas enlazables (`?tab=`):** perfil, regla 50/30/20 con
   diagnóstico en vivo, categorías (predeterminadas y propias por sobre), apariencia
-  (claro/oscuro) y seguridad (cambio de contraseña, acceso con Google, cuenta y cierre
-  de sesión).
+  (claro/oscuro) y seguridad (cambio de contraseña, verificación en dos pasos, acceso
+  con Google, cuenta y cierre de sesión).
 - **PWA instalable con pregunta de instalación:** manifest con iconos, capturas y
   accesos directos, service worker con precache del shell y actualización automática.
   En Android/Chrome la app pregunta si quieres instalarla y lanza el instalador nativo;
@@ -194,6 +200,12 @@ Más detalle en [`docs/architecture.md`](docs/architecture.md).
   cookie httpOnly, canje del código y consulta de `userinfo` del lado servidor,
   correo verificado obligatorio y vinculación por correo. Google solo sustituye la
   verificación de identidad: la sesión sigue siendo opaca y revocable.
+- **Verificación en dos pasos (TOTP):** secreto de 160 bits cifrado con AES-256-GCM
+  (`TOTP_ENCRYPTION_KEY`), comprobación en tiempo constante con ventana ±30 s y
+  protección contra replay; códigos de recuperación hasheados con Argon2id y de un
+  solo uso; desafío de login de 5 min en cookie `httpOnly` con máximo 5 intentos;
+  re-autenticación (contraseña actual o Google OAuth) para activar, desactivar o
+  regenerar códigos.
 - **CSRF:** las peticiones mutantes con cabecera `Origin` deben venir de un origen
   permitido (`APP_ORIGIN`); CORS con `credentials` y la misma allowlist.
 - **Rate limiting:** 300 req/min global y 20 req/min en `/auth/*`; helmet; cuerpo
@@ -201,8 +213,9 @@ Más detalle en [`docs/architecture.md`](docs/architecture.md).
 - **Validación y aislamiento:** todos los cuerpos y queries pasan por Zod; cada
   consulta de negocio filtra por `userId` (un recurso ajeno responde 404).
 
-Ver [ADR 0004](docs/adr/0004-sesiones-opacas-httponly.md) y
-[ADR 0007](docs/adr/0007-google-oauth-authorization-code.md).
+Ver [ADR 0004](docs/adr/0004-sesiones-opacas-httponly.md),
+[ADR 0007](docs/adr/0007-google-oauth-authorization-code.md) y
+[ADR 0008](docs/adr/0008-verificacion-dos-pasos-totp.md).
 
 ## Cómo ejecutarlo en local
 
@@ -275,6 +288,13 @@ variables: en desarrollo usa el proxy de Vite y en producción el rewrite de
 | `LOG_LEVEL`            | `info` (`silent` en test)               | Nivel de logs de Pino.                                                          |
 | `RATE_LIMIT_DISABLED`  | `false`                                 | Solo para pruebas: desactiva el rate limit.                                     |
 
+Para la verificación en dos pasos, `TOTP_ENCRYPTION_KEY` es **obligatoria**: una clave
+de 32 bytes en base64 (44 caracteres) o 64 caracteres hexadecimales que cifra los
+secretos TOTP con AES-256-GCM. Genérala con
+`node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"` y no la
+cambies sin volver a activar el 2FA de las cuentas existentes. Si falta o es inválida,
+la API no arranca.
+
 ### Scripts de la raíz
 
 | Script                              | Qué hace                                                           |
@@ -296,7 +316,7 @@ variables: en desarrollo usa el proxy de Vite y en producción el rewrite de
 ## Pruebas y calidad
 
 ```powershell
-pnpm test         # 142 pruebas del motor (shared) + 90 de integración (API)
+pnpm test         # 142 pruebas del motor (shared) + 103 de integración (API)
 pnpm typecheck
 pnpm lint
 pnpm build
@@ -306,7 +326,10 @@ pnpm build
   quincenas, regla y reparto, `feasibilityCheck`, motor 50/30/20 (mes en curso,
   pasado y futuro; reservas de fijos; ahorro; alertas; sugerencias; salud),
   simulador, metas y esquemas Zod.
-- **`apps/api`** (90 pruebas de integración con `app.inject()`): auth, sesiones,
+- **`apps/api`** (103 pruebas de integración con `app.inject()`): 2FA TOTP (vectores
+  RFC 6238, cifrado AES-256-GCM, ventana ±30 s, replay, límite de intentos,
+  recuperación de un solo uso, re-autenticación con contraseña y con Google), auth,
+  sesiones,
   Google OAuth (con `fetch` simulado), CSRF, perfil y onboarding, categorías, gastos
   fijos, movimientos (incluido el pago de fijos y el aislamiento entre usuarios),
   presupuesto, metas, aportes y reportes.
@@ -327,17 +350,17 @@ Prefijo `/api/v1`. Errores uniformes: `{ "error": { "code": "...", "message": ".
 La lista completa con parámetros está en
 [`docs/architecture.md#endpoints-prefijo-apiv1`](docs/architecture.md#endpoints-prefijo-apiv1).
 
-| Recurso             | Endpoints                                                                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Salud               | `GET /health` (también fuera de `/api/v1`)                                                                                                                                           |
-| Auth                | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `GET /auth/providers`, `GET /auth/google`, `GET /auth/google/callback` |
-| Perfil y onboarding | `GET/PATCH /profile`, `POST /onboarding/complete`                                                                                                                                    |
-| Categorías          | `GET/POST /categories`, `PATCH/DELETE /categories/:id`                                                                                                                               |
-| Gastos fijos        | `GET/POST /fixed-expenses`, `PATCH/DELETE /fixed-expenses/:id`                                                                                                                       |
-| Movimientos         | `GET/POST /transactions`, `GET/PATCH/DELETE /transactions/:id`                                                                                                                       |
-| Presupuesto         | `GET /budget/status?month=YYYY-MM`                                                                                                                                                   |
-| Metas               | `GET/POST /goals`, `GET/PATCH/DELETE /goals/:id`, `POST /goals/:id/contributions`, `DELETE /goals/:id/contributions/:contributionId`                                                 |
-| Reportes            | `GET /reports/monthly?months=6&endMonth=YYYY-MM`                                                                                                                                     |
+| Recurso             | Endpoints                                                                                                                                                                                                                                                                                                                                                                                                               |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Salud               | `GET /health` (también fuera de `/api/v1`)                                                                                                                                                                                                                                                                                                                                                                              |
+| Auth                | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `GET /auth/providers`, `GET /auth/google`, `GET /auth/google/callback`, `GET /auth/2fa/status`, `POST /auth/2fa/setup`, `POST /auth/2fa/enable`, `POST /auth/2fa/disable`, `POST /auth/2fa/recovery-codes/regenerate`, `POST /auth/2fa/cancel`, `POST /auth/2fa/verify`, `POST /auth/2fa/verify-recovery` |
+| Perfil y onboarding | `GET/PATCH /profile`, `POST /onboarding/complete`                                                                                                                                                                                                                                                                                                                                                                       |
+| Categorías          | `GET/POST /categories`, `PATCH/DELETE /categories/:id`                                                                                                                                                                                                                                                                                                                                                                  |
+| Gastos fijos        | `GET/POST /fixed-expenses`, `PATCH/DELETE /fixed-expenses/:id`                                                                                                                                                                                                                                                                                                                                                          |
+| Movimientos         | `GET/POST /transactions`, `GET/PATCH/DELETE /transactions/:id`                                                                                                                                                                                                                                                                                                                                                          |
+| Presupuesto         | `GET /budget/status?month=YYYY-MM`                                                                                                                                                                                                                                                                                                                                                                                      |
+| Metas               | `GET/POST /goals`, `GET/PATCH/DELETE /goals/:id`, `POST /goals/:id/contributions`, `DELETE /goals/:id/contributions/:contributionId`                                                                                                                                                                                                                                                                                    |
+| Reportes            | `GET /reports/monthly?months=6&endMonth=YYYY-MM`                                                                                                                                                                                                                                                                                                                                                                        |
 
 ## Despliegue
 
@@ -409,6 +432,7 @@ Notas:
   - [0005 — Periodo mensual calendario con lectura quincenal](docs/adr/0005-mes-calendario-y-quincenas.md)
   - [0006 — Gastos compartidos fuera de la v1](docs/adr/0006-gastos-compartidos-fuera-de-v1.md)
   - [0007 — Google OAuth 2.0 Authorization Code + PKCE sobre sesiones opacas](docs/adr/0007-google-oauth-authorization-code.md)
+  - [0008 — Verificación en dos pasos (TOTP) con desafío temporal](docs/adr/0008-verificacion-dos-pasos-totp.md)
 
 ## Alcance y siguientes pasos
 

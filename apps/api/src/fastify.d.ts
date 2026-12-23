@@ -9,6 +9,8 @@ export interface AuthContext {
   user: Pick<User, 'id' | 'name' | 'email' | 'createdAt' | 'passwordHash' | 'googleId'>;
   profile: Profile | null;
   expiresAt: Date;
+  /** Última re-autenticación explícita en esta sesión (para acciones sensibles). */
+  reauthenticatedAt: Date | null;
 }
 
 declare module 'fastify' {

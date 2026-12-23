@@ -26,6 +26,10 @@ export interface GoogleStatePayload {
   codeVerifier: string;
   origin: string;
   returnTo: string;
+  /** `reauth` vincula el flujo a una sesión ya autenticada (re-autenticación sensible). */
+  mode?: 'login' | 'reauth';
+  reauthSessionId?: string;
+  reauthUserId?: string;
 }
 
 export interface GoogleProfile {
@@ -173,12 +177,24 @@ export function decodeGoogleState(raw: string | undefined): GoogleStatePayload |
     ) {
       return null;
     }
-    return {
+    const base: GoogleStatePayload = {
       state: data.state,
       codeVerifier: data.codeVerifier,
       origin: data.origin,
       returnTo: sanitizeReturnTo(data.returnTo),
     };
+    if (data.mode === 'reauth') {
+      if (typeof data.reauthSessionId !== 'string' || typeof data.reauthUserId !== 'string') {
+        return null;
+      }
+      return {
+        ...base,
+        mode: 'reauth',
+        reauthSessionId: data.reauthSessionId,
+        reauthUserId: data.reauthUserId,
+      };
+    }
+    return { ...base, mode: 'login' };
   } catch {
     return null;
   }
