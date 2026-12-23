@@ -7,6 +7,7 @@ import {
   type QueryClient,
 } from '@tanstack/react-query';
 import type {
+  AuthProvidersResponse,
   Bucket,
   BudgetStatusResponse,
   CategoryCreateInput,
@@ -42,6 +43,7 @@ export interface TransactionFilters {
 
 export const qk = {
   me: ['me'] as const,
+  authProviders: ['auth-providers'] as const,
   budget: (month?: string) => ['budget', month ?? 'current'] as const,
   categories: (month?: string) => ['categories', month ?? 'all'] as const,
   transactions: (filters: TransactionFilters) => ['transactions', filters] as const,
@@ -160,6 +162,15 @@ export function useInfiniteTransactions(
 }
 
 // ── Autenticación y perfil ──────────────────────────────────────────────
+export function useAuthProviders() {
+  return useQuery({
+    queryKey: qk.authProviders,
+    queryFn: () => apiFetch<AuthProvidersResponse>('/auth/providers'),
+    staleTime: 60_000,
+    retry: false,
+  });
+}
+
 export function useLogin() {
   const qc = useQueryClient();
   return useMutation({

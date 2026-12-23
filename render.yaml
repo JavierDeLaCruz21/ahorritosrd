@@ -6,6 +6,11 @@
 # 4. Cuando Vercel te dé tu dominio, pégalo en APP_ORIGIN, por ejemplo:
 #    APP_ORIGIN=https://ahorritosrd.vercel.app
 #    (si usas dominio propio, sepáralos por coma: https://ahorritosrd.app,https://www.ahorritosrd.app)
+# 5. Google OAuth (opcional): define GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET y
+#    autoriza en Google Cloud Console la URI:
+#    https://<tu-dominio-web>/api/v1/auth/google/callback
+#    Si la web y la API no comparten dominio, define también GOOGLE_REDIRECT_URI
+#    con esa misma URL.
 services:
   - type: web
     name: ahorritosrd-api
@@ -22,6 +27,12 @@ services:
       - key: DATABASE_URL
         sync: false
       - key: APP_ORIGIN
+        sync: false
+      - key: GOOGLE_CLIENT_ID
+        sync: false
+      - key: GOOGLE_CLIENT_SECRET
+        sync: false
+      - key: GOOGLE_REDIRECT_URI
         sync: false
       - key: COOKIE_SECURE
         value: 'true'

@@ -45,7 +45,7 @@
 │   │   │   ├── routes/         auth, profile, categories, fixed-expenses,
 │   │   │   │                   transactions, budget, goals, reports
 │   │   │   ├── services/       budget.ts (carga y orquesta el motor)
-│   │   │   └── lib/            auth (hash, cookies), mappers, http
+│   │   │   └── lib/            auth (hash, cookies), google (OAuth), mappers, http
 │   │   ├── tests/              integración con PostgreSQL embebido (:55433)
 │   │   └── Dockerfile
 │   └── web/                    React 19 + Vite 7 + Tailwind 4 (PWA)
@@ -116,7 +116,9 @@ para que los plugins encapsulados lo hereden.
 | `GET /health` (también `/api/v1/health`)                                            | Health check para Render.                                                                       |
 | `POST /auth/register` · `POST /auth/login` · `POST /auth/logout`                    | Sesión (201/200/204). Login rota cookie. Rate limit 20/min.                                     |
 | `GET /auth/me`                                                                      | `SessionResponse` o 401.                                                                        |
-| `POST /auth/change-password`                                                        | Revoca todas las sesiones y emite una nueva.                                                    |
+| `POST /auth/change-password`                                                        | Revoca todas las sesiones y emite una nueva. `400 PASSWORD_NOT_SET` en cuentas solo-Google.     |
+| `GET /auth/providers`                                                               | `{ google: boolean }` según credenciales y si la URI de retorno es aceptada por Google.         |
+| `GET /auth/google` · `GET /auth/google/callback`                                    | OAuth 2.0 Authorization Code + PKCE; `state` en cookie httpOnly; emite sesión normal.           |
 | `GET /profile` · `PATCH /profile`                                                   | Perfil (ingreso, frecuencia, regla). `PATCH` devuelve `SessionResponse`.                        |
 | `POST /onboarding/complete`                                                         | Crea/actualiza perfil, fijos iniciales y primera meta.                                          |
 | `GET/POST /categories` · `PATCH/DELETE /categories/:id`                             | Categorías; `?month=` añade `spentThisMonthCents`; DELETE 409 `CATEGORY_IN_USE`.                |
@@ -135,6 +137,8 @@ para que los plugins encapsulados lo hereden.
 
 - Dinero en `Int` (centavos), fechas de negocio en `DATE`, enums de PostgreSQL para
   sobre, tipo de categoría/movimiento, frecuencia, modo de regla y estado de meta.
+- `User.googleId` es único y nullable; `User.passwordHash` es nullable para cuentas
+  creadas solo con Google. `UserDTO` expone `hasPassword` y `googleLinked`.
 - `Transaction.bucket` es la instantánea del sobre; `Transaction.fixedExpenseId`
   enlaza el pago de un fijo (`onDelete: SetNull`).
 - `Category` única por `(userId, type, name)`; `FixedExpense.category` y
@@ -175,10 +179,12 @@ para que los plugins encapsulados lo hereden.
 
 ## Seguridad (resumen)
 
-Ver [ADR 0004](adr/0004-sesiones-opacas-httponly.md). Puntos clave: cookie httpOnly
-`SameSite=Lax` + `Secure` en producción, token opaco con hash SHA-256 en base de
-datos, rotación en login, sesión deslizante de 30 días, Argon2id, revocación total
-al cambiar contraseña, verificación de `Origin` en mutaciones, CORS con allowlist,
+Ver [ADR 0004](adr/0004-sesiones-opacas-httponly.md) y
+[ADR 0007](adr/0007-google-oauth-authorization-code.md). Puntos clave: cookie
+httpOnly `SameSite=Lax` + `Secure` en producción, token opaco con hash SHA-256 en
+base de datos, rotación en login, sesión deslizante de 30 días, Argon2id, revocación
+total al cambiar contraseña, Google OAuth 2.0 Authorization Code + PKCE con `state`
+y correo verificado, verificación de `Origin` en mutaciones, CORS con allowlist,
 helmet, rate limit global y estricto en auth, cuerpo máximo de 100 KB, y respuestas
 de error sin detalles internos.
 
@@ -193,17 +199,20 @@ de error sin detalles internos.
 El contenedor de la API ejecuta `prisma migrate deploy` al arrancar y luego
 `node dist/index.js`. Variables de la API: `DATABASE_URL`, `APP_ORIGIN`,
 `NODE_ENV=production`, `COOKIE_SECURE=true`, `SESSION_TTL_DAYS`, `LOG_LEVEL`,
-`PORT` (lo inyecta Render). La web no necesita variables de entorno: la URL de la
-API vive en el rewrite de `vercel.json` (raíz del repo).
+`PORT` (lo inyecta Render) y, para Google OAuth, `GOOGLE_CLIENT_ID`,
+`GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI` (opcional). La web no necesita
+variables de entorno: la URL de la API vive en el rewrite de `vercel.json` (raíz del
+repo).
 
 ## Pruebas
 
 - **`packages/shared`** (Vitest, 142 pruebas): reglas, reparto, viabilidad, motor
   (mes en curso/pasado/futuro, reservas, ahorro, alertas, sugerencias, salud),
   simulador, metas, quincenas, dinero, fechas y esquemas Zod.
-- **`apps/api`** (Vitest + `app.inject()`, 77 pruebas): auth y sesiones, perfil,
-  onboarding, categorías, gastos fijos, movimientos (incluye pagos de fijos,
-  validaciones y aislamiento entre usuarios), presupuesto, metas y reportes.
+- **`apps/api`** (Vitest + `app.inject()`, 90 pruebas): auth y sesiones, Google OAuth
+  (con `fetch` simulado: creación, vinculación, state, errores, conflicto y open
+  redirect), perfil, onboarding, categorías, gastos fijos, movimientos (incluye pagos
+  de fijos, validaciones y aislamiento entre usuarios), presupuesto, metas y reportes.
   `globalSetup` levanta PostgreSQL embebido, recrea `ahorritosrd_test` y aplica las
   migraciones reales; las pruebas no necesitan Docker.
 - **Web:** `tsc --noEmit` + `vite build` (incluye generación del service worker).
@@ -217,4 +226,5 @@ API vive en el rewrite de `vercel.json` (raíz del repo).
 - [ADR 0004 — Sesiones opacas httpOnly](adr/0004-sesiones-opacas-httponly.md)
 - [ADR 0005 — Mes calendario y quincenas](adr/0005-mes-calendario-y-quincenas.md)
 - [ADR 0006 — Gastos compartidos fuera de la v1](adr/0006-gastos-compartidos-fuera-de-v1.md)
+- [ADR 0007 — Google OAuth Authorization Code + PKCE](adr/0007-google-oauth-authorization-code.md)
 - [Reglas de negocio](business-rules.md)

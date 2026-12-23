@@ -90,7 +90,12 @@ const TABS: TabMeta[] = [
   { key: 'regla', label: 'Regla 50/30/20', description: 'Porcentajes de tus sobres', icon: Wallet },
   { key: 'categorias', label: 'Categorías', description: 'Gastos e ingresos', icon: Tag },
   { key: 'apariencia', label: 'Apariencia', description: 'Tema claro u oscuro', icon: Palette },
-  { key: 'seguridad', label: 'Seguridad', description: 'Contraseña y cuenta', icon: Shield },
+  {
+    key: 'seguridad',
+    label: 'Seguridad',
+    description: 'Acceso, contraseña y sesión',
+    icon: Shield,
+  },
 ];
 
 const TAB_KEYS = new Set<string>(TABS.map((tab) => tab.key));
@@ -110,11 +115,16 @@ export function SettingsPage() {
 
   return (
     <div>
-      <header className="mb-5 sm:mb-6">
-        <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">Ajustes</h1>
-        <p className="mt-1 text-sm text-muted">
-          Tu ingreso, tu regla de reparto, tus categorías y tu cuenta.
-        </p>
+      <header className="mb-5 flex flex-wrap items-end justify-between gap-3 sm:mb-6">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold tracking-tight text-ink sm:text-[28px]">
+            Ajustes
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            Tu ingreso, tu regla de reparto, tus categorías y tu cuenta.
+          </p>
+        </div>
+        <LogoutButton size="sm" />
       </header>
 
       {/* Navegación móvil */}
@@ -219,6 +229,34 @@ function SectionHeading({
   );
 }
 
+// ── Cerrar sesión ───────────────────────────────────────────────────────
+function LogoutButton({ size = 'md' }: { size?: 'sm' | 'md' }) {
+  const navigate = useNavigate();
+  const toast = useToast();
+  const logout = useLogout();
+
+  async function handleLogout() {
+    try {
+      await logout.mutateAsync();
+    } finally {
+      toast('Cerraste sesión. ¡Hasta pronto!', { tone: 'info' });
+      navigate('/login', { replace: true });
+    }
+  }
+
+  return (
+    <Button
+      variant="secondary"
+      size={size}
+      icon={LogOut}
+      loading={logout.isPending}
+      onClick={() => void handleLogout()}
+    >
+      Cerrar sesión
+    </Button>
+  );
+}
+
 // ── Perfil ──────────────────────────────────────────────────────────────
 function ProfileSection() {
   const toast = useToast();
@@ -296,7 +334,7 @@ function ProfileSection() {
     <section aria-label="Perfil">
       <SectionHeading
         title="Tu perfil"
-        description="Con estos datos calculamos cuánto va a cada sobre y cómo se reparte tu quincena."
+        description="Con estos datos calculamos cuánto va a cada sobre y cómo se reparte tu ingreso."
       />
 
       <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4" noValidate>
@@ -1445,11 +1483,11 @@ function ThemeOption({
 // ── Seguridad y cuenta ──────────────────────────────────────────────────
 function SecuritySection() {
   const toast = useToast();
-  const navigate = useNavigate();
   const session = useSession();
   const changePassword = useChangePassword();
-  const logout = useLogout();
   const user = session.data?.user;
+  const hasPassword = user?.hasPassword ?? true;
+  const googleLinked = user?.googleLinked ?? false;
 
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
@@ -1491,15 +1529,6 @@ function SecuritySection() {
     }
   }
 
-  async function handleLogout() {
-    try {
-      await logout.mutateAsync();
-    } finally {
-      toast('Cerraste sesión. ¡Hasta pronto!', { tone: 'info' });
-      navigate('/login', { replace: true });
-    }
-  }
-
   const memberSince = user
     ? new Intl.DateTimeFormat('es-DO', {
         day: 'numeric',
@@ -1512,104 +1541,125 @@ function SecuritySection() {
     <section aria-label="Seguridad y cuenta">
       <SectionHeading
         title="Seguridad y cuenta"
-        description="Cambia tu contraseña y revisa los datos de tu cuenta."
+        description="Contraseña, acceso con Google y datos de tu cuenta."
       />
 
       <div className="space-y-4">
-        <form onSubmit={(event) => void handleSubmit(event)} className="card p-5 sm:p-6" noValidate>
-          <div className="flex items-start gap-3.5">
-            <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-needs-soft text-needs-ink">
-              <KeyRound className="size-[18px]" aria-hidden="true" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-base font-extrabold text-ink">Cambiar contraseña</h3>
-              <p className="mt-0.5 text-xs leading-relaxed text-muted">
-                Al cambiarla se cierran las demás sesiones abiertas en otros dispositivos. Esta
-                sesión se mantiene activa.
-              </p>
+        {hasPassword ? (
+          <form
+            onSubmit={(event) => void handleSubmit(event)}
+            className="card p-5 sm:p-6"
+            noValidate
+          >
+            <div className="flex items-start gap-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-needs-soft text-needs-ink">
+                <KeyRound className="size-[18px]" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-extrabold text-ink">Cambiar contraseña</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                  Al cambiarla se cierran las demás sesiones abiertas en otros dispositivos. Esta
+                  sesión se mantiene activa.
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-5 flex items-center justify-end">
+              <button
+                type="button"
+                onClick={() => setShowPasswords((value) => !value)}
+                className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold text-ink-soft transition hover:bg-surface-2"
+              >
+                {showPasswords ? (
+                  <EyeOff className="size-4" aria-hidden="true" />
+                ) : (
+                  <Eye className="size-4" aria-hidden="true" />
+                )}
+                {showPasswords ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
+              </button>
+            </div>
+
+            <div className="mt-2 grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2 sm:max-w-sm">
+                <label className="label" htmlFor="pwd-current">
+                  Contraseña actual
+                </label>
+                <input
+                  id="pwd-current"
+                  type={showPasswords ? 'text' : 'password'}
+                  className="field"
+                  value={currentPassword}
+                  autoComplete="current-password"
+                  placeholder="Tu contraseña actual"
+                  onChange={(event) => setCurrentPassword(event.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="pwd-new">
+                  Nueva contraseña
+                </label>
+                <input
+                  id="pwd-new"
+                  type={showPasswords ? 'text' : 'password'}
+                  className="field"
+                  value={newPassword}
+                  autoComplete="new-password"
+                  placeholder="Mínimo 8 caracteres"
+                  onChange={(event) => setNewPassword(event.target.value)}
+                  required
+                />
+              </div>
+              <div>
+                <label className="label" htmlFor="pwd-confirm">
+                  Repite la nueva contraseña
+                </label>
+                <input
+                  id="pwd-confirm"
+                  type={showPasswords ? 'text' : 'password'}
+                  className="field"
+                  value={confirmPassword}
+                  autoComplete="new-password"
+                  placeholder="Escríbela otra vez"
+                  onChange={(event) => setConfirmPassword(event.target.value)}
+                  required
+                />
+              </div>
+            </div>
+
+            {error ? (
+              <Callout tone="danger" className="mt-4">
+                {error}
+              </Callout>
+            ) : null}
+
+            <div className="mt-5 flex justify-end">
+              <Button
+                type="submit"
+                loading={changePassword.isPending}
+                icon={Lock}
+                disabled={!currentPassword || !newPassword || !confirmPassword}
+              >
+                Actualizar contraseña
+              </Button>
+            </div>
+          </form>
+        ) : (
+          <div className="card p-5 sm:p-6">
+            <div className="flex items-start gap-3.5">
+              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-needs-soft text-needs-ink">
+                <KeyRound className="size-[18px]" aria-hidden="true" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <h3 className="text-base font-extrabold text-ink">Entras con Google</h3>
+                <p className="mt-0.5 text-xs leading-relaxed text-muted">
+                  Tu cuenta no tiene contraseña local. Usa «Continuar con Google» en la pantalla de
+                  inicio de sesión para entrar desde cualquier dispositivo.
+                </p>
+              </div>
             </div>
           </div>
-
-          <div className="mt-5 flex items-center justify-end">
-            <button
-              type="button"
-              onClick={() => setShowPasswords((value) => !value)}
-              className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold text-ink-soft transition hover:bg-surface-2"
-            >
-              {showPasswords ? (
-                <EyeOff className="size-4" aria-hidden="true" />
-              ) : (
-                <Eye className="size-4" aria-hidden="true" />
-              )}
-              {showPasswords ? 'Ocultar contraseñas' : 'Mostrar contraseñas'}
-            </button>
-          </div>
-
-          <div className="mt-2 grid gap-4 sm:grid-cols-2">
-            <div className="sm:col-span-2 sm:max-w-sm">
-              <label className="label" htmlFor="pwd-current">
-                Contraseña actual
-              </label>
-              <input
-                id="pwd-current"
-                type={showPasswords ? 'text' : 'password'}
-                className="field"
-                value={currentPassword}
-                autoComplete="current-password"
-                placeholder="Tu contraseña actual"
-                onChange={(event) => setCurrentPassword(event.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="pwd-new">
-                Nueva contraseña
-              </label>
-              <input
-                id="pwd-new"
-                type={showPasswords ? 'text' : 'password'}
-                className="field"
-                value={newPassword}
-                autoComplete="new-password"
-                placeholder="Mínimo 8 caracteres"
-                onChange={(event) => setNewPassword(event.target.value)}
-                required
-              />
-            </div>
-            <div>
-              <label className="label" htmlFor="pwd-confirm">
-                Repite la nueva contraseña
-              </label>
-              <input
-                id="pwd-confirm"
-                type={showPasswords ? 'text' : 'password'}
-                className="field"
-                value={confirmPassword}
-                autoComplete="new-password"
-                placeholder="Escríbela otra vez"
-                onChange={(event) => setConfirmPassword(event.target.value)}
-                required
-              />
-            </div>
-          </div>
-
-          {error ? (
-            <Callout tone="danger" className="mt-4">
-              {error}
-            </Callout>
-          ) : null}
-
-          <div className="mt-5 flex justify-end">
-            <Button
-              type="submit"
-              loading={changePassword.isPending}
-              icon={Lock}
-              disabled={!currentPassword || !newPassword || !confirmPassword}
-            >
-              Actualizar contraseña
-            </Button>
-          </div>
-        </form>
+        )}
 
         {/* Cuenta */}
         <div className="card p-5 sm:p-6">
@@ -1626,14 +1676,14 @@ function SecuritySection() {
           </div>
 
           {user ? (
-            <dl className="mt-5 grid gap-3 sm:grid-cols-3">
-              <div className="rounded-2xl bg-surface-2 p-3.5">
+            <dl className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <div className="min-w-0 rounded-2xl bg-surface-2 p-3.5">
                 <dt className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-muted uppercase">
                   <User className="size-3.5" aria-hidden="true" /> Nombre
                 </dt>
                 <dd className="mt-1 truncate text-sm font-extrabold text-ink">{user.name}</dd>
               </div>
-              <div className="rounded-2xl bg-surface-2 p-3.5">
+              <div className="min-w-0 rounded-2xl bg-surface-2 p-3.5">
                 <dt className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-muted uppercase">
                   <Mail className="size-3.5" aria-hidden="true" /> Correo
                 </dt>
@@ -1641,7 +1691,7 @@ function SecuritySection() {
                   {user.email}
                 </dd>
               </div>
-              <div className="rounded-2xl bg-surface-2 p-3.5">
+              <div className="min-w-0 rounded-2xl bg-surface-2 p-3.5">
                 <dt className="flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-muted uppercase">
                   <CalendarDays className="size-3.5" aria-hidden="true" /> Miembro desde
                 </dt>
@@ -1650,26 +1700,35 @@ function SecuritySection() {
             </dl>
           ) : null}
 
+          {user ? (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {googleLinked ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-needs-soft px-2.5 py-1 text-[11px] font-bold text-needs-ink">
+                  <Check className="size-3.5" aria-hidden="true" /> Google vinculado
+                </span>
+              ) : null}
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-1 text-[11px] font-bold text-ink-soft">
+                <KeyRound className="size-3.5" aria-hidden="true" />
+                {hasPassword ? 'Contraseña local' : 'Solo Google'}
+              </span>
+            </div>
+          ) : null}
+
           <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
             <p className="text-xs leading-relaxed text-muted">
               ¿Vas a usar otro dispositivo? Cierra sesión aquí y entra de nuevo allá.
             </p>
-            <Button
-              variant="secondary"
-              icon={LogOut}
-              loading={logout.isPending}
-              onClick={() => void handleLogout()}
-            >
-              Cerrar sesión
-            </Button>
+            <LogoutButton />
           </div>
         </div>
 
         <div className="flex items-start gap-2.5 rounded-2xl bg-surface-2 p-3.5 text-xs leading-relaxed text-muted">
           <Info className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
           <p>
-            Tu sesión vence tras 30 días sin actividad y se renueva con cada visita. Nunca guardamos
-            tu contraseña en texto plano: solo un hash seguro (Argon2id).
+            Tu sesión vence tras 30 días sin actividad y se renueva con cada visita.{' '}
+            {hasPassword
+              ? 'Nunca guardamos tu contraseña en texto plano: solo un hash seguro (Argon2id).'
+              : 'Tu cuenta entra con Google y no guarda contraseña local.'}
           </p>
         </div>
       </div>

@@ -54,7 +54,10 @@ model User {
   id           String   @id @default(cuid())
   email        String   @unique
   name         String
-  passwordHash String
+  /// Hash Argon2id de la contraseña local. null si la cuenta solo entra con Google.
+  passwordHash String?
+  /// Identificador estable de la cuenta de Google (claim `sub`). null si no está vinculada.
+  googleId     String?  @unique
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 

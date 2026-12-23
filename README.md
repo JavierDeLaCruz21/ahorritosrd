@@ -88,6 +88,10 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 
 ## Funcionalidades
 
+- **Acceso con correo o Google:** registro e inicio de sesión con contraseña
+  (Argon2id), cuenta demo en un clic y «Continuar con Google» (OAuth 2.0
+  Authorization Code + PKCE). Las cuentas de Google pueden vincularse a una cuenta
+  local con el mismo correo verificado.
 - **Onboarding en 5 pasos:** ingreso y ciclo de pago → gastos fijos frecuentes →
   diagnóstico de viabilidad en vivo → plan en tres sobres → primera meta de ahorro.
 - **Tablero:** saludo contextual, anillo de los tres sobres, «Puedes gastar hoy»,
@@ -108,7 +112,8 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   «¿Y si…?».
 - **Ajustes con pestañas enlazables (`?tab=`):** perfil, regla 50/30/20 con
   diagnóstico en vivo, categorías (predeterminadas y propias por sobre), apariencia
-  (claro/oscuro) y seguridad (cambio de contraseña y cierre de sesión).
+  (claro/oscuro) y seguridad (cambio de contraseña, acceso con Google, cuenta y cierre
+  de sesión).
 - **PWA instalable:** manifest, iconos, service worker con precache del shell y
   actualización automática. Las respuestas de la API **no** se cachean; sin conexión
   se muestra el shell y un aviso, y las acciones requieren red.
@@ -170,6 +175,10 @@ Más detalle en [`docs/architecture.md`](docs/architecture.md).
   total al cambiar la contraseña.
 - **Contraseñas con Argon2id** (`@node-rs/argon2`); en login con correo inexistente
   se verifica un hash dummy para no filtrar qué cuentas existen.
+- **Google OAuth 2.0:** Authorization Code + PKCE (S256) en el backend, `state` en
+  cookie httpOnly, canje del código y consulta de `userinfo` del lado servidor,
+  correo verificado obligatorio y vinculación por correo. Google solo sustituye la
+  verificación de identidad: la sesión sigue siendo opaca y revocable.
 - **CSRF:** las peticiones mutantes con cabecera `Origin` deben venir de un origen
   permitido (`APP_ORIGIN`); CORS con `credentials` y la misma allowlist.
 - **Rate limiting:** 300 req/min global y 20 req/min en `/auth/*`; helmet; cuerpo
@@ -177,7 +186,8 @@ Más detalle en [`docs/architecture.md`](docs/architecture.md).
 - **Validación y aislamiento:** todos los cuerpos y queries pasan por Zod; cada
   consulta de negocio filtra por `userId` (un recurso ajeno responde 404).
 
-Ver [ADR 0004](docs/adr/0004-sesiones-opacas-httponly.md).
+Ver [ADR 0004](docs/adr/0004-sesiones-opacas-httponly.md) y
+[ADR 0007](docs/adr/0007-google-oauth-authorization-code.md).
 
 ## Cómo ejecutarlo en local
 
@@ -205,6 +215,15 @@ pnpm db:seed
 Luego abre <http://localhost:5173> e inicia sesión con la cuenta demo (o pulsa
 «Probar con la cuenta demo»). Para detener todo, `Ctrl+C` en ambas terminales.
 
+Para habilitar **Continuar con Google** en local, crea un ID de cliente OAuth 2.0
+(tipo «Aplicación web») en Google Cloud Console, autoriza la URI
+`http://localhost:5173/api/v1/auth/google/callback` y define `GOOGLE_CLIENT_ID` y
+`GOOGLE_CLIENT_SECRET` (opcionalmente `GOOGLE_REDIRECT_URI`) en `apps/api/.env`.
+Sin credenciales el botón se muestra deshabilitado con un aviso. Google solo admite
+HTTPS o `localhost`/`127.0.0.1` como redirección: abriendo la app por una IP LAN en
+HTTP el botón también aparece deshabilitado; para probar Google en el móvil usa un
+túnel HTTPS o el despliegue en Vercel.
+
 <details>
 <summary>Alternativa: PostgreSQL propio con Docker</summary>
 
@@ -224,18 +243,21 @@ Todas viven en `apps/api/.env` (ver `apps/api/.env.example`). La web no necesita
 variables: en desarrollo usa el proxy de Vite y en producción el rewrite de
 `vercel.json`.
 
-| Variable              | Por defecto               | Descripción                                                                    |
-| --------------------- | ------------------------- | ------------------------------------------------------------------------------ |
-| `DATABASE_URL`        | — (obligatoria)           | Cadena de conexión PostgreSQL.                                                 |
-| `PORT`                | `3000`                    | Puerto HTTP de la API.                                                         |
-| `HOST`                | `0.0.0.0`                 | Interfaz de escucha.                                                           |
-| `NODE_ENV`            | `development`             | `development` \| `test` \| `production`.                                       |
-| `APP_ORIGIN`          | `http://localhost:5173`   | Orígenes permitidos para CORS y verificación de `Origin` (separados por coma). |
-| `COOKIE_SECURE`       | `true` en producción      | Fuerza cookies solo por HTTPS.                                                 |
-| `COOKIE_DOMAIN`       | vacío                     | Dominio opcional de la cookie.                                                 |
-| `SESSION_TTL_DAYS`    | `30`                      | Duración de la sesión deslizante en días.                                      |
-| `LOG_LEVEL`           | `info` (`silent` en test) | Nivel de logs de Pino.                                                         |
-| `RATE_LIMIT_DISABLED` | `false`                   | Solo para pruebas: desactiva el rate limit.                                    |
+| Variable               | Por defecto                             | Descripción                                                                     |
+| ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------- |
+| `DATABASE_URL`         | — (obligatoria)                         | Cadena de conexión PostgreSQL.                                                  |
+| `PORT`                 | `3000`                                  | Puerto HTTP de la API.                                                          |
+| `HOST`                 | `0.0.0.0`                               | Interfaz de escucha.                                                            |
+| `NODE_ENV`             | `development`                           | `development` \| `test` \| `production`.                                        |
+| `APP_ORIGIN`           | `http://localhost:5173`                 | Orígenes permitidos para CORS y verificación de `Origin` (separados por coma).  |
+| `GOOGLE_CLIENT_ID`     | vacío                                   | Cliente OAuth 2.0 de Google (opcional; junto con el secreto habilita el botón). |
+| `GOOGLE_CLIENT_SECRET` | vacío                                   | Secreto del cliente OAuth 2.0 de Google (opcional).                             |
+| `GOOGLE_REDIRECT_URI`  | `${origen}/api/v1/auth/google/callback` | URI de redirección autorizada en Google Cloud (opcional).                       |
+| `COOKIE_SECURE`        | `true` en producción                    | Fuerza cookies solo por HTTPS.                                                  |
+| `COOKIE_DOMAIN`        | vacío                                   | Dominio opcional de la cookie.                                                  |
+| `SESSION_TTL_DAYS`     | `30`                                    | Duración de la sesión deslizante en días.                                       |
+| `LOG_LEVEL`            | `info` (`silent` en test)               | Nivel de logs de Pino.                                                          |
+| `RATE_LIMIT_DISABLED`  | `false`                                 | Solo para pruebas: desactiva el rate limit.                                     |
 
 ### Scripts de la raíz
 
@@ -258,7 +280,7 @@ variables: en desarrollo usa el proxy de Vite y en producción el rewrite de
 ## Pruebas y calidad
 
 ```powershell
-pnpm test         # 142 pruebas del motor (shared) + 77 de integración (API)
+pnpm test         # 142 pruebas del motor (shared) + 90 de integración (API)
 pnpm typecheck
 pnpm lint
 pnpm build
@@ -268,9 +290,10 @@ pnpm build
   quincenas, regla y reparto, `feasibilityCheck`, motor 50/30/20 (mes en curso,
   pasado y futuro; reservas de fijos; ahorro; alertas; sugerencias; salud),
   simulador, metas y esquemas Zod.
-- **`apps/api`** (77 pruebas de integración con `app.inject()`): auth, sesiones y
-  CSRF, perfil y onboarding, categorías, gastos fijos, movimientos (incluido el pago
-  de fijos y el aislamiento entre usuarios), presupuesto, metas, aportes y reportes.
+- **`apps/api`** (90 pruebas de integración con `app.inject()`): auth, sesiones,
+  Google OAuth (con `fetch` simulado), CSRF, perfil y onboarding, categorías, gastos
+  fijos, movimientos (incluido el pago de fijos y el aislamiento entre usuarios),
+  presupuesto, metas, aportes y reportes.
   El `globalSetup` de Vitest levanta su propio PostgreSQL embebido en `:55433`,
   recrea `ahorritosrd_test` y aplica las migraciones reales; no requiere Docker.
 - **Web:** `tsc --noEmit` + `vite build` (incluye la generación del service worker).
@@ -288,17 +311,17 @@ Prefijo `/api/v1`. Errores uniformes: `{ "error": { "code": "...", "message": ".
 La lista completa con parámetros está en
 [`docs/architecture.md#endpoints-prefijo-apiv1`](docs/architecture.md#endpoints-prefijo-apiv1).
 
-| Recurso             | Endpoints                                                                                                                            |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| Salud               | `GET /health` (también fuera de `/api/v1`)                                                                                           |
-| Auth                | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`                         |
-| Perfil y onboarding | `GET/PATCH /profile`, `POST /onboarding/complete`                                                                                    |
-| Categorías          | `GET/POST /categories`, `PATCH/DELETE /categories/:id`                                                                               |
-| Gastos fijos        | `GET/POST /fixed-expenses`, `PATCH/DELETE /fixed-expenses/:id`                                                                       |
-| Movimientos         | `GET/POST /transactions`, `GET/PATCH/DELETE /transactions/:id`                                                                       |
-| Presupuesto         | `GET /budget/status?month=YYYY-MM`                                                                                                   |
-| Metas               | `GET/POST /goals`, `GET/PATCH/DELETE /goals/:id`, `POST /goals/:id/contributions`, `DELETE /goals/:id/contributions/:contributionId` |
-| Reportes            | `GET /reports/monthly?months=6&endMonth=YYYY-MM`                                                                                     |
+| Recurso             | Endpoints                                                                                                                                                                            |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Salud               | `GET /health` (también fuera de `/api/v1`)                                                                                                                                           |
+| Auth                | `POST /auth/register`, `POST /auth/login`, `POST /auth/logout`, `GET /auth/me`, `POST /auth/change-password`, `GET /auth/providers`, `GET /auth/google`, `GET /auth/google/callback` |
+| Perfil y onboarding | `GET/PATCH /profile`, `POST /onboarding/complete`                                                                                                                                    |
+| Categorías          | `GET/POST /categories`, `PATCH/DELETE /categories/:id`                                                                                                                               |
+| Gastos fijos        | `GET/POST /fixed-expenses`, `PATCH/DELETE /fixed-expenses/:id`                                                                                                                       |
+| Movimientos         | `GET/POST /transactions`, `GET/PATCH/DELETE /transactions/:id`                                                                                                                       |
+| Presupuesto         | `GET /budget/status?month=YYYY-MM`                                                                                                                                                   |
+| Metas               | `GET/POST /goals`, `GET/PATCH/DELETE /goals/:id`, `POST /goals/:id/contributions`, `DELETE /goals/:id/contributions/:contributionId`                                                 |
+| Reportes            | `GET /reports/monthly?months=6&endMonth=YYYY-MM`                                                                                                                                     |
 
 ## Despliegue
 
@@ -324,7 +347,13 @@ La topología recomendada es **Neon** (PostgreSQL) + **Render** (API en Docker) 
    de sesión es first-party y `Secure` funciona sin configurar CORS adicional.
 4. **Cierra el círculo:** copia la URL que te dio Vercel en `APP_ORIGIN` de Render
    (la API la usa para CORS y para validar `Origin` en peticiones mutantes).
-5. **Datos demo en producción (opcional):** desde la _Shell_ de Render en
+5. **Google OAuth (opcional):** en Google Cloud Console crea un ID de cliente OAuth
+   2.0 tipo «Aplicación web» y autoriza la URI
+   `https://<tu-dominio-web>/api/v1/auth/google/callback`. En Render define
+   `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y, si la web y la API no comparten
+   dominio, `GOOGLE_REDIRECT_URI` con esa misma URL. Sin estas variables la app
+   funciona con correo/contraseña y el botón de Google aparece deshabilitado.
+6. **Datos demo en producción (opcional):** desde la _Shell_ de Render en
    `/app/apps/api`: `pnpm exec tsx prisma/seed.ts` (el seed es idempotente: recrea la
    cuenta demo).
 
@@ -350,6 +379,7 @@ Notas:
   - [0004 — Sesiones opacas en cookies httpOnly](docs/adr/0004-sesiones-opacas-httponly.md)
   - [0005 — Periodo mensual calendario con lectura quincenal](docs/adr/0005-mes-calendario-y-quincenas.md)
   - [0006 — Gastos compartidos fuera de la v1](docs/adr/0006-gastos-compartidos-fuera-de-v1.md)
+  - [0007 — Google OAuth 2.0 Authorization Code + PKCE sobre sesiones opacas](docs/adr/0007-google-oauth-authorization-code.md)
 
 ## Alcance y siguientes pasos
 

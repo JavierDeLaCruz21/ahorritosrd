@@ -39,6 +39,9 @@ export async function createTestApp(overrides: Partial<AppConfig> = {}): Promise
       sessionTtlMs: 30 * 24 * 60 * 60 * 1000,
       rateLimitEnabled: false,
       logLevel: 'silent',
+      googleClientId: undefined,
+      googleClientSecret: undefined,
+      googleRedirectUri: undefined,
       ...overrides,
     },
   });

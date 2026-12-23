@@ -22,12 +22,16 @@ import {
   type UserDTO,
 } from '@ahorritosrd/shared';
 
-export function toUserDTO(user: Pick<User, 'id' | 'name' | 'email' | 'createdAt'>): UserDTO {
+export function toUserDTO(
+  user: Pick<User, 'id' | 'name' | 'email' | 'createdAt' | 'passwordHash' | 'googleId'>,
+): UserDTO {
   return {
     id: user.id,
     name: user.name,
     email: user.email,
     createdAt: user.createdAt.toISOString(),
+    hasPassword: user.passwordHash !== null,
+    googleLinked: user.googleId !== null,
   };
 }
 

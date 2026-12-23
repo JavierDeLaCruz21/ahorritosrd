@@ -262,7 +262,7 @@ export function BudgetPage() {
                   </span>
                 </div>
                 <p className="mt-2 text-lg font-extrabold text-ink">{cycleSubtitle(status)}</p>
-                {status.isCurrentMonth && status.cycle.count > 1 ? (
+                {status.isCurrentMonth ? (
                   <>
                     <ProgressBar
                       value={
@@ -273,19 +273,27 @@ export function BudgetPage() {
                       className="mt-3 h-1.5"
                       label="Días que quedan del ciclo"
                     />
-                    <p className="mt-3 text-xs text-muted">
-                      Cada quincena recibes aproximadamente{' '}
-                      <span className="font-bold text-ink-soft">
-                        {formatDop(Math.round(status.income.basisCents / 2), { decimals: 'never' })}
-                      </span>
-                      , así que tu quincena se reparte así:
-                    </p>
+                    {status.cycle.count > 1 ? (
+                      <p className="mt-3 text-xs leading-relaxed text-muted">
+                        Cada quincena recibes aproximadamente{' '}
+                        <span className="font-bold text-ink-soft">
+                          {formatDop(Math.round(status.income.basisCents / 2), {
+                            decimals: 'never',
+                          })}
+                        </span>
+                        , así que tu quincena se reparte así:
+                      </p>
+                    ) : (
+                      <p className="mt-3 text-xs leading-relaxed text-muted">
+                        Recibes{' '}
+                        <span className="font-bold text-ink-soft">
+                          {formatDop(status.income.basisCents, { decimals: 'never' })}
+                        </span>{' '}
+                        una vez al mes, así que tu ingreso se reparte así. El sobre de Ahorro es tu
+                        pago a ti mismo: apártalo primero.
+                      </p>
+                    )}
                   </>
-                ) : status.isCurrentMonth ? (
-                  <p className="mt-2 text-xs leading-relaxed text-muted">
-                    Recibes tu ingreso una vez al mes. El sobre de Ahorro es tu pago a ti mismo:
-                    apártalo primero.
-                  </p>
                 ) : (
                   <p className="mt-2 text-xs leading-relaxed text-muted">
                     Mes cerrado: los números reflejan lo que realmente ocurrió con el ingreso
@@ -293,7 +301,7 @@ export function BudgetPage() {
                   </p>
                 )}
 
-                {status.isCurrentMonth && status.cycle.count > 1 ? (
+                {status.isCurrentMonth ? (
                   <div className="mt-3 space-y-1.5">
                     {BUCKETS.map((bucket) => (
                       <div
@@ -308,10 +316,18 @@ export function BudgetPage() {
                           />
                           {BUCKET_META[bucket].shortLabel}
                         </span>
-                        <span className="font-extrabold text-ink tabular">
-                          {formatDop(Math.floor(status.buckets[bucket].allocatedCents / 2), {
-                            decimals: 'never',
-                          })}
+                        <span className="flex items-baseline gap-1.5">
+                          <span className="font-extrabold text-ink tabular">
+                            {formatDop(
+                              status.cycle.count > 1
+                                ? Math.floor(status.buckets[bucket].allocatedCents / 2)
+                                : status.buckets[bucket].allocatedCents,
+                              { decimals: 'never' },
+                            )}
+                          </span>
+                          <span className="text-[11px] font-semibold text-muted">
+                            {status.cycle.count > 1 ? 'quincena' : 'al mes'}
+                          </span>
                         </span>
                       </div>
                     ))}

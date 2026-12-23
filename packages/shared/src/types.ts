@@ -11,6 +11,15 @@ export interface UserDTO {
   name: string;
   email: string;
   createdAt: string;
+  /** Si la cuenta tiene contraseña local (las cuentas solo-Google no). */
+  hasPassword: boolean;
+  /** Si la cuenta está vinculada a Google. */
+  googleLinked: boolean;
+}
+
+export interface AuthProvidersResponse {
+  /** Si el servidor tiene configurado Google OAuth. */
+  google: boolean;
 }
 
 export interface ProfileDTO {

@@ -6,7 +6,7 @@ import type { Db } from './prisma';
 export interface AuthContext {
   sessionId: string;
   token: string;
-  user: Pick<User, 'id' | 'name' | 'email' | 'createdAt'>;
+  user: Pick<User, 'id' | 'name' | 'email' | 'createdAt' | 'passwordHash' | 'googleId'>;
   profile: Profile | null;
   expiresAt: Date;
 }

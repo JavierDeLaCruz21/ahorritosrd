@@ -7,8 +7,12 @@
 
 La app es una PWA first-party (web y API se sirven bajo el mismo origen: Vite hace
 proxy de `/api` en desarrollo y Vercel reescribe `/api/*` en producción). Necesitamos
-sesiones seguras por defecto, sin la complejidad de OAuth ni de tokens JWT
-almacenados en `localStorage` (expuestos a XSS y difíciles de revocar).
+sesiones seguras por defecto, sin tokens JWT almacenados en `localStorage`
+(expuestos a XSS y difíciles de revocar).
+
+> Nota posterior: Google se añadió como proveedor OAuth 2.0 (Authorization Code +
+> PKCE) sin cambiar el modelo de sesiones; el flujo se detalla en el
+> [ADR 0007](0007-google-oauth-authorization-code.md).
 
 ## Decisión
 

@@ -30,9 +30,14 @@ export interface AppConfig {
   logLevel: string;
   /** Deshabilita rate limit (solo para pruebas). */
   rateLimitEnabled: boolean;
+  /** Credenciales de Google OAuth (Authorization Code + PKCE). Si faltan, el botón avisa que no está configurado. */
+  googleClientId: string | undefined;
+  googleClientSecret: string | undefined;
+  googleRedirectUri: string | undefined;
 }
 
 export const SESSION_COOKIE_NAME = 'ahorritosrd_session';
+export const GOOGLE_STATE_COOKIE_NAME = 'ahorritosrd_google_state';
 
 function parseOrigins(raw: string | undefined): string[] {
   return (raw ?? '')
@@ -74,6 +79,9 @@ export function loadConfig(overrides: Partial<AppConfig> = {}): AppConfig {
     sessionTtlMs: ttlDays * 24 * 60 * 60 * 1000,
     logLevel: process.env.LOG_LEVEL?.trim() || (nodeEnv === 'test' ? 'silent' : 'info'),
     rateLimitEnabled: !parseBoolean(process.env.RATE_LIMIT_DISABLED, false),
+    googleClientId: process.env.GOOGLE_CLIENT_ID?.trim() || undefined,
+    googleClientSecret: process.env.GOOGLE_CLIENT_SECRET?.trim() || undefined,
+    googleRedirectUri: process.env.GOOGLE_REDIRECT_URI?.trim() || undefined,
     ...overrides,
   };
   return config;
@@ -87,5 +95,10 @@ export function assertConfig(config: AppConfig): void {
   }
   if (config.isProduction && config.allowedOrigins.length === 0) {
     throw new Error('En producción debes configurar APP_ORIGIN con el dominio público de la web.');
+  }
+  if (Boolean(config.googleClientId) !== Boolean(config.googleClientSecret)) {
+    throw new Error(
+      'Google OAuth está incompleto: define GOOGLE_CLIENT_ID y GOOGLE_CLIENT_SECRET juntos.',
+    );
   }
 }
