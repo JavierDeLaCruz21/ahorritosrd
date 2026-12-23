@@ -7,7 +7,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://ahorritosrd-api.onrender.com/api/:path*"
+      "destination": "https://ahorritosrd-api-7scz.onrender.com/api/:path*"
     },
     {
       "source": "/(.*)",
