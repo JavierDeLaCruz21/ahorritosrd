@@ -173,6 +173,13 @@ para que los plugins encapsulados lo hereden.
   `/api/*`). Las respuestas de la API **no se cachean** para no persistir datos
   financieros en el navegador. Con la app instalada y sin red se muestra el shell y
   el aviso de offline; las acciones requieren conexión.
+- **Instalación de la PWA:** `lib/pwa.ts` captura `beforeinstallprompt` y expone el
+  estado con `useSyncExternalStore`; `components/InstallPrompt.tsx` muestra una
+  pregunta propia (una vez cada 7 días en móvil/tablet, sin interrumpir si se está
+  escribiendo) y lanza el instalador nativo en Android/Chrome. En iOS/iPadOS y
+  navegadores integrados muestra una guía paso a paso; desde Ajustes › Apariencia y
+  desde el login también se puede reabrir. El manifest incluye capturas y accesos
+  directos, y el service worker no precarga las capturas del instalador.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
   icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
   respetado desde CSS, `viewport-fit=cover` y utilidad `.safe-bottom`.

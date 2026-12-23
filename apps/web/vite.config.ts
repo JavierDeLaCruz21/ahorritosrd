@@ -22,10 +22,54 @@ export default defineConfig({
         theme_color: '#F6F5F1',
         background_color: '#F6F5F1',
         display: 'standalone',
+        display_override: ['standalone'],
         orientation: 'portrait-primary',
         start_url: '/',
         scope: '/',
         categories: ['finance', 'productivity'],
+        screenshots: [
+          {
+            src: '/screenshots/inicio.png',
+            sizes: '484x832',
+            type: 'image/png',
+            form_factor: 'narrow',
+            label: 'Tablero: tu mes en tres sobres',
+          },
+          {
+            src: '/screenshots/presupuesto.png',
+            sizes: '484x832',
+            type: 'image/png',
+            form_factor: 'narrow',
+            label: 'Presupuesto: regla 50/30/20 y sobres',
+          },
+          {
+            src: '/screenshots/ahorro.png',
+            sizes: '484x832',
+            type: 'image/png',
+            form_factor: 'narrow',
+            label: 'Ahorro: sobre del mes y metas',
+          },
+        ],
+        shortcuts: [
+          {
+            name: 'Inicio',
+            short_name: 'Inicio',
+            url: '/',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Presupuesto',
+            short_name: 'Presupuesto',
+            url: '/presupuesto',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Ahorro',
+            short_name: 'Ahorro',
+            url: '/ahorro',
+            icons: [{ src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
@@ -39,6 +83,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,webmanifest}'],
+        // Las capturas solo las usa el instalador; no hace falta precargarlas.
+        globIgnores: ['screenshots/**'],
         navigateFallback: '/index.html',
         // Las rutas de la API nunca se resuelven con el index.html de la PWA.
         navigateFallbackDenylist: [/^\/api\//],

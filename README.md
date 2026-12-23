@@ -117,9 +117,14 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   diagnóstico en vivo, categorías (predeterminadas y propias por sobre), apariencia
   (claro/oscuro) y seguridad (cambio de contraseña, acceso con Google, cuenta y cierre
   de sesión).
-- **PWA instalable:** manifest, iconos, service worker con precache del shell y
-  actualización automática. Las respuestas de la API **no** se cachean; sin conexión
-  se muestra el shell y un aviso, y las acciones requieren red.
+- **PWA instalable con pregunta de instalación:** manifest con iconos, capturas y
+  accesos directos, service worker con precache del shell y actualización automática.
+  En Android/Chrome la app pregunta si quieres instalarla y lanza el instalador nativo;
+  en iPhone/iPad explica los pasos «Compartir → Añadir a pantalla de inicio»; en
+  navegadores integrados (WhatsApp, Instagram, Facebook...) sugiere abrir el enlace en
+  Chrome o Safari. La pregunta se muestra sola una vez cada 7 días y también se puede
+  abrir desde el login y desde Ajustes › Apariencia. Las respuestas de la API **no** se
+  cachean; sin conexión se muestra el shell y un aviso, y las acciones requieren red.
 - **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
   en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,
   `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.
@@ -340,9 +345,12 @@ La topología recomendada es **Neon** (PostgreSQL) + **Render** (API en Docker) 
   aplicadas
 - **Repositorio:** <https://github.com/JavierDeLaCruz21/ahorritosrd>
 
-Cada persona crea su propia cuenta desde **Regístrate gratis**; no hay cuenta demo en
-producción. El botón de Google aparece deshabilitado hasta definir
-`GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en Render.
+Cada persona crea su propia cuenta desde **Regístrate gratis** o con **Continuar con
+Google** (las credenciales de Google OAuth ya están configuradas en Render); no hay
+cuenta demo en producción. Al entrar desde el teléfono, la web pregunta si quieres
+instalar AhorritosRD como app: en Android lanza el instalador del navegador y en
+iPhone/iPad muestra los pasos «Compartir → Añadir a pantalla de inicio». También está
+disponible en Ajustes › Apariencia.
 
 1. **Neon:** crea un proyecto y copia su cadena de conexión directa (añade
    `?sslmode=require` si no viene incluida).

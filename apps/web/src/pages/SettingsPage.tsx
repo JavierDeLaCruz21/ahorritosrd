@@ -21,6 +21,7 @@ import {
 import {
   CalendarDays,
   Check,
+  Download,
   Eye,
   EyeOff,
   Info,
@@ -47,6 +48,7 @@ import { useState, type FormEvent } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useQuickAdd } from '../components/AppLayout';
 import { CategorySheet } from '../components/CategorySheet';
+import { useInstallGuide } from '../components/InstallPrompt';
 import { useToast } from '../components/Toast';
 import {
   Button,
@@ -63,6 +65,7 @@ import {
 import { errorMessage } from '../lib/api';
 import { currentMonthKey, monthTitle } from '../lib/format';
 import { CategoryIcon } from '../lib/icons';
+import { usePwaInstall } from '../lib/pwa';
 import {
   useBudgetStatus,
   useCategories,
@@ -1295,6 +1298,18 @@ function CategoryRow({
 // ── Apariencia ──────────────────────────────────────────────────────────
 function AppearanceSection() {
   const { theme, setTheme } = useTheme();
+  const { installed, canPrompt, environment, inAppBrowser } = usePwaInstall();
+  const { openInstallGuide } = useInstallGuide();
+
+  let installHint = 'Tenla a un toque en tu pantalla de inicio y ábrela a pantalla completa.';
+  if (installed) {
+    installHint = 'AhorritosRD ya está instalada en este dispositivo.';
+  } else if (inAppBrowser) {
+    installHint = `Estás dentro de ${inAppBrowser}: abre el enlace en tu navegador para instalarla.`;
+  } else if (environment === 'ios') {
+    installHint =
+      'Añádela a tu pantalla de inicio desde Compartir → Añadir a pantalla de inicio en Safari.';
+  }
 
   return (
     <section aria-label="Apariencia">
@@ -1328,6 +1343,31 @@ function AppearanceSection() {
           cambiarlo al vuelo con el botón de sol/luna de la cabecera; recordaremos tu preferencia en
           este navegador.
         </InfoTip>
+      </div>
+
+      <div className="card mt-4 flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+        <div className="flex min-w-0 items-start gap-3.5">
+          <img
+            src="/icons/icon-192.png"
+            alt=""
+            width={48}
+            height={48}
+            className="size-12 shrink-0 rounded-2xl shadow-card"
+          />
+          <div className="min-w-0">
+            <h3 className="text-base font-extrabold text-ink">Instalar aplicación</h3>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted">{installHint}</p>
+          </div>
+        </div>
+        {installed ? (
+          <span className="inline-flex items-center gap-1.5 self-start rounded-full bg-savings-soft px-3 py-1.5 text-xs font-bold text-savings-ink sm:self-auto">
+            <Check className="size-3.5" aria-hidden="true" /> Instalada
+          </span>
+        ) : (
+          <Button variant="secondary" icon={Download} onClick={openInstallGuide}>
+            {canPrompt ? 'Instalar app' : 'Ver cómo instalar'}
+          </Button>
+        )}
       </div>
     </section>
   );

@@ -50,7 +50,9 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   segmented, barras de progreso, skeletons, estados vacíos/error).
 - `AppLayout` responsive (sidebar escritorio; barra superior + navegación inferior +
   FAB en móvil), aviso de offline, alta rápida de movimientos.
-- Configuración PWA: manifest, iconos, Workbox, precache selectivo sin cachear API.
+- Configuración PWA: manifest (iconos, capturas y accesos directos), Workbox,
+  precache selectivo sin cachear API y pregunta de instalación con guía según
+  plataforma (instalador nativo en Android, «Añadir a pantalla de inicio» en iOS).
 
 ### Semana 6 — Entrada y onboarding ✅
 
@@ -106,9 +108,10 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
 > - API: <https://ahorritosrd-api-7scz.onrender.com>
 > - Repositorio: <https://github.com/JavierDeLaCruz21/ahorritosrd>
 >
-> El rewrite de `vercel.json` ya apunta al servicio de Render y la CI de GitHub
-> Actions corre en cada push a `main`. Google OAuth queda pendiente de definir
-> `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en Render.
+> El rewrite de `vercel.json` ya apunta al servicio de Render, la CI de GitHub
+> Actions corre en cada push a `main` y Google OAuth está activo con las credenciales
+> configuradas en Render. La PWA ofrece instalación guiada en Android, iOS/iPadOS y
+> navegadores integrados.
 
 ## Después de la v1 (backlog priorizado)
 

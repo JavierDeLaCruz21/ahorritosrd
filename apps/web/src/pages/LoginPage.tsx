@@ -1,12 +1,14 @@
 import { BUCKETS, BUCKET_META, formatDop } from '@ahorritosrd/shared';
-import { Eye, EyeOff } from 'lucide-react';
+import { Download, Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/AppLayout';
+import { useInstallGuide } from '../components/InstallPrompt';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useToast } from '../components/Toast';
 import { Button, Callout } from '../components/ui';
 import { errorMessage } from '../lib/api';
+import { usePwaInstall } from '../lib/pwa';
 import { useAuthProviders, useLogin, useRegister, useSession } from '../lib/queries';
 import { BUCKET_COLOR } from '../lib/status';
 
@@ -57,6 +59,8 @@ export function LoginPage() {
   const providers = useAuthProviders();
   const loginMutation = useLogin();
   const registerMutation = useRegister();
+  const { installed } = usePwaInstall();
+  const { openInstallGuide } = useInstallGuide();
 
   const [mode, setMode] = useState<Mode>('login');
   const [name, setName] = useState('');
@@ -374,6 +378,19 @@ export function LoginPage() {
           <p className="mt-4 text-center text-xs leading-relaxed text-muted">
             Tus datos son privados: cada cuenta ve solo sus propios movimientos.
           </p>
+
+          {!installed ? (
+            <p className="mt-1.5 text-center">
+              <button
+                type="button"
+                onClick={openInstallGuide}
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-ink-soft underline-offset-2 transition hover:bg-surface-2 hover:underline"
+              >
+                <Download className="size-3.5" aria-hidden="true" />
+                Instalar AhorritosRD en tu dispositivo
+              </button>
+            </p>
+          ) : null}
         </div>
       </main>
     </div>

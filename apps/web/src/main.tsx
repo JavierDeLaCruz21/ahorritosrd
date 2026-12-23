@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { App } from './App';
+import { InstallPromptProvider } from './components/InstallPrompt';
 import { ToastProvider } from './components/Toast';
 import { ApiError } from './lib/api';
 import { ThemeProvider } from './lib/theme';
@@ -34,7 +35,9 @@ createRoot(rootElement).render(
       <ThemeProvider>
         <ToastProvider>
           <BrowserRouter>
-            <App />
+            <InstallPromptProvider>
+              <App />
+            </InstallPromptProvider>
           </BrowserRouter>
         </ToastProvider>
       </ThemeProvider>
