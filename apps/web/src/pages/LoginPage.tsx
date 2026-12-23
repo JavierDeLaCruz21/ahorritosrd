@@ -3,6 +3,7 @@ import { Download, Eye, EyeOff } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { BrandMark } from '../components/AppLayout';
+import { BrandFooter } from '../components/BrandFooter';
 import { useInstallGuide } from '../components/InstallPrompt';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useToast } from '../components/Toast';
@@ -225,173 +226,176 @@ export function LoginPage() {
       </aside>
 
       {/* ── Formulario ── */}
-      <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-8 sm:px-8 lg:px-12">
-        <div className="w-full max-w-md">
-          <div className="mb-8 flex items-center gap-2.5 lg:hidden">
-            <BrandMark size={34} />
-            <span className="text-lg font-extrabold tracking-tight text-ink">AhorritosRD</span>
-          </div>
-
-          <div className="mb-6">
-            <h2 className="text-[26px] leading-tight font-extrabold tracking-tight text-ink sm:text-3xl">
-              {mode === 'login' ? 'Bienvenido de vuelta' : 'Crea tu cuenta gratis'}
-            </h2>
-            <p className="mt-2 text-sm leading-relaxed text-muted">
-              {mode === 'login'
-                ? 'Entra para ver cómo van tus tres sobres este mes.'
-                : 'En dos minutos sabrás exactamente cuánto puedes gastar y cuánto guardar.'}
-            </p>
-          </div>
-
-          <div className="card p-5 sm:p-6">
-            {oauthError ? (
-              <Callout tone="danger" className="mb-4">
-                {oauthError}
-              </Callout>
-            ) : null}
-
-            <button
-              type="button"
-              onClick={startGoogle}
-              disabled={!googleEnabled || submitting}
-              className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-line-strong bg-surface px-4 py-3 text-sm font-bold text-ink transition hover:border-ink/30 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-55"
-            >
-              <GoogleMark />
-              Continuar con Google
-            </button>
-            {!providers.isLoading && !googleEnabled ? (
-              <p className="mt-2 text-center text-[11px] leading-snug text-muted">
-                Google no está disponible en este entorno.
-              </p>
-            ) : null}
-
-            <div className="my-5 flex items-center gap-3 text-[11px] font-semibold tracking-wide text-muted uppercase">
-              <span className="h-px flex-1 bg-line" />
-              {mode === 'login' ? 'o entra con tu correo' : 'o con tu correo'}
-              <span className="h-px flex-1 bg-line" />
+      <main className="flex min-h-dvh flex-col px-4 py-8 sm:px-8 lg:px-12">
+        <div className="flex flex-1 flex-col items-center justify-center">
+          <div className="w-full max-w-md">
+            <div className="mb-8 flex items-center gap-2.5 lg:hidden">
+              <BrandMark size={34} />
+              <span className="text-lg font-extrabold tracking-tight text-ink">AhorritosRD</span>
             </div>
 
-            <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4" noValidate>
-              {mode === 'register' ? (
-                <div>
-                  <label className="label" htmlFor="auth-name">
-                    Nombre
-                  </label>
-                  <input
-                    id="auth-name"
-                    type="text"
-                    className="field"
-                    value={name}
-                    autoComplete="name"
-                    maxLength={80}
-                    placeholder="Ana Pérez"
-                    onChange={(event) => setName(event.target.value)}
-                    required
-                  />
-                </div>
+            <div className="mb-6">
+              <h2 className="text-[26px] leading-tight font-extrabold tracking-tight text-ink sm:text-3xl">
+                {mode === 'login' ? 'Bienvenido de vuelta' : 'Crea tu cuenta gratis'}
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-muted">
+                {mode === 'login'
+                  ? 'Entra para ver cómo van tus tres sobres este mes.'
+                  : 'En dos minutos sabrás exactamente cuánto puedes gastar y cuánto guardar.'}
+              </p>
+            </div>
+
+            <div className="card p-5 sm:p-6">
+              {oauthError ? (
+                <Callout tone="danger" className="mb-4">
+                  {oauthError}
+                </Callout>
               ) : null}
 
-              <div>
-                <label className="label" htmlFor="auth-email">
-                  Correo electrónico
-                </label>
-                <input
-                  id="auth-email"
-                  type="email"
-                  className="field"
-                  value={email}
-                  autoComplete="email"
-                  inputMode="email"
-                  placeholder="tu@correo.com"
-                  onChange={(event) => setEmail(event.target.value)}
-                  required
-                />
-              </div>
-
-              <div>
-                <label className="label" htmlFor="auth-password">
-                  Contraseña
-                </label>
-                <div className="relative">
-                  <input
-                    id="auth-password"
-                    type={showPassword ? 'text' : 'password'}
-                    className="field pr-12"
-                    value={password}
-                    autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-                    placeholder={mode === 'register' ? 'Mínimo 8 caracteres' : 'Tu contraseña'}
-                    onChange={(event) => setPassword(event.target.value)}
-                    required
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((value) => !value)}
-                    aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
-                    className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="size-[18px]" aria-hidden="true" />
-                    ) : (
-                      <Eye className="size-[18px]" aria-hidden="true" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {mode === 'register' ? (
-                <div>
-                  <label className="label" htmlFor="auth-confirm">
-                    Repite la contraseña
-                  </label>
-                  <input
-                    id="auth-confirm"
-                    type={showPassword ? 'text' : 'password'}
-                    className="field"
-                    value={confirm}
-                    autoComplete="new-password"
-                    placeholder="Escríbela otra vez"
-                    onChange={(event) => setConfirm(event.target.value)}
-                    required
-                  />
-                </div>
-              ) : null}
-
-              {error ? <Callout tone="danger">{error}</Callout> : null}
-
-              <Button type="submit" size="lg" block loading={submitting}>
-                {mode === 'login' ? 'Iniciar sesión' : 'Crear mi cuenta'}
-              </Button>
-            </form>
-          </div>
-
-          <p className="mt-6 text-center text-sm text-muted">
-            {mode === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
-            <button
-              type="button"
-              className="font-bold text-needs underline-offset-2 hover:underline"
-              onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
-            >
-              {mode === 'login' ? 'Regístrate gratis' : 'Inicia sesión'}
-            </button>
-          </p>
-
-          <p className="mt-4 text-center text-xs leading-relaxed text-muted">
-            Tus datos son privados: cada cuenta ve solo sus propios movimientos.
-          </p>
-
-          {!installed ? (
-            <p className="mt-1.5 text-center">
               <button
                 type="button"
-                onClick={openInstallGuide}
-                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-ink-soft underline-offset-2 transition hover:bg-surface-2 hover:underline"
+                onClick={startGoogle}
+                disabled={!googleEnabled || submitting}
+                className="flex w-full items-center justify-center gap-2.5 rounded-2xl border border-line-strong bg-surface px-4 py-3 text-sm font-bold text-ink transition hover:border-ink/30 hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-55"
               >
-                <Download className="size-3.5" aria-hidden="true" />
-                Instalar AhorritosRD en tu dispositivo
+                <GoogleMark />
+                Continuar con Google
+              </button>
+              {!providers.isLoading && !googleEnabled ? (
+                <p className="mt-2 text-center text-[11px] leading-snug text-muted">
+                  Google no está disponible en este entorno.
+                </p>
+              ) : null}
+
+              <div className="my-5 flex items-center gap-3 text-[11px] font-semibold tracking-wide text-muted uppercase">
+                <span className="h-px flex-1 bg-line" />
+                {mode === 'login' ? 'o entra con tu correo' : 'o con tu correo'}
+                <span className="h-px flex-1 bg-line" />
+              </div>
+
+              <form onSubmit={(event) => void handleSubmit(event)} className="space-y-4" noValidate>
+                {mode === 'register' ? (
+                  <div>
+                    <label className="label" htmlFor="auth-name">
+                      Nombre
+                    </label>
+                    <input
+                      id="auth-name"
+                      type="text"
+                      className="field"
+                      value={name}
+                      autoComplete="name"
+                      maxLength={80}
+                      placeholder="Ana Pérez"
+                      onChange={(event) => setName(event.target.value)}
+                      required
+                    />
+                  </div>
+                ) : null}
+
+                <div>
+                  <label className="label" htmlFor="auth-email">
+                    Correo electrónico
+                  </label>
+                  <input
+                    id="auth-email"
+                    type="email"
+                    className="field"
+                    value={email}
+                    autoComplete="email"
+                    inputMode="email"
+                    placeholder="tu@correo.com"
+                    onChange={(event) => setEmail(event.target.value)}
+                    required
+                  />
+                </div>
+
+                <div>
+                  <label className="label" htmlFor="auth-password">
+                    Contraseña
+                  </label>
+                  <div className="relative">
+                    <input
+                      id="auth-password"
+                      type={showPassword ? 'text' : 'password'}
+                      className="field pr-12"
+                      value={password}
+                      autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                      placeholder={mode === 'register' ? 'Mínimo 8 caracteres' : 'Tu contraseña'}
+                      onChange={(event) => setPassword(event.target.value)}
+                      required
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((value) => !value)}
+                      aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                      className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-full text-muted transition hover:bg-surface-2 hover:text-ink"
+                    >
+                      {showPassword ? (
+                        <EyeOff className="size-[18px]" aria-hidden="true" />
+                      ) : (
+                        <Eye className="size-[18px]" aria-hidden="true" />
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {mode === 'register' ? (
+                  <div>
+                    <label className="label" htmlFor="auth-confirm">
+                      Repite la contraseña
+                    </label>
+                    <input
+                      id="auth-confirm"
+                      type={showPassword ? 'text' : 'password'}
+                      className="field"
+                      value={confirm}
+                      autoComplete="new-password"
+                      placeholder="Escríbela otra vez"
+                      onChange={(event) => setConfirm(event.target.value)}
+                      required
+                    />
+                  </div>
+                ) : null}
+
+                {error ? <Callout tone="danger">{error}</Callout> : null}
+
+                <Button type="submit" size="lg" block loading={submitting}>
+                  {mode === 'login' ? 'Iniciar sesión' : 'Crear mi cuenta'}
+                </Button>
+              </form>
+            </div>
+
+            <p className="mt-6 text-center text-sm text-muted">
+              {mode === 'login' ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
+              <button
+                type="button"
+                className="font-bold text-needs underline-offset-2 hover:underline"
+                onClick={() => switchMode(mode === 'login' ? 'register' : 'login')}
+              >
+                {mode === 'login' ? 'Regístrate gratis' : 'Inicia sesión'}
               </button>
             </p>
-          ) : null}
+
+            <p className="mt-4 text-center text-xs leading-relaxed text-muted">
+              Tus datos son privados: cada cuenta ve solo sus propios movimientos.
+            </p>
+
+            {!installed ? (
+              <p className="mt-1.5 text-center">
+                <button
+                  type="button"
+                  onClick={openInstallGuide}
+                  className="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold text-ink-soft underline-offset-2 transition hover:bg-surface-2 hover:underline"
+                >
+                  <Download className="size-3.5" aria-hidden="true" />
+                  Instalar AhorritosRD en tu dispositivo
+                </button>
+              </p>
+            ) : null}
+          </div>
         </div>
+        <BrandFooter className="mx-auto mt-10 w-full max-w-md" />
       </main>
     </div>
   );

@@ -130,6 +130,11 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 - **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
   en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,
   `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.
+- **Marca de desarrollador:** pie de página con la marca de agua «Desarrollado por
+  JavxDev · © JavxDev. Todos los derechos reservados.» en login, onboarding, la app y
+  la pantalla 404. Los botones de WhatsApp, Instagram y X se muestran en cuanto se
+  completan sus enlaces en `apps/web/src/lib/brand.ts`; mientras tanto solo se ve el
+  crédito, sin estorbar el contenido de los sobres.
 
 ## Stack y arquitectura
 

@@ -21,6 +21,7 @@ import {
 } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useSession, useLogout } from '../lib/queries';
+import { BrandFooter } from './BrandFooter';
 import { ThemeToggle } from './ThemeToggle';
 import { TransactionSheet, type TransactionInitial } from './TransactionSheet';
 import { useToast } from './Toast';
@@ -271,10 +272,11 @@ export function AppLayout() {
         ) : null}
 
         {/* ── Contenido ── */}
-        <div className="lg:pl-64">
-          <main className="mx-auto w-full max-w-6xl px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-8 lg:pb-12">
+        <div className="flex min-h-dvh flex-col lg:pl-64">
+          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-10 sm:px-6 lg:px-10 lg:pt-8">
             <Outlet />
           </main>
+          <BrandFooter className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 lg:px-10 lg:pb-10" />
         </div>
 
         {/* ── Navegación inferior (móvil) ── */}

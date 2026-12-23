@@ -186,6 +186,12 @@ para que los plugins encapsulados lo hereden.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
   icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
   respetado desde CSS, `viewport-fit=cover` y utilidad `.safe-bottom`.
+- **Marca de desarrollador:** `components/BrandFooter.tsx` muestra al final de login,
+  onboarding, layout principal y 404 el crédito «Desarrollado por JavxDev · © JavxDev.
+  Todos los derechos reservados.». Los enlaces de WhatsApp, Instagram y X viven en
+  `lib/brand.ts` (`SOCIAL_LINKS`): los que estén vacíos no se renderizan, y al
+  completarlos aparecen como botones circulares con `target="_blank"` y
+  `rel="noopener noreferrer"`.
 
 ## Seguridad (resumen)
 

@@ -31,6 +31,7 @@ import {
 import { useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { BrandLockup } from '../components/AppLayout';
+import { BrandFooter } from '../components/BrandFooter';
 import { ThemeToggle } from '../components/ThemeToggle';
 import { useToast } from '../components/Toast';
 import { Button, Callout, MoneyInput, ProgressBar, Segmented, Spinner, cn } from '../components/ui';
@@ -339,7 +340,7 @@ export function OnboardingPage() {
   const stepInfo = STEPS[step]!;
 
   return (
-    <div className="min-h-dvh bg-canvas">
+    <div className="flex min-h-dvh flex-col bg-canvas">
       <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-3xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
           <BrandLockup compact />
@@ -394,7 +395,7 @@ export function OnboardingPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-6 sm:px-6 sm:py-10">
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6 sm:px-6 sm:py-10">
         <div key={step} className="animate-rise">
           <p className="text-xs font-bold tracking-wider text-needs-ink uppercase">
             {stepInfo.label}
@@ -526,6 +527,7 @@ export function OnboardingPage() {
           ) : null}
         </div>
       </main>
+      <BrandFooter className="mx-auto w-full max-w-3xl px-4 pb-8 sm:px-6" />
     </div>
   );
 }
