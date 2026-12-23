@@ -7,6 +7,7 @@ import {
   Plus,
   Share,
   Smartphone,
+  SquareArrowOutUpRight,
   SquarePlus,
   type LucideIcon,
 } from 'lucide-react';
@@ -22,6 +23,7 @@ import {
 import { useLocation } from 'react-router-dom';
 import {
   AUTO_PROMPT_DELAY_MS,
+  buildChromeIntentUrl,
   markInstallPromptDismissed,
   promptInstall,
   shouldAutoShowInstallPrompt,
@@ -199,6 +201,10 @@ function InstallPromptDialog({
     }
   }
 
+  function openInChrome() {
+    window.location.href = buildChromeIntentUrl(window.location.href);
+  }
+
   async function copyLink() {
     try {
       await navigator.clipboard.writeText(window.location.href);
@@ -241,6 +247,7 @@ function InstallPromptDialog({
       </Button>
     );
   } else if (inAppBrowser) {
+    const canOpenChrome = environment === 'android';
     title = 'Abre AhorritosRD en tu navegador';
     description = undefined;
     body = (
@@ -254,35 +261,81 @@ function InstallPromptDialog({
             className="size-14 shrink-0 rounded-2xl shadow-card"
           />
           <p className="min-w-0 text-sm leading-relaxed text-ink-soft">
-            Estás viendo AhorritosRD dentro de <strong className="text-ink">{inAppBrowser}</strong>.
-            Para instalarla como app, abre este enlace en{' '}
-            <strong className="text-ink">
-              {environment === 'desktop' ? 'tu navegador habitual' : browserTarget}
-            </strong>
-            .
+            {canOpenChrome ? (
+              <>
+                Estás viendo AhorritosRD dentro de{' '}
+                <strong className="text-ink">{inAppBrowser}</strong>. Ábrela en{' '}
+                <strong className="text-ink">Chrome</strong> para instalarla en el menú de apps de
+                tu teléfono o tablet.
+              </>
+            ) : environment === 'ios' ? (
+              <>
+                Estás viendo AhorritosRD dentro de{' '}
+                <strong className="text-ink">{inAppBrowser}</strong>. Para instalarla en la pantalla
+                de inicio de tu iPhone o iPad, abre este enlace en{' '}
+                <strong className="text-ink">Safari</strong>.
+              </>
+            ) : (
+              <>
+                Estás viendo AhorritosRD dentro de{' '}
+                <strong className="text-ink">{inAppBrowser}</strong>. Para instalarla como app, abre
+                este enlace en tu navegador habitual.
+              </>
+            )}
           </p>
         </div>
         <ol className="mt-4 space-y-2.5">
-          <StepRow
-            index={1}
-            icon={Copy}
-            title="Copia el enlace de esta página"
-            detail="Pulsa el botón de abajo o copia la dirección desde el menú de la app."
-          />
-          <StepRow
-            index={2}
-            icon={Share}
-            title={`Pégalo en ${environment === 'desktop' ? 'tu navegador' : browserTarget}`}
-            detail={
-              environment === 'ios'
-                ? 'Al abrirlo en Safari podrás usar Compartir → Añadir a pantalla de inicio.'
-                : 'Al abrirlo en Chrome podrás pulsar «Instalar app» o usar el menú ⋮.'
-            }
-          />
+          {canOpenChrome ? (
+            <>
+              <StepRow
+                index={1}
+                icon={SquareArrowOutUpRight}
+                title="Abre este enlace en Chrome"
+                detail="Pulsa «Abrir en Chrome». Si la app no lo permite, copia el enlace y pégalo en Chrome."
+              />
+              <StepRow
+                index={2}
+                icon={Download}
+                title="Toca «Instalar aplicación»"
+                detail="En Chrome te preguntaremos si quieres instalar AhorritosRD; al aceptar, el icono queda en tu menú de apps."
+              />
+            </>
+          ) : (
+            <>
+              <StepRow
+                index={1}
+                icon={Copy}
+                title="Copia el enlace de esta página"
+                detail="Pulsa el botón de abajo o copia la dirección desde el menú de la app."
+              />
+              <StepRow
+                index={2}
+                icon={Share}
+                title={`Pégalo en ${environment === 'desktop' ? 'tu navegador' : browserTarget}`}
+                detail={
+                  environment === 'ios'
+                    ? 'Al abrirlo en Safari podrás usar Compartir → Añadir a pantalla de inicio.'
+                    : 'Al abrirlo en Chrome podrás pulsar «Instalar app» o usar el menú ⋮.'
+                }
+              />
+            </>
+          )}
         </ol>
       </div>
     );
-    footer = (
+    footer = canOpenChrome ? (
+      <>
+        <Button variant="ghost" onClick={() => onClose(true)}>
+          Ahora no
+        </Button>
+        <Button variant="secondary" icon={Copy} onClick={() => void copyLink()}>
+          Copiar enlace
+        </Button>
+        <Button icon={SquareArrowOutUpRight} onClick={openInChrome}>
+          Abrir en Chrome
+        </Button>
+      </>
+    ) : (
       <>
         <Button variant="secondary" onClick={() => onClose(true)}>
           Entendido

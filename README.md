@@ -121,9 +121,11 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   accesos directos, service worker con precache del shell y actualización automática.
   En Android/Chrome la app pregunta si quieres instalarla y lanza el instalador nativo;
   en iPhone/iPad explica los pasos «Compartir → Añadir a pantalla de inicio»; en
-  navegadores integrados (WhatsApp, Instagram, Facebook...) sugiere abrir el enlace en
-  Chrome o Safari. La pregunta se muestra sola una vez cada 7 días y también se puede
-  abrir desde el login y desde Ajustes › Apariencia. Las respuestas de la API **no** se
+  navegadores integrados (WhatsApp, Instagram, Facebook...) explica que el icono va al
+  menú de apps del teléfono o tablet: en Android ofrece **Abrir en Chrome** (o copiar el
+  enlace) para instalar allí, y en iOS invita a abrirlo en Safari. La pregunta se muestra
+  sola una vez cada 7 días y también se puede abrir desde el login y desde Ajustes ›
+  Apariencia. Las respuestas de la API **no** se
   cachean; sin conexión se muestra el shell y un aviso, y las acciones requieren red.
 - **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
   en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,

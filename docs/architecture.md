@@ -177,9 +177,12 @@ para que los plugins encapsulados lo hereden.
   estado con `useSyncExternalStore`; `components/InstallPrompt.tsx` muestra una
   pregunta propia (una vez cada 7 días en móvil/tablet, sin interrumpir si se está
   escribiendo) y lanza el instalador nativo en Android/Chrome. En iOS/iPadOS y
-  navegadores integrados muestra una guía paso a paso; desde Ajustes › Apariencia y
-  desde el login también se puede reabrir. El manifest incluye capturas y accesos
-  directos, y el service worker no precarga las capturas del instalador.
+  navegadores integrados muestra una guía paso a paso; en Android dentro de apps como
+  WhatsApp o Instagram ofrece «Abrir en Chrome» mediante una URL `intent://`
+  (`buildChromeIntentUrl`) y «Copiar enlace» como alternativa si la app bloquea el
+  salto. Desde Ajustes › Apariencia y desde el login también se puede reabrir. El
+  manifest incluye capturas y accesos directos, y el service worker no precarga las
+  capturas del instalador.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
   icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
   respetado desde CSS, `viewport-fit=cover` y utilidad `.safe-bottom`.

@@ -175,6 +175,18 @@ export function shouldAutoShowInstallPrompt(now = Date.now()): boolean {
 }
 
 /**
+ * Construye una URL `intent://` de Android para abrir un enlace en Chrome
+ * desde el navegador integrado de otra app (WhatsApp, Instagram...). Si Chrome
+ * no está instalado, Android abre `browser_fallback_url` en el navegador actual.
+ */
+export function buildChromeIntentUrl(href: string): string {
+  const url = new URL(href);
+  const scheme = url.protocol.replace(':', '');
+  const hostAndPath = `${url.host}${url.pathname}${url.search}`;
+  return `intent://${hostAndPath}#Intent;scheme=${scheme};package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(url.href)};end`;
+}
+
+/**
  * Lanza el instalador nativo. Solo puede usarse una vez por evento recibido
  * y debe llamarse desde un clic (gesto del usuario).
  */
