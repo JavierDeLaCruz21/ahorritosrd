@@ -190,11 +190,11 @@ de error sin detalles internos.
 
 ## Entornos y despliegue
 
-| Entorno    | Base de datos                                                                         | API                                         | Web                                                              |
-| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------- | ---------------------------------------------------------------- |
-| Local      | PostgreSQL embebido (`pnpm db:local`, puerto 5433) o `docker compose up -d db` (5432) | `pnpm --filter @ahorritosrd/api dev` (3000) | `pnpm --filter @ahorritosrd/web dev` (5173)                      |
-| Pruebas    | PostgreSQL embebido propio (puerto 55433, base recreada por corrida)                  | `app.inject()` (sin puerto)                 | —                                                                |
-| Producción | Neon PostgreSQL                                                                       | Render (Docker, `apps/api/Dockerfile`)      | Vercel (raíz del repo, `vercel.json`, rewrite `/api/*` → Render) |
+| Entorno    | Base de datos                                                                         | API                                                                                  | Web                                                                                                 |
+| ---------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| Local      | PostgreSQL embebido (`pnpm db:local`, puerto 5433) o `docker compose up -d db` (5432) | `pnpm --filter @ahorritosrd/api dev` (3000)                                          | `pnpm --filter @ahorritosrd/web dev` (5173)                                                         |
+| Pruebas    | PostgreSQL embebido propio (puerto 55433, base recreada por corrida)                  | `app.inject()` (sin puerto)                                                          | —                                                                                                   |
+| Producción | Neon PostgreSQL (`aws-us-east-2`): `ep-wispy-band-bo4i1r88`                           | Render (Docker, `apps/api/Dockerfile`) · `https://ahorritosrd-api-7scz.onrender.com` | Vercel (raíz del repo, `vercel.json`, rewrite `/api/*` → Render) · `https://ahorritosrd.vercel.app` |
 
 El contenedor de la API ejecuta `prisma migrate deploy` al arrancar y luego
 `node dist/index.js`. Variables de la API: `DATABASE_URL`, `APP_ORIGIN`,

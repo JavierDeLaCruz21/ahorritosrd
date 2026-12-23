@@ -40,7 +40,7 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
 - Gastos fijos y su pago mediante movimientos vinculados (un pago por mes).
 - Movimientos: CRUD, filtros, búsqueda, paginación, snapshot de sobre.
 - Presupuesto (`/budget/status`), metas y aportes, reportes mensuales.
-- Pruebas de integración de toda la API (77 pruebas) y seed con 6 meses de ejemplo.
+- Pruebas de integración de toda la API (90 pruebas, incluidas las de Google OAuth) y seed con 6 meses de ejemplo.
 
 ### Semana 5 — Sistema de diseño y shell de la PWA ✅
 
@@ -100,10 +100,15 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   roadmap.
 - Revisión final: `pnpm install`, builds, pruebas, lint y commit inicial.
 
-> **Despliegue real:** los artefactos de despliegue están listos en el repo. Para
-> publicarlo solo faltan las cuentas y credenciales (Neon, Render y Vercel) y pegar
-> la URL resultante de Render en el rewrite de `vercel.json`. Ver el
-> README.
+> **Despliegue real:** publicado en Neon + Render + Vercel:
+>
+> - Web (PWA): <https://ahorritosrd.vercel.app>
+> - API: <https://ahorritosrd-api-7scz.onrender.com>
+> - Repositorio: <https://github.com/JavierDeLaCruz21/ahorritosrd>
+>
+> El rewrite de `vercel.json` ya apunta al servicio de Render y la CI de GitHub
+> Actions corre en cada push a `main`. Google OAuth queda pendiente de definir
+> `GOOGLE_CLIENT_ID` y `GOOGLE_CLIENT_SECRET` en Render.
 
 ## Después de la v1 (backlog priorizado)
 

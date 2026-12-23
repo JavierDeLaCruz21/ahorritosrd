@@ -328,6 +328,18 @@ La lista completa con parámetros está en
 La topología recomendada es **Neon** (PostgreSQL) + **Render** (API en Docker) +
 **Vercel** (web). La configuración ya está en el repositorio.
 
+**Instancia publicada:**
+
+- **Web (PWA):** <https://ahorritosrd.vercel.app>
+- **API:** <https://ahorritosrd-api-7scz.onrender.com> (salud en `/api/v1/health`)
+- **Base de datos:** Neon PostgreSQL en `aws-us-east-2` (Ohio), con migraciones y
+  cuenta demo cargadas
+- **Repositorio:** <https://github.com/JavierDeLaCruz21/ahorritosrd>
+
+En producción la cuenta demo es `demo@ahorritosrd.app` / `demo1234`. El botón de
+Google aparece deshabilitado hasta definir `GOOGLE_CLIENT_ID` y
+`GOOGLE_CLIENT_SECRET` en Render.
+
 1. **Neon:** crea un proyecto y copia su cadena de conexión directa (añade
    `?sslmode=require` si no viene incluida).
 2. **Render:** _New → Blueprint_ y selecciona el repositorio. Render detecta
@@ -342,8 +354,9 @@ La topología recomendada es **Neon** (PostgreSQL) + **Render** (API en Docker) 
 3. **Vercel:** importa el repositorio **sin cambiar el Root Directory** (raíz del
    repo). [`vercel.json`](vercel.json) instala con pnpm, compila `shared` + `web`,
    publica `apps/web/dist` y reescribe `/api/*` hacia
-   `https://ahorritosrd-api.onrender.com/api/*` (si tu servicio de Render tiene otro
-   dominio, actualiza esa línea y vuelve a desplegar). Gracias al rewrite, la cookie
+   `https://ahorritosrd-api-7scz.onrender.com/api/*` (si tu servicio de Render tiene
+   otro dominio, actualiza esa línea y vuelve a desplegar). Gracias al rewrite, la
+   cookie
    de sesión es first-party y `Secure` funciona sin configurar CORS adicional.
 4. **Cierra el círculo:** copia la URL que te dio Vercel en `APP_ORIGIN` de Render
    (la API la usa para CORS y para validar `Origin` en peticiones mutantes).
