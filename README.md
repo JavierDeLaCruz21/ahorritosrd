@@ -162,15 +162,13 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 - **Novedades de versión (v1.2 actual):** al abrir la app o la web (login, onboarding,
   tablero y 404) por primera vez después de una versión nueva se muestra un cartel
   visual con la marca de agua del número de versión, el resumen y las mejoras
-  principales. En la 1.2 se anuncian las mejoras visibles que ya presentó la 1.1
-  (verificación en dos pasos, ahorro previo y encuesta); el aviso interno de
-  actualización de la PWA no se anuncia en el cartel. Se recuerda la edición de
-  novedades vista en `localStorage` (`ahorritosrd-release-seen`, con la versión y una
-  firma del contenido) para mostrarlo una sola vez por versión y dispositivo, y también
-  una vez si se corrige el anuncio de una versión ya publicada; puede reabrirse con el
-  botón «v1.2 · Novedades» del pie de página en login, onboarding, app y 404. Las
-  novedades se definen en `apps/web/src/lib/release-info.ts` y el contenido visual compartido con el aviso de
-  actualización está en `components/ReleaseShowcase.tsx`.
+  principales (en la 1.2: verificación en dos pasos, ahorro previo en el registro y
+  encuesta de satisfacción). Se recuerda la versión vista en `localStorage`
+  (`ahorritosrd-release-seen`) para mostrarlo una sola vez por versión y dispositivo,
+  y puede reabrirse con el botón «v1.2 · Novedades» del pie de página en login,
+  onboarding, app y 404. Las novedades se definen en `apps/web/src/lib/release-info.ts`
+  y el contenido visual compartido con el aviso de actualización está en
+  `components/ReleaseShowcase.tsx`.
 - **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
   en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,
   `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.

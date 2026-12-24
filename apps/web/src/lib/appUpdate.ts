@@ -2,6 +2,7 @@ import { useSyncExternalStore } from 'react';
 import {
   CURRENT_APP_VERSION,
   compareVersions,
+  formatReleaseVersion,
   isNewerVersion,
   markReleaseSeen,
   parseReleaseFeed,
@@ -208,7 +209,7 @@ function waitForWorkerToSettle(worker: ServiceWorker, timeoutMs: number): Promis
  */
 export async function applyAppUpdate(): Promise<string | null> {
   if (snapshot.phase !== 'available') return null;
-  const targetRelease = snapshot.latest;
+  const targetVersion = snapshot.latest?.version;
   updateSnapshot({ phase: 'updating', error: null });
 
   let watcher: ControllerWatcher | null = null;
@@ -250,7 +251,7 @@ export async function applyAppUpdate(): Promise<string | null> {
       }
     }
 
-    if (targetRelease) markReleaseSeen(targetRelease);
+    if (targetVersion) markReleaseSeen(formatReleaseVersion(targetVersion));
     window.location.reload();
     return null;
   } catch {

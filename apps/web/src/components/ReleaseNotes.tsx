@@ -33,9 +33,8 @@ export function ReleaseNotes({ open, onClose }: { open: boolean; onClose: () => 
         release={LATEST_RELEASE}
         note={
           <p>
-            Este aviso se muestra una vez por versión en cada dispositivo, y vuelve a abrirse si
-            corregimos o ampliamos las novedades. También puedes reabrirlo desde el botón «v
-            {LATEST_RELEASE.version} · Novedades» del pie de página.
+            Este aviso se muestra una vez por versión en cada dispositivo. Puedes volver a abrirlo
+            desde el botón «v{LATEST_RELEASE.version} · Novedades» del pie de página.
           </p>
         }
       />

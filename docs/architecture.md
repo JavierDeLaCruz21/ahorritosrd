@@ -217,9 +217,10 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
 - **PWA:** `vite-plugin-pwa` con `generateSW` + Workbox (precache del shell, fuente
   Manrope y assets; fallback de navegación a `index.html` excepto `/api/*`). El
   registro lo hace `lib/appUpdate.ts` (`injectRegister: false`) para controlar el
-  aviso de actualización interno: consulta `/version.json` sin caché y, si hay una
+  mecanismo interno de actualización: consulta `/version.json` sin caché y, si hay una
   versión nueva, muestra `components/AppUpdateDialog.tsx` con el cambio de versión, las
-  mejoras y el botón «Actualizar». El build publica `/version.json` con la versión
+  mejoras y el botón «Actualizar». Esta mecánica es interna y no forma parte del anuncio
+  público de novedades. El build publica `/version.json` con la versión
   de `apps/web/package.json` y `LATEST_RELEASE`; Vercel lo sirve con
   `Cache-Control: no-store`. Hasta la 1.1 el service worker usa `skipWaiting` para
   rescatar instalaciones 1.0; desde la 1.2 espera el mensaje `SKIP_WAITING` que
@@ -249,21 +250,17 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   `VITE_FEEDBACK_SURVEY_URL` o de `SURVEY_LINK` en `lib/brand.ts`; debe ser `https`
   y, si está vacía, no se muestra nada.
 - **Novedades de versión:** `lib/release-info.ts` define `LATEST_RELEASE` (versión,
-  resumen y mejoras visibles; en la 1.2 conserva las mejoras presentadas en la 1.1:
-  2FA, ahorro previo y encuesta) y las utilidades puras de versión/validación;
-  `lib/releases.ts` añade `CURRENT_APP_VERSION` (inyectada por Vite) y la clave
-  `ahorritosrd-release-seen` en `localStorage` (guarda una firma de versión y contenido,
-  de modo que una corrección del anuncio vuelve a mostrarse una vez).
-  `components/ReleaseShowcase.tsx` es
+  resumen y mejoras) y las utilidades puras de versión/validación; `lib/releases.ts`
+  añade `CURRENT_APP_VERSION` (inyectada por Vite) y la clave
+  `ahorritosrd-release-seen` en `localStorage`. `components/ReleaseShowcase.tsx` es
   el contenido visual compartido (portada con marca de agua, salto de versión
   opcional y lista de mejoras; la encuesta solo se lista si hay URL configurada) y
   `components/ReleaseNotes.tsx` el cartel del login. `components/BrandFooter.tsx`
   muestra el botón «v1.2 · Novedades» en login, onboarding, app y 404, y por defecto
   (`autoShowRelease`) abre el cartel una vez por versión y dispositivo. Al cerrarlo
   se guarda la versión vista; al publicar una versión nueva se actualizan las versiones
-  del monorepo, `apps/web/package.json` y `LATEST_RELEASE`. El aviso de actualización
-  de la PWA es interno y no se anuncia como novedad. `components/InstallPrompt.tsx` no
-  abre su diálogo automático si ya hay otro diálogo visible; `AppUpdateDialog` espera a
+  del monorepo, `apps/web/package.json` y `LATEST_RELEASE`. `components/InstallPrompt.tsx` no abre
+  su diálogo automático si ya hay otro diálogo visible; `AppUpdateDialog` espera a
   que no haya otro diálogo para presentar el aviso de actualización.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
   icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
