@@ -144,7 +144,13 @@ export interface OnboardingOptions {
   rule?: Rule;
   ruleMode?: 'STRICT' | 'ADJUSTED';
   fixed?: { name: string; amountCents: number; categoryName: string; dueDay: number }[];
-  goal?: { name: string; targetCents: number; deadline?: string | null };
+  goal?: {
+    name: string;
+    targetCents: number;
+    deadline?: string | null;
+    initialContributionCents?: number;
+  };
+  hasPriorSavings?: boolean;
 }
 
 export async function onboardUser(
@@ -169,6 +175,7 @@ export async function onboardUser(
       dueDay: fixed.dueDay,
     })),
     ...(options.goal ? { goal: options.goal } : {}),
+    ...(options.hasPriorSavings !== undefined ? { hasPriorSavings: options.hasPriorSavings } : {}),
   };
   const res = await app.inject({
     method: 'POST',

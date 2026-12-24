@@ -122,6 +122,7 @@ export function toContributionDTO(contribution: GoalContribution): GoalContribut
     amountCents: contribution.amountCents,
     date: utcDateToISODate(contribution.date),
     note: contribution.note,
+    isInitial: contribution.isInitial,
     createdAt: contribution.createdAt.toISOString(),
   };
 }
@@ -141,7 +142,7 @@ export function toGoalDTO(
   const deadline = goal.deadline ? utcDateToISODate(goal.deadline) : null;
   const contributedThisMonthCents = options.month
     ? goal.contributions
-        .filter((c) => utcDateToISODate(c.date).slice(0, 7) === options.month)
+        .filter((c) => !c.isInitial && utcDateToISODate(c.date).slice(0, 7) === options.month)
         .reduce((sum, c) => sum + c.amountCents, 0)
     : 0;
   const contributions = [...goal.contributions]

@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import {
   DEFAULT_CATEGORIES,
+  DEFAULT_RULE,
   type ApiErrorBody,
   type AuthProvidersResponse,
   type SessionResponse,
@@ -315,6 +316,40 @@ describe('GET /api/v1/auth/google/callback', () => {
       googleLinked: true,
     });
     expect(body.profile.onboardingCompleted).toBe(false);
+
+    // Una cuenta creada con Google pasa por el mismo onboarding con ahorro previo.
+    const onboarding = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/onboarding/complete',
+      payload: {
+        profile: {
+          monthlyNetIncomeCents: 4_800_000,
+          incomeType: 'FIXED',
+          frequency: 'SEMIMONTHLY',
+          firstPayDay: 15,
+          rule: DEFAULT_RULE,
+          ruleMode: 'STRICT',
+        },
+        hasPriorSavings: true,
+        goal: {
+          name: 'Fondo de emergencia',
+          targetCents: 2_000_000,
+          initialContributionCents: 500_000,
+        },
+      },
+      ...auth(sessionCookie!),
+    });
+    expect(onboarding.statusCode).toBe(200);
+    const goal = await ctx.prisma.goal.findFirstOrThrow({
+      where: { userId: user.id },
+      include: { contributions: true },
+    });
+    expect(goal.status).toBe('ACTIVE');
+    expect(goal.contributions).toHaveLength(1);
+    expect(goal.contributions[0]).toMatchObject({
+      amountCents: 500_000,
+      isInitial: true,
+    });
 
     // Una cuenta solo-Google no puede entrar con contraseña ni cambiar contraseña local.
     const login = await ctx.app.inject({

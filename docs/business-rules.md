@@ -174,15 +174,20 @@ Reglas de UI/onboarding:
 
 ## 8. Metas de ahorro
 
-- `savedCents` = suma de aportes de la meta; `remainingCents = max(0, target - saved)`;
+- `savedCents` = suma de todos los aportes de la meta (incluido el aporte inicial del
+  ahorro previo); `remainingCents = max(0, target - saved)`;
   `pct = round2(saved / target * 100)` (puede superar 100 si se ahorró de más).
 - `contributedThisMonthCents` = aportes de la meta dentro del mes consultado (en
-  `GET /budget/status`, el mes evaluado; en el resto de endpoints, el mes actual).
+  `GET /budget/status`, el mes evaluado; en el resto de endpoints, el mes actual),
+  **excluyendo** los aportes marcados `isInitial = true` (ahorro previo declarado en
+  el onboarding).
 - Al crear una meta con aporte inicial o al aportar, si lo ahorrado alcanza o supera
   la meta, la meta pasa a `COMPLETED` automáticamente.
 - `PATCH /goals/:id` mantiene coherente el estado con lo ahorrado vs. la meta, salvo
   que se envíe `status` explícitamente (`ACTIVE` / `ARCHIVED`).
-- Los aportes del mes suman al sobre de **Ahorro** igual que un gasto del sobre.
+- Los aportes del mes (no iniciales) suman al sobre de **Ahorro** igual que un gasto
+  del sobre. El aporte inicial del onboarding suma a la meta y a su progreso, pero
+  **no** al ahorro del mes ni a los reportes mensuales.
 - `suggestedMonthlyCents` solo aplica a metas `ACTIVE`: si no hay fecha límite es
   `null`; si ya está completa, `0`; si hay fecha, reparte lo que falta entre los
   meses restantes (mínimo 1) y redondea hacia arriba a pesos completos.
@@ -225,6 +230,17 @@ de recorte dentro de tu regla actual.
   no se modifican (se ignoran si se envían). Cambiar de categoría reescribe el
   bucket del gasto.
 - **Onboarding:** `POST /onboarding/complete` crea/actualiza el perfil, los gastos
-  fijos elegidos (categorías de gasto del usuario) y la primera meta (opcional).
+  fijos elegidos (categorías de gasto del usuario) y la primera meta.
+  - `hasPriorSavings = true`: exige `goal` y `goal.initialContributionCents > 0`;
+    el monto no puede superar `goal.targetCents`. La meta se crea en la misma
+    transacción con un `GoalContribution` `isInitial = true` y la fecha del día en
+    Santo Domingo (nota «Ahorro previo al registrarte»); si el aporte cubre la meta,
+    queda `COMPLETED`. Si falta la meta o el monto, o el monto supera la meta, la
+    petición responde `400 VALIDATION_ERROR` y no se guarda nada (ni perfil ni meta
+    ni aporte).
+  - `hasPriorSavings = false` (por defecto): la meta es opcional y no se acepta
+    `initialContributionCents`. Cambiar la respuesta a «No tengo ahorro previo»
+    permite completar el onboarding sin meta y sin dejar dinero «en el aire».
+  - El mismo contrato aplica a cuentas creadas con correo y con Google.
 - **Aislamiento:** cada recurso pertenece a un usuario; acceder a un recurso ajeno
   responde 404.

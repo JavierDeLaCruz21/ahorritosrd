@@ -26,8 +26,8 @@ el 50 % de Necesidades.
 
 No hay cuenta demo compartida: cada persona crea su propia cuenta desde
 **Regístrate gratis** y empieza con sus datos reales (el onboarding pide ingreso,
-ciclo de pago, gastos fijos y primera meta). El registro solo necesita nombre,
-correo y una contraseña de al menos 8 caracteres.
+ciclo de pago, gastos fijos, si ya tienes ahorro previo y tu primera meta). El
+registro solo necesita nombre, correo y una contraseña de al menos 8 caracteres.
 
 Para desarrollo local, `pnpm db:seed` sigue creando una cuenta de ejemplo
 (`demo@ahorritosrd.app` / `demo1234`) con 6 meses de movimientos realistas, 5 gastos
@@ -102,7 +102,10 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   Funciona con cuentas de correo y de Google, y las acciones sensibles (activar,
   desactivar, regenerar) piden re-autenticación.
 - **Onboarding en 5 pasos:** ingreso y ciclo de pago → gastos fijos frecuentes →
-  diagnóstico de viabilidad en vivo → plan en tres sobres → primera meta de ahorro.
+  diagnóstico de viabilidad en vivo → plan en tres sobres → ahorro previo y primera
+  meta. Si declaras ahorro previo, pides el monto y una meta obligatoria donde se
+  registra como aporte inicial (no cuenta como ahorro del mes); puedes cambiarlo a
+  «No tengo ahorro previo» y continuar sin meta. Aplica igual con correo o Google.
 - **Tablero:** saludo contextual, anillo de los tres sobres, «Puedes gastar hoy»,
   alertas y sugerencias accionables, avance de metas, fijos por pagar y últimos
   movimientos.
@@ -113,9 +116,11 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 - **Presupuesto:** regla vigente, ingreso base y recibido, ciclo de cobro, tarjetas
   por sobre con gasto, reservado, disponible y gasto diario seguro, desglose por
   categoría y gestión de gastos fijos (pagar, deshacer pago, editar, pausar).
-- **Ahorro:** metas con monto, fecha límite opcional e icono; aportes con historial,
-  eliminación de aportes, sugerencia de aporte mensual para llegar a tiempo, fondo
-  de emergencia sugerido (3 meses de tus gastos fijos de necesidad) y archivado.
+- **Ahorro:** metas con monto, fecha límite opcional e icono; aportes con historial
+  (incluido el aporte inicial del ahorro previo, marcado como tal y sin contar para
+  el ahorro del mes), eliminación de aportes, sugerencia de aporte mensual para
+  llegar a tiempo, fondo de emergencia sugerido (3 meses de tus gastos fijos de
+  necesidad) y archivado.
 - **Reportes:** rangos de 6 y 12 meses, KPIs del periodo, gasto vs. meta por sobre,
   tasa de ahorro mes a mes, detalle mensual por sobre y categoría, y simulador
   «¿Y si…?».
@@ -146,7 +151,7 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 
 | Capa                         | Tecnología                                                                      | Por qué                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Motor financiero y contratos | TypeScript puro + Zod (`packages/shared`)                                       | Una sola fuente de verdad para API, web y pruebas; 142 pruebas unitarias.      |
+| Motor financiero y contratos | TypeScript puro + Zod (`packages/shared`)                                       | Una sola fuente de verdad para API, web y pruebas; 143 pruebas unitarias.      |
 | API                          | Node 22 + Fastify 5 + Prisma 6 (`apps/api`)                                     | Rápido, tipado y explícito; validación Zod, DTOs y manejo de errores uniforme. |
 | Base de datos                | PostgreSQL (Neon en producción)                                                 | Dinero en centavos enteros (`Int`), fechas de negocio `DATE`, enums.           |
 | Web                          | React 19 + Vite 7 + Tailwind CSS 4 + TanStack Query + React Router (`apps/web`) | PWA ligera, caché de servidor clara y carga diferida por ruta.                 |
@@ -316,21 +321,22 @@ la API no arranca.
 ## Pruebas y calidad
 
 ```powershell
-pnpm test         # 142 pruebas del motor (shared) + 103 de integración (API)
+pnpm test         # 143 pruebas del motor (shared) + 106 de integración (API)
 pnpm typecheck
 pnpm lint
 pnpm build
 ```
 
-- **`packages/shared`** (142 pruebas): dinero en centavos, fechas y zonas horarias,
+- **`packages/shared`** (143 pruebas): dinero en centavos, fechas y zonas horarias,
   quincenas, regla y reparto, `feasibilityCheck`, motor 50/30/20 (mes en curso,
   pasado y futuro; reservas de fijos; ahorro; alertas; sugerencias; salud),
   simulador, metas y esquemas Zod.
-- **`apps/api`** (103 pruebas de integración con `app.inject()`): 2FA TOTP (vectores
+- **`apps/api`** (106 pruebas de integración con `app.inject()`): 2FA TOTP (vectores
   RFC 6238, cifrado AES-256-GCM, ventana ±30 s, replay, límite de intentos,
   recuperación de un solo uso, re-autenticación con contraseña y con Google), auth,
   sesiones,
-  Google OAuth (con `fetch` simulado), CSRF, perfil y onboarding, categorías, gastos
+  Google OAuth (con `fetch` simulado), CSRF, perfil y onboarding (incluido el ahorro
+  previo como aporte inicial y su validación), categorías, gastos
   fijos, movimientos (incluido el pago de fijos y el aislamiento entre usuarios),
   presupuesto, metas, aportes y reportes.
   El `globalSetup` de Vitest levanta su propio PostgreSQL embebido en `:55433`,
@@ -340,7 +346,8 @@ pnpm build
   congelada, generación de Prisma, build de shared, pruebas, lint, build de la web y
   typecheck en cada push y pull request a `main`.
 
-Flujo verificado en navegador: registro → onboarding completo de 5 pasos → tablero;
+Flujo verificado en navegador: registro → onboarding completo de 5 pasos (con ahorro
+previo o cambiando a «No tengo ahorro previo» sin meta) → tablero;
 alta, edición y borrado de movimientos; creación y borrado de categorías; regla con
 diagnóstico y regla sugerida; cambio de tema; cierre de sesión.
 

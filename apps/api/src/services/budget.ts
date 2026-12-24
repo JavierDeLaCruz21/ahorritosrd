@@ -202,7 +202,7 @@ export async function loadBudgetStatus(
       orderBy: [{ active: 'desc' }, { dueDay: 'asc' }, { name: 'asc' }],
     }),
     db.goalContribution.findMany({
-      where: { goal: { userId }, date: { gte: startDate, lte: endDate } },
+      where: { goal: { userId }, isInitial: false, date: { gte: startDate, lte: endDate } },
       orderBy: { date: 'asc' },
     }),
     db.goal.findMany({
@@ -277,7 +277,7 @@ export async function loadMonthlyReport(
     }),
     db.fixedExpense.findMany({ where: { userId }, include: { category: true } }),
     db.goalContribution.findMany({
-      where: { goal: { userId }, date: { gte: firstStart, lte: lastEnd } },
+      where: { goal: { userId }, isInitial: false, date: { gte: firstStart, lte: lastEnd } },
     }),
   ]);
 

@@ -133,6 +133,8 @@ export interface GoalContributionDTO {
   amountCents: number;
   date: ISODate;
   note: string | null;
+  /** Ahorro previo declarado en el onboarding; suma a la meta pero no al ahorro del mes. */
+  isInitial: boolean;
   createdAt: string;
 }
 

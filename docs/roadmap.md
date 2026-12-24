@@ -113,12 +113,19 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
 > configuradas en Render. La PWA ofrece instalación guiada en Android, iOS/iPadOS y
 > navegadores integrados.
 
-## v1.1 — Cuentas seguras
+## v1.1 — Cuentas seguras y ahorro previo
 
 - Verificación en dos pasos (TOTP) opcional por cuenta: compatible con apps de
   autenticación, códigos de recuperación de un solo uso, desafío temporal de login y
   re-autenticación para acciones sensibles (ver
   [ADR 0008](adr/0008-verificacion-dos-pasos-totp.md)).
+- Ahorro previo en el registro (correo y Google): el onboarding pregunta si ya tenías
+  ahorro; con «Sí» pide el monto y una meta obligatoria, y lo guarda como aporte
+  inicial (`GoalContribution.isInitial`) que suma a la meta pero no al ahorro del mes.
+  Incluye la salida «Cambiar a “No tengo ahorro previo” / Configurar después» para
+  continuar sin meta.
+- Pendientes de definición del producto: botón de encuesta de satisfacción (falta URL,
+  ubicación y disparador) y enlace de X/Twitter para el pie de página.
 
 ## Después de la v1 (backlog priorizado)
 

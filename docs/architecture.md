@@ -120,7 +120,7 @@ para que los plugins encapsulados lo hereden.
 | `GET /auth/providers`                                                               | `{ google: boolean }` según credenciales y si la URI de retorno es aceptada por Google.         |
 | `GET /auth/google` · `GET /auth/google/callback`                                    | OAuth 2.0 Authorization Code + PKCE; `state` en cookie httpOnly; emite sesión normal.           |
 | `GET /profile` · `PATCH /profile`                                                   | Perfil (ingreso, frecuencia, regla). `PATCH` devuelve `SessionResponse`.                        |
-| `POST /onboarding/complete`                                                         | Crea/actualiza perfil, fijos iniciales y primera meta.                                          |
+| `POST /onboarding/complete`                                                         | Crea/actualiza perfil, fijos iniciales, primera meta y aporte inicial del ahorro previo.        |
 | `GET/POST /categories` · `PATCH/DELETE /categories/:id`                             | Categorías; `?month=` añade `spentThisMonthCents`; DELETE 409 `CATEGORY_IN_USE`.                |
 | `GET/POST /fixed-expenses` · `PATCH/DELETE /fixed-expenses/:id`                     | Fijos; `?month=` añade `paidThisMonth`, `paidTransactionId`, `paidDate`.                        |
 | `GET/POST /transactions` · `GET/PATCH/DELETE /transactions/:id`                     | Listado paginado (`month`, `from`, `to`, `type`, `bucket`, `categoryId`, `q`, `page`, `limit`). |
@@ -164,6 +164,9 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   creadas solo con Google. `UserDTO` expone `hasPassword` y `googleLinked`.
 - `Transaction.bucket` es la instantánea del sobre; `Transaction.fixedExpenseId`
   enlaza el pago de un fijo (`onDelete: SetNull`).
+- `GoalContribution.isInitial` (por defecto `false`) marca el ahorro previo declarado
+  en el onboarding: suma a `savedCents` de la meta, pero se excluye de
+  `contributedThisMonthCents`, del sobre de Ahorro y de los reportes mensuales.
 - `Category` única por `(userId, type, name)`; `FixedExpense.category` y
   `Transaction.category` con `onDelete: Restrict` (la API valida antes y devuelve
   `CATEGORY_IN_USE`).
@@ -194,6 +197,12 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   manual, permite copiar/descargar los códigos de recuperación y pide
   re-autenticación con contraseña (modal) o con Google (`mode=reauth`, vuelta con
   `?reauth=1`).
+- **Ahorro previo en el onboarding:** `pages/OnboardingPage.tsx` pregunta si la
+  persona ya tiene ahorro previo (paso final). Con «Sí» pide monto y datos de una
+  meta obligatoria, valida que el monto no supere la meta y envía
+  `hasPriorSavings: true` con `goal.initialContributionCents`; el botón secundario
+  «Cambiar a “No tengo ahorro previo” / Configurar después» cambia la respuesta a
+  «No» y permite continuar sin meta. Con «No» la primera meta es opcional.
 - **Diseño:** tokens CSS en `src/index.css` (canvas, surface, ink, muted, line,
   colores por sobre), tema oscuro con la clase `.dark` en `<html>` (sin destello
   gracias a un script inline en `index.html`) y utilidades de componente (`.card`,
@@ -261,14 +270,16 @@ no necesita variables de entorno: la URL de la API vive en el rewrite de
 
 ## Pruebas
 
-- **`packages/shared`** (Vitest, 142 pruebas): reglas, reparto, viabilidad, motor
+- **`packages/shared`** (Vitest, 143 pruebas): reglas, reparto, viabilidad, motor
   (mes en curso/pasado/futuro, reservas, ahorro, alertas, sugerencias, salud),
-  simulador, metas, quincenas, dinero, fechas y esquemas Zod.
-- **`apps/api`** (Vitest + `app.inject()`, 103 pruebas): 2FA TOTP (vectores RFC 6238,
+  simulador, metas, quincenas, dinero, fechas y esquemas Zod (incluido el contrato
+  del ahorro previo del onboarding).
+- **`apps/api`** (Vitest + `app.inject()`, 106 pruebas): 2FA TOTP (vectores RFC 6238,
   cifrado AES-256-GCM, ventana ±30 s, replay, límite de intentos, recuperación de un
   solo uso, re-autenticación con contraseña y con Google), auth y sesiones, Google
   OAuth (con `fetch` simulado: creación, vinculación, state, errores, conflicto y open
-  redirect), perfil, onboarding, categorías, gastos fijos, movimientos (incluye pagos
+  redirect), perfil, onboarding (ahorro previo como aporte inicial, meta obligatoria,
+  validaciones y flujo sin meta), categorías, gastos fijos, movimientos (incluye pagos
   de fijos, validaciones y aislamiento entre usuarios), presupuesto, metas y reportes.
   `globalSetup` levanta PostgreSQL embebido, recrea `ahorritosrd_test` y aplica las
   migraciones reales; las pruebas no necesitan Docker.

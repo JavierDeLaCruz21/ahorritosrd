@@ -231,6 +231,8 @@ model GoalContribution {
   amountCents Int
   date        DateTime @db.Date
   note        String?
+  /// true solo para el ahorro previo declarado en el onboarding; no cuenta como ahorro del mes.
+  isInitial   Boolean  @default(false)
   createdAt   DateTime @default(now())
 
   @@index([goalId, date])

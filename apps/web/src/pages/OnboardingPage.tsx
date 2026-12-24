@@ -46,7 +46,7 @@ const STEPS = [
   { label: 'Fijos', title: 'Tus gastos fijos de necesidad' },
   { label: 'Diagnóstico', title: '¿Cabe tu regla 50/30/20?' },
   { label: 'Plan', title: 'Tu plan en tres sobres' },
-  { label: 'Meta', title: 'Tu primera meta de ahorro' },
+  { label: 'Ahorro previo', title: '¿Ya tienes un ahorro previo?' },
 ] as const;
 
 interface FixedDraft {
@@ -88,7 +88,9 @@ export function OnboardingPage() {
   // Paso 3: diagnóstico
   const [diagnosisChoice, setDiagnosisChoice] = useState<'ADJUSTED' | 'STRICT'>('ADJUSTED');
 
-  // Paso 5: meta
+  // Paso 5: ahorro previo y primera meta
+  const [hasPriorSavings, setHasPriorSavings] = useState<boolean | null>(null);
+  const [priorSavingsText, setPriorSavingsText] = useState('');
   const [withGoal, setWithGoal] = useState(true);
   const [goalName, setGoalName] = useState(SUGGESTED_EMERGENCY_GOAL_NAME);
   const [goalTargetText, setGoalTargetText] = useState('');
@@ -228,7 +230,42 @@ export function OnboardingPage() {
 
   async function handleFinish() {
     setError(null);
-    if (withGoal) {
+    if (hasPriorSavings === null) {
+      setError('Indica si ya tienes un ahorro previo para continuar.');
+      return;
+    }
+
+    let goal: OnboardingCompleteInput['goal'] = null;
+    if (hasPriorSavings) {
+      const priorCents = parseAmountToCents(priorSavingsText);
+      if (priorCents === null || priorCents <= 0) {
+        setError(
+          'Escribe el monto de tu ahorro previo (mayor que cero) o cambia la respuesta a «No tengo ahorro previo».',
+        );
+        return;
+      }
+      if (goalName.trim().length < 2) {
+        setError(
+          'Ponle un nombre a la meta donde guardarás tu ahorro previo (mínimo 2 caracteres).',
+        );
+        return;
+      }
+      const target = parseAmountToCents(goalTargetText);
+      if (target === null || target <= 0) {
+        setError('Escribe una meta válida mayor que cero o cambia a «No tengo ahorro previo».');
+        return;
+      }
+      if (target < priorCents) {
+        setError('La meta debe ser al menos igual a tu ahorro previo. Sube el monto de la meta.');
+        return;
+      }
+      goal = {
+        name: goalName.trim(),
+        targetCents: target,
+        deadline: goalDeadline || null,
+        initialContributionCents: priorCents,
+      };
+    } else if (withGoal) {
       if (goalName.trim().length < 2) {
         setError('Ponle un nombre a tu meta (mínimo 2 caracteres).');
         return;
@@ -238,6 +275,11 @@ export function OnboardingPage() {
         setError('Escribe una meta válida mayor que cero o desactiva la meta por ahora.');
         return;
       }
+      goal = {
+        name: goalName.trim(),
+        targetCents: target,
+        deadline: goalDeadline || null,
+      };
     }
 
     const fixedExpenses = drafts.map((draft) => {
@@ -250,15 +292,6 @@ export function OnboardingPage() {
       };
     });
 
-    let goal: OnboardingCompleteInput['goal'] = null;
-    if (withGoal) {
-      goal = {
-        name: goalName.trim(),
-        targetCents: parseAmountToCents(goalTargetText) ?? 0,
-        deadline: goalDeadline || null,
-      };
-    }
-
     const payload: OnboardingCompleteInput = {
       profile: {
         monthlyNetIncomeCents: incomeCents,
@@ -269,6 +302,7 @@ export function OnboardingPage() {
         ruleMode: areRulesEqual(effectiveRule, DEFAULT_RULE) ? 'STRICT' : 'ADJUSTED',
       },
       fixedExpenses,
+      hasPriorSavings,
       goal,
     };
 
@@ -463,6 +497,19 @@ export function OnboardingPage() {
 
             {step === 4 ? (
               <StepGoal
+                hasPriorSavings={hasPriorSavings}
+                onHasPriorSavingsChange={(value) => {
+                  setError(null);
+                  setHasPriorSavings(value);
+                }}
+                onSwitchToNoPriorSavings={() => {
+                  setError(null);
+                  setHasPriorSavings(false);
+                  setWithGoal(false);
+                  setPriorSavingsText('');
+                }}
+                priorSavingsText={priorSavingsText}
+                onPriorSavingsTextChange={setPriorSavingsText}
                 withGoal={withGoal}
                 onWithGoalChange={setWithGoal}
                 goalName={goalName}
@@ -1345,8 +1392,13 @@ function StepPlan({
   );
 }
 
-// ── Paso 4: primera meta ────────────────────────────────────────────────
+// ── Paso 5: ahorro previo y primera meta ────────────────────────────────
 function StepGoal({
+  hasPriorSavings,
+  onHasPriorSavingsChange,
+  onSwitchToNoPriorSavings,
+  priorSavingsText,
+  onPriorSavingsTextChange,
   withGoal,
   onWithGoalChange,
   goalName,
@@ -1357,6 +1409,11 @@ function StepGoal({
   onGoalDeadlineChange,
   suggestedGoalCents,
 }: {
+  hasPriorSavings: boolean | null;
+  onHasPriorSavingsChange: (value: boolean) => void;
+  onSwitchToNoPriorSavings: () => void;
+  priorSavingsText: string;
+  onPriorSavingsTextChange: (value: string) => void;
   withGoal: boolean;
   onWithGoalChange: (value: boolean) => void;
   goalName: string;
@@ -1367,113 +1424,268 @@ function StepGoal({
   onGoalDeadlineChange: (value: string) => void;
   suggestedGoalCents: number;
 }) {
-  const suggestedText = suggestedGoalCents > 0 ? centsToInputValue(suggestedGoalCents) : '';
+  const priorCents = parseAmountToCents(priorSavingsText);
+  const targetCents = parseAmountToCents(goalTargetText);
+  const goalFields = (
+    <GoalFields
+      goalName={goalName}
+      onGoalNameChange={onGoalNameChange}
+      goalTargetText={goalTargetText}
+      onGoalTargetChange={onGoalTargetChange}
+      goalDeadline={goalDeadline}
+      onGoalDeadlineChange={onGoalDeadlineChange}
+      suggestedGoalCents={suggestedGoalCents}
+      required={hasPriorSavings === true}
+      priorSavingsCents={hasPriorSavings === true ? (priorCents ?? 0) : null}
+      targetTooLow={
+        hasPriorSavings === true &&
+        priorCents !== null &&
+        targetCents !== null &&
+        targetCents < priorCents
+      }
+    />
+  );
+
   return (
     <div className="space-y-4">
       <p className="text-sm leading-relaxed text-muted">
-        Tu sobre de <span className="font-semibold text-savings-ink">Ahorro</span> rinde más cuando
-        tiene un destino claro. Empieza por un fondo de emergencia: dinero para imprevistos (una
-        visita al médico, una reparación, quedarte sin trabajo) sin endeudarte.
+        Si ya tenías dinero apartado antes de registrarte, queremos guardarlo bien desde el
+        principio: lo registramos como aporte inicial de una meta de ahorro.
       </p>
 
-      <button
-        type="button"
-        role="switch"
-        aria-checked={withGoal}
-        onClick={() => onWithGoalChange(!withGoal)}
-        className="card flex w-full items-center justify-between gap-3 p-4 text-left"
+      <div
+        role="radiogroup"
+        aria-label="¿Ya tienes un ahorro previo?"
+        className="grid gap-2 sm:grid-cols-2"
       >
-        <span>
-          <span className="block text-sm font-bold text-ink">Crear mi primera meta de ahorro</span>
-          <span className="block text-xs text-muted">
-            Podrás agregar más metas cuando quieras desde la sección Ahorro.
-          </span>
-        </span>
-        <span
+        <button
+          type="button"
+          role="radio"
+          aria-checked={hasPriorSavings === true}
+          onClick={() => onHasPriorSavingsChange(true)}
           className={cn(
-            'relative h-6 w-11 shrink-0 rounded-full transition',
-            withGoal ? 'bg-savings' : 'bg-line-strong',
+            'rounded-2xl border-2 p-4 text-left transition',
+            hasPriorSavings === true
+              ? 'border-savings bg-surface shadow-card'
+              : 'border-line bg-surface/60 hover:border-line-strong',
           )}
-          aria-hidden="true"
         >
-          <span
-            className={cn(
-              'absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform',
-              withGoal && 'translate-x-5',
-            )}
-          />
-        </span>
-      </button>
+          <span className="block text-sm font-bold text-ink">Sí, ya tengo ahorro previo</span>
+          <span className="mt-0.5 block text-xs leading-snug text-muted">
+            Lo guardamos como aporte inicial de una meta obligatoria.
+          </span>
+        </button>
+        <button
+          type="button"
+          role="radio"
+          aria-checked={hasPriorSavings === false}
+          onClick={() => onHasPriorSavingsChange(false)}
+          className={cn(
+            'rounded-2xl border-2 p-4 text-left transition',
+            hasPriorSavings === false
+              ? 'border-ink bg-surface shadow-card'
+              : 'border-line bg-surface/60 hover:border-line-strong',
+          )}
+        >
+          <span className="block text-sm font-bold text-ink">No tengo ahorro previo</span>
+          <span className="mt-0.5 block text-xs leading-snug text-muted">
+            Empiezo desde cero y puedo crear mi primera meta ahora o después.
+          </span>
+        </button>
+      </div>
 
-      {withGoal ? (
+      {hasPriorSavings === true ? (
         <div className="card animate-rise space-y-4 p-5 sm:p-6">
           <div>
-            <label className="label" htmlFor="ob-goal-name">
-              Nombre de la meta
-            </label>
-            <input
-              id="ob-goal-name"
-              type="text"
-              className="field"
-              maxLength={60}
-              value={goalName}
-              placeholder="Fondo de emergencia"
-              onChange={(event) => onGoalNameChange(event.target.value)}
-            />
-          </div>
-
-          <div>
-            <label className="label" htmlFor="ob-goal-target">
-              ¿Cuánto quieres ahorrar?
+            <label className="label" htmlFor="ob-prior-savings">
+              ¿Cuánto ahorro previo tienes?
             </label>
             <MoneyInput
-              id="ob-goal-target"
+              id="ob-prior-savings"
               size="lg"
-              value={goalTargetText}
-              onValueChange={onGoalTargetChange}
+              value={priorSavingsText}
+              onValueChange={onPriorSavingsTextChange}
               placeholder="0"
             />
-            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
-              <p className="text-xs text-muted">
-                Sugerencia: {EMERGENCY_FUND_MONTHS} meses de tus necesidades fijas ={' '}
-                <span className="font-bold text-ink-soft">{formatDop(suggestedGoalCents)}</span>.
-              </p>
-              {suggestedText && goalTargetText !== suggestedText ? (
-                <button
-                  type="button"
-                  className="text-xs font-bold text-savings-ink underline-offset-2 hover:underline"
-                  onClick={() => onGoalTargetChange(suggestedText)}
-                >
-                  Usar sugerencia
-                </button>
-              ) : null}
-            </div>
-          </div>
-
-          <div>
-            <label className="label" htmlFor="ob-goal-deadline">
-              Fecha límite <span className="font-normal text-muted">(opcional)</span>
-            </label>
-            <input
-              id="ob-goal-deadline"
-              type="date"
-              className="field tabular sm:max-w-xs"
-              min={todayISO()}
-              max="2100-12-31"
-              value={goalDeadline}
-              onChange={(event) => onGoalDeadlineChange(event.target.value)}
-            />
             <p className="hint">
-              Si defines una fecha, te diremos cuánto aportar cada mes para lograrlo.
+              Lo guardaremos como aporte inicial de tu meta. No cuenta como ahorro de este mes.
             </p>
           </div>
+
+          <Callout tone="info">
+            Para que no quede dinero «en el aire», tu ahorro previo debe ir a una meta. Completa los
+            datos de abajo para continuar.
+          </Callout>
+
+          {goalFields}
         </div>
+      ) : hasPriorSavings === false ? (
+        <>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={withGoal}
+            onClick={() => onWithGoalChange(!withGoal)}
+            className="card flex w-full items-center justify-between gap-3 p-4 text-left"
+          >
+            <span>
+              <span className="block text-sm font-bold text-ink">
+                Crear mi primera meta de ahorro
+              </span>
+              <span className="block text-xs text-muted">
+                También puedes entrar sin meta y crearla después desde Ahorro.
+              </span>
+            </span>
+            <span
+              className={cn(
+                'relative h-6 w-11 shrink-0 rounded-full transition',
+                withGoal ? 'bg-savings' : 'bg-line-strong',
+              )}
+              aria-hidden="true"
+            >
+              <span
+                className={cn(
+                  'absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform',
+                  withGoal && 'translate-x-5',
+                )}
+              />
+            </span>
+          </button>
+
+          {withGoal ? (
+            <div className="card animate-rise space-y-4 p-5 sm:p-6">
+              <GoalFields
+                goalName={goalName}
+                onGoalNameChange={onGoalNameChange}
+                goalTargetText={goalTargetText}
+                onGoalTargetChange={onGoalTargetChange}
+                goalDeadline={goalDeadline}
+                onGoalDeadlineChange={onGoalDeadlineChange}
+                suggestedGoalCents={suggestedGoalCents}
+                required={false}
+                priorSavingsCents={null}
+                targetTooLow={false}
+              />
+            </div>
+          ) : (
+            <Callout tone="neutral">
+              Sin meta por ahora. Cuando quieras, crea una desde Ahorro y empieza a apartar parte de
+              tu 20 %.
+            </Callout>
+          )}
+        </>
       ) : (
-        <Callout tone="neutral">
-          Sin meta por ahora. Cuando quieras, crea una desde Ahorro y empieza a apartar parte de tu
-          20 %.
-        </Callout>
+        <Callout tone="neutral">Elige si ya tienes un ahorro previo para continuar.</Callout>
       )}
+
+      {hasPriorSavings === true ? (
+        <div className="text-center">
+          <button
+            type="button"
+            onClick={onSwitchToNoPriorSavings}
+            className="text-xs font-semibold text-muted underline decoration-line-strong underline-offset-4 transition hover:text-ink-soft"
+          >
+            Cambiar a «No tengo ahorro previo» / Configurar después
+          </button>
+        </div>
+      ) : null}
     </div>
+  );
+}
+
+function GoalFields({
+  goalName,
+  onGoalNameChange,
+  goalTargetText,
+  onGoalTargetChange,
+  goalDeadline,
+  onGoalDeadlineChange,
+  suggestedGoalCents,
+  required,
+  priorSavingsCents,
+  targetTooLow,
+}: {
+  goalName: string;
+  onGoalNameChange: (value: string) => void;
+  goalTargetText: string;
+  onGoalTargetChange: (value: string) => void;
+  goalDeadline: string;
+  onGoalDeadlineChange: (value: string) => void;
+  suggestedGoalCents: number;
+  required: boolean;
+  priorSavingsCents: number | null;
+  targetTooLow: boolean;
+}) {
+  const suggestedText = suggestedGoalCents > 0 ? centsToInputValue(suggestedGoalCents) : '';
+  return (
+    <>
+      <div>
+        <label className="label" htmlFor="ob-goal-name">
+          Nombre de la meta
+          {required ? <span className="font-normal text-muted"> (obligatoria)</span> : null}
+        </label>
+        <input
+          id="ob-goal-name"
+          type="text"
+          className="field"
+          maxLength={60}
+          value={goalName}
+          placeholder="Fondo de emergencia"
+          onChange={(event) => onGoalNameChange(event.target.value)}
+        />
+      </div>
+
+      <div>
+        <label className="label" htmlFor="ob-goal-target">
+          ¿Cuánto quieres ahorrar en total?
+        </label>
+        <MoneyInput
+          id="ob-goal-target"
+          size="lg"
+          value={goalTargetText}
+          onValueChange={onGoalTargetChange}
+          placeholder="0"
+          invalid={targetTooLow}
+        />
+        {priorSavingsCents !== null && priorSavingsCents > 0 ? (
+          <p className={cn('hint', targetTooLow && 'text-danger-ink')}>
+            Debe ser al menos igual a tu ahorro previo ({formatDop(priorSavingsCents)}).
+          </p>
+        ) : null}
+        <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1">
+          <p className="text-xs text-muted">
+            Sugerencia: {EMERGENCY_FUND_MONTHS} meses de tus necesidades fijas ={' '}
+            <span className="font-bold text-ink-soft">{formatDop(suggestedGoalCents)}</span>.
+          </p>
+          {suggestedText && goalTargetText !== suggestedText ? (
+            <button
+              type="button"
+              className="text-xs font-bold text-savings-ink underline-offset-2 hover:underline"
+              onClick={() => onGoalTargetChange(suggestedText)}
+            >
+              Usar sugerencia
+            </button>
+          ) : null}
+        </div>
+      </div>
+
+      <div>
+        <label className="label" htmlFor="ob-goal-deadline">
+          Fecha límite <span className="font-normal text-muted">(opcional)</span>
+        </label>
+        <input
+          id="ob-goal-deadline"
+          type="date"
+          className="field tabular sm:max-w-xs"
+          min={todayISO()}
+          max="2100-12-31"
+          value={goalDeadline}
+          onChange={(event) => onGoalDeadlineChange(event.target.value)}
+        />
+        <p className="hint">
+          Si defines una fecha, te diremos cuánto aportar cada mes para lograrlo.
+        </p>
+      </div>
+    </>
   );
 }

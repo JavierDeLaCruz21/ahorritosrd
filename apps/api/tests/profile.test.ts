@@ -1,7 +1,10 @@
 import {
   DEFAULT_RULE,
+  todayInSantoDomingo,
   type ApiErrorBody,
+  type BudgetStatusResponse,
   type FixedExpenseDTO,
+  type GoalDTO,
   type SessionResponse,
 } from '@ahorritosrd/shared';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
@@ -203,6 +206,177 @@ describe('POST /api/v1/onboarding/complete', () => {
       status: 'ACTIVE',
       deadline: null,
     });
+  });
+
+  it('registra el ahorro previo como aporte inicial de una meta obligatoria', async () => {
+    const user = await registerUser(ctx.app);
+
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/onboarding/complete',
+      payload: {
+        profile: {
+          monthlyNetIncomeCents: 4_800_000,
+          incomeType: 'FIXED',
+          frequency: 'SEMIMONTHLY',
+          firstPayDay: 15,
+          rule: DEFAULT_RULE,
+          ruleMode: 'STRICT',
+        },
+        hasPriorSavings: true,
+        goal: {
+          name: 'Fondo de emergencia',
+          targetCents: 2_000_000,
+          deadline: null,
+          initialContributionCents: 600_000,
+        },
+      },
+      ...auth(user.cookie),
+    });
+    expect(res.statusCode).toBe(200);
+    expect((res.json() as SessionResponse).profile.onboardingCompleted).toBe(true);
+
+    const goalsRes = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/goals',
+      ...auth(user.cookie),
+    });
+    expect(goalsRes.statusCode).toBe(200);
+    const goals = goalsRes.json() as GoalDTO[];
+    expect(goals).toHaveLength(1);
+    expect(goals[0]).toMatchObject({
+      name: 'Fondo de emergencia',
+      icon: 'life-buoy',
+      targetCents: 2_000_000,
+      status: 'ACTIVE',
+      savedCents: 600_000,
+      remainingCents: 1_400_000,
+      pct: 30,
+      contributedThisMonthCents: 0,
+    });
+    expect(goals[0]!.contributions).toHaveLength(1);
+    expect(goals[0]!.contributions[0]).toMatchObject({
+      amountCents: 600_000,
+      date: todayInSantoDomingo(),
+      note: 'Ahorro previo al registrarte',
+      isInitial: true,
+    });
+
+    // El ahorro previo suma a la meta, pero no es ahorro de este mes.
+    const budgetRes = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/budget/status',
+      ...auth(user.cookie),
+    });
+    expect(budgetRes.statusCode).toBe(200);
+    const budget = budgetRes.json() as BudgetStatusResponse;
+    expect(budget.status.buckets.SAVINGS.spentCents).toBe(0);
+    expect(budget.goals[0]).toMatchObject({
+      savedCents: 600_000,
+      contributedThisMonthCents: 0,
+    });
+  });
+
+  it('completa la meta al instante si el ahorro previo cubre el objetivo', async () => {
+    const user = await registerUser(ctx.app);
+    const res = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/onboarding/complete',
+      payload: {
+        profile: {
+          monthlyNetIncomeCents: 4_800_000,
+          incomeType: 'FIXED',
+          frequency: 'SEMIMONTHLY',
+          firstPayDay: 15,
+          rule: DEFAULT_RULE,
+          ruleMode: 'STRICT',
+        },
+        hasPriorSavings: true,
+        goal: {
+          name: 'Colchón',
+          targetCents: 600_000,
+          initialContributionCents: 600_000,
+        },
+      },
+      ...auth(user.cookie),
+    });
+    expect(res.statusCode).toBe(200);
+
+    const goalsRes = await ctx.app.inject({
+      method: 'GET',
+      url: '/api/v1/goals',
+      ...auth(user.cookie),
+    });
+    const goals = goalsRes.json() as GoalDTO[];
+    expect(goals[0]).toMatchObject({
+      status: 'COMPLETED',
+      savedCents: 600_000,
+      remainingCents: 0,
+      pct: 100,
+      suggestedMonthlyCents: null,
+      contributedThisMonthCents: 0,
+    });
+    expect(goals[0]!.contributions[0]).toMatchObject({ isInitial: true });
+  });
+
+  it('rechaza un ahorro previo sin meta o sin monto y no deja datos a medias', async () => {
+    const user = await registerUser(ctx.app);
+    const profile = {
+      monthlyNetIncomeCents: 4_800_000,
+      incomeType: 'FIXED',
+      frequency: 'SEMIMONTHLY',
+      firstPayDay: 15,
+      rule: DEFAULT_RULE,
+      ruleMode: 'STRICT',
+    };
+    const invalidPayloads: Record<string, unknown>[] = [
+      { profile, hasPriorSavings: true },
+      { profile, hasPriorSavings: true, goal: null },
+      {
+        profile,
+        hasPriorSavings: true,
+        goal: { name: 'Meta', targetCents: 500_000 },
+      },
+      {
+        profile,
+        hasPriorSavings: true,
+        goal: { name: 'Meta', targetCents: 500_000, initialContributionCents: 600_000 },
+      },
+      {
+        profile,
+        hasPriorSavings: false,
+        goal: { name: 'Meta', targetCents: 500_000, initialContributionCents: 100_000 },
+      },
+    ];
+
+    for (const payload of invalidPayloads) {
+      const res = await ctx.app.inject({
+        method: 'POST',
+        url: '/api/v1/onboarding/complete',
+        payload,
+        ...auth(user.cookie),
+      });
+      expect(res.statusCode).toBe(400);
+      expect((res.json() as ApiErrorBody).error.code).toBe('VALIDATION_ERROR');
+    }
+
+    expect(await ctx.prisma.goal.count()).toBe(0);
+    expect(await ctx.prisma.goalContribution.count()).toBe(0);
+    const stored = await ctx.prisma.profile.findUniqueOrThrow({
+      where: { userId: user.userId },
+    });
+    expect(stored.onboardingCompleted).toBe(false);
+
+    // Cambiar a «No tengo ahorro previo» permite continuar sin meta.
+    const noSavings = await ctx.app.inject({
+      method: 'POST',
+      url: '/api/v1/onboarding/complete',
+      payload: { profile, hasPriorSavings: false, goal: null },
+      ...auth(user.cookie),
+    });
+    expect(noSavings.statusCode).toBe(200);
+    expect(await ctx.prisma.goal.count()).toBe(0);
+    expect(await ctx.prisma.goalContribution.count()).toBe(0);
   });
 
   it('rechaza gastos fijos con categorías de ingreso o de otra persona', async () => {

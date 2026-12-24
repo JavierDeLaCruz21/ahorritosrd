@@ -114,6 +114,7 @@ describe('perfil y onboarding', () => {
     });
     expect(parsed.fixedExpenses).toEqual([]);
     expect(parsed.goal).toBeUndefined();
+    expect(parsed.hasPriorSavings).toBe(false);
   });
 
   it('onboardingCompleteSchema valida gastos fijos y meta', () => {
@@ -129,6 +130,64 @@ describe('perfil y onboarding', () => {
       fixedExpenses: [{ name: 'X', amountCents: 100, categoryId: 'c1', dueDay: 40 }],
     });
     expect(result.success).toBe(false);
+  });
+
+  it('onboardingCompleteSchema exige meta y aporte inicial cuando hay ahorro previo', () => {
+    const profile = {
+      monthlyNetIncomeCents: 4_800_000,
+      incomeType: 'FIXED',
+      frequency: 'SEMIMONTHLY',
+      firstPayDay: 15,
+      rule: DEFAULT_RULE,
+      ruleMode: 'STRICT',
+    };
+    const goal = { name: 'Fondo de emergencia', targetCents: 2_000_000, deadline: null };
+
+    // «Sí» sin meta no es válido.
+    expect(onboardingCompleteSchema.safeParse({ profile, hasPriorSavings: true }).success).toBe(
+      false,
+    );
+    expect(
+      onboardingCompleteSchema.safeParse({ profile, hasPriorSavings: true, goal: null }).success,
+    ).toBe(false);
+    // «Sí» con meta pero sin monto de ahorro previo no es válido.
+    expect(
+      onboardingCompleteSchema.safeParse({ profile, hasPriorSavings: true, goal }).success,
+    ).toBe(false);
+    // El monto debe ser positivo y no puede superar la meta.
+    expect(
+      onboardingCompleteSchema.safeParse({
+        profile,
+        hasPriorSavings: true,
+        goal: { ...goal, initialContributionCents: 0 },
+      }).success,
+    ).toBe(false);
+    expect(
+      onboardingCompleteSchema.safeParse({
+        profile,
+        hasPriorSavings: true,
+        goal: { ...goal, initialContributionCents: 2_500_000 },
+      }).success,
+    ).toBe(false);
+    // «No» no admite aporte inicial y la meta sigue siendo opcional.
+    expect(
+      onboardingCompleteSchema.safeParse({
+        profile,
+        hasPriorSavings: false,
+        goal: { ...goal, initialContributionCents: 500_000 },
+      }).success,
+    ).toBe(false);
+    expect(
+      onboardingCompleteSchema.safeParse({ profile, hasPriorSavings: false, goal: null }).success,
+    ).toBe(true);
+
+    const ok = onboardingCompleteSchema.parse({
+      profile,
+      hasPriorSavings: true,
+      goal: { ...goal, initialContributionCents: 500_000 },
+    });
+    expect(ok.hasPriorSavings).toBe(true);
+    expect(ok.goal?.initialContributionCents).toBe(500_000);
   });
 });
 

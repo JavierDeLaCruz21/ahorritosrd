@@ -130,21 +130,57 @@ export const onboardingGoalSchema = z.object({
   name: z.string().trim().min(2, 'Nombre demasiado corto').max(60),
   targetCents: amountCentsSchema,
   deadline: isoDateSchema.nullable().optional(),
+  /** Ahorro previo que se registra como aporte inicial de la meta. */
+  initialContributionCents: amountCentsSchema.optional(),
 });
 
-export const onboardingCompleteSchema = z.object({
-  profile: z.object({
-    name: z.string().trim().min(2).max(80).optional(),
-    monthlyNetIncomeCents: amountCentsSchema,
-    incomeType: incomeTypeSchema,
-    frequency: payFrequencySchema,
-    firstPayDay: z.number().int().min(1).max(28),
-    rule: ruleSchema,
-    ruleMode: ruleModeSchema,
-  }),
-  fixedExpenses: z.array(onboardingFixedExpenseSchema).max(20).default([]),
-  goal: onboardingGoalSchema.nullable().optional(),
-});
+export const onboardingCompleteSchema = z
+  .object({
+    profile: z.object({
+      name: z.string().trim().min(2).max(80).optional(),
+      monthlyNetIncomeCents: amountCentsSchema,
+      incomeType: incomeTypeSchema,
+      frequency: payFrequencySchema,
+      firstPayDay: z.number().int().min(1).max(28),
+      rule: ruleSchema,
+      ruleMode: ruleModeSchema,
+    }),
+    fixedExpenses: z.array(onboardingFixedExpenseSchema).max(20).default([]),
+    /** Si ya tenía ahorro previo, es obligatorio crear la meta con su aporte inicial. */
+    hasPriorSavings: z.boolean().default(false),
+    goal: onboardingGoalSchema.nullable().optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.hasPriorSavings) {
+      if (!value.goal) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['goal'],
+          message: 'Si tienes ahorro previo, crea una meta para guardarlo',
+        });
+        return;
+      }
+      if (value.goal.initialContributionCents === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['goal', 'initialContributionCents'],
+          message: 'Escribe el monto de tu ahorro previo',
+        });
+      } else if (value.goal.initialContributionCents > value.goal.targetCents) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['goal', 'targetCents'],
+          message: 'La meta debe ser al menos igual a tu ahorro previo',
+        });
+      }
+    } else if (value.goal?.initialContributionCents !== undefined) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['goal', 'initialContributionCents'],
+        message: 'Solo registra un aporte inicial cuando tengas ahorro previo',
+      });
+    }
+  });
 export type OnboardingCompleteInput = z.infer<typeof onboardingCompleteSchema>;
 
 // ── Categorías ────────────────────────────────────────────────────────

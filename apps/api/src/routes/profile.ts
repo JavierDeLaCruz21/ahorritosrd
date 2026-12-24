@@ -5,6 +5,7 @@ import {
   isoDateToUtcDate,
   onboardingCompleteSchema,
   profileUpdateSchema,
+  todayInSantoDomingo,
   type SessionResponse,
 } from '@ahorritosrd/shared';
 import type { FastifyInstance } from 'fastify';
@@ -125,6 +126,7 @@ export async function profileRoutes(app: FastifyInstance): Promise<void> {
 
       if (input.goal) {
         const isEmergency = input.goal.name.toLowerCase().includes('emergencia');
+        const initialCents = input.goal.initialContributionCents ?? 0;
         await tx.goal.create({
           data: {
             userId,
@@ -132,6 +134,20 @@ export async function profileRoutes(app: FastifyInstance): Promise<void> {
             targetCents: input.goal.targetCents,
             deadline: input.goal.deadline ? isoDateToUtcDate(input.goal.deadline) : null,
             icon: isEmergency ? 'life-buoy' : 'piggy-bank',
+            status:
+              initialCents > 0 && initialCents >= input.goal.targetCents ? 'COMPLETED' : 'ACTIVE',
+            ...(initialCents > 0
+              ? {
+                  contributions: {
+                    create: {
+                      amountCents: initialCents,
+                      date: isoDateToUtcDate(todayInSantoDomingo()),
+                      note: 'Ahorro previo al registrarte',
+                      isInitial: true,
+                    },
+                  },
+                }
+              : {}),
           },
         });
       }
