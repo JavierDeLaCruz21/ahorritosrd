@@ -215,10 +215,17 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
 - **Gráficas:** propias con CSS/SVG (`components/charts.tsx`): anillo de sobres,
   columnas mensuales y línea de tasa de ahorro. Sin librería de gráficas.
 - **PWA:** `vite-plugin-pwa` con `generateSW` + Workbox (precache del shell, fuente
-  Manrope y assets; `autoUpdate`; fallback de navegación a `index.html` excepto
-  `/api/*`). Las respuestas de la API **no se cachean** para no persistir datos
-  financieros en el navegador. Con la app instalada y sin red se muestra el shell y
-  el aviso de offline; las acciones requieren conexión.
+  Manrope y assets; fallback de navegación a `index.html` excepto `/api/*`). El
+  registro lo hace `lib/appUpdate.ts` (`injectRegister: false`) para controlar el
+  aviso de actualización: consulta `/version.json` sin caché y, si hay una versión
+  nueva, muestra `components/AppUpdateDialog.tsx` con el cambio de versión, las
+  mejoras y el botón «Actualizar». El build publica `/version.json` con la versión
+  de `apps/web/package.json` y `LATEST_RELEASE`; Vercel lo sirve con
+  `Cache-Control: no-store`. Hasta la 1.1 el service worker usa `skipWaiting` para
+  rescatar instalaciones 1.0; desde la 1.2 espera el mensaje `SKIP_WAITING` que
+  envía el botón. Las respuestas de la API **no se cachean** para no persistir
+  datos financieros en el navegador. Con la app instalada y sin red se muestra el
+  shell y el aviso de offline; las acciones requieren conexión.
 - **Instalación de la PWA:** `lib/pwa.ts` captura `beforeinstallprompt` y expone el
   estado con `useSyncExternalStore`; `components/InstallPrompt.tsx` muestra una
   pregunta propia (una vez cada 7 días en móvil/tablet, sin interrumpir si se está
@@ -241,16 +248,19 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   `SettingsPage` añade la pestaña «Opinión» solo si está visible. La URL se lee de
   `VITE_FEEDBACK_SURVEY_URL` o de `SURVEY_LINK` en `lib/brand.ts`; debe ser `https`
   y, si está vacía, no se muestra nada.
-- **Novedades de versión:** `lib/releases.ts` define `LATEST_RELEASE` (versión,
-  resumen y mejoras) y la clave `ahorritosrd-release-seen` en `localStorage`.
-  `components/ReleaseNotes.tsx` es el cartel visual (Modal con marca de agua de la
-  versión y lista de mejoras; la encuesta solo se lista si hay URL configurada).
-  `components/BrandFooter.tsx` muestra el botón «v1.1 · Novedades» en login,
-  onboarding, app y 404, y por defecto (`autoShowRelease`) abre el cartel una
-  vez por versión y dispositivo. Al cerrarlo se guarda la versión vista; al publicar
-  una versión nueva se actualiza `LATEST_RELEASE` y el aviso vuelve a mostrarse.
-  `components/InstallPrompt.tsx` no abre su diálogo automático si ya hay otro
-  diálogo visible.
+- **Novedades de versión:** `lib/release-info.ts` define `LATEST_RELEASE` (versión,
+  resumen y mejoras) y las utilidades puras de versión/validación; `lib/releases.ts`
+  añade `CURRENT_APP_VERSION` (inyectada por Vite) y la clave
+  `ahorritosrd-release-seen` en `localStorage`. `components/ReleaseShowcase.tsx` es
+  el contenido visual compartido (portada con marca de agua, salto de versión
+  opcional y lista de mejoras; la encuesta solo se lista si hay URL configurada) y
+  `components/ReleaseNotes.tsx` el cartel del login. `components/BrandFooter.tsx`
+  muestra el botón «v1.1 · Novedades» en login, onboarding, app y 404, y por defecto
+  (`autoShowRelease`) abre el cartel una vez por versión y dispositivo. Al cerrarlo
+  se guarda la versión vista; al publicar una versión nueva se actualizan
+  `apps/web/package.json` y `LATEST_RELEASE`. `components/InstallPrompt.tsx` no abre
+  su diálogo automático si ya hay otro diálogo visible; `AppUpdateDialog` espera a
+  que no haya otro diálogo para presentar el aviso de actualización.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
   icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
   respetado desde CSS, `viewport-fit=cover` y utilidad `.safe-bottom`.

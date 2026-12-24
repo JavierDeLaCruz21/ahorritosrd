@@ -139,7 +139,7 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   facilidad de uso, probabilidad de recomendar y qué le gustaría mejorar, sin pedir
   datos financieros sensibles.
 - **PWA instalable con pregunta de instalación:** manifest con iconos, capturas y
-  accesos directos, service worker con precache del shell y actualización automática.
+  accesos directos, service worker con precache del shell y aviso de actualización.
   En Android/Chrome la app pregunta si quieres instalarla y lanza el instalador nativo;
   en iPhone/iPad explica los pasos «Compartir → Añadir a pantalla de inicio»; en
   navegadores integrados (WhatsApp, Instagram, Facebook...) explica que el icono va al
@@ -148,6 +148,17 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   sola una vez cada 7 días y también se puede abrir desde el login y desde Ajustes ›
   Apariencia. Las respuestas de la API **no** se
   cachean; sin conexión se muestra el shell y un aviso, y las acciones requieren red.
+- **Aviso de actualización de la PWA:** al publicar una versión nueva, las pestañas
+  abiertas y las apps instaladas detectan `/version.json` (generado por el build con
+  la versión de `apps/web/package.json` y las novedades de `LATEST_RELEASE`, servido
+  sin caché) al arrancar, al volver a primer plano, al recuperar conexión y cada 5
+  minutos. `lib/appUpdate.ts` registra el service worker y `components/AppUpdateDialog.tsx`
+  muestra el salto de versión (`v1.1 → v1.2`), las funciones nuevas y el botón
+  **Actualizar**, que activa el worker pendiente y recarga la app. «Más tarde» deja un
+  aviso compacto con el mismo botón. Desde la 1.2 el service worker espera esa
+  confirmación; la 1.1 mantiene `skipWaiting` para que las instalaciones 1.0, sin aviso,
+  puedan actualizarse al abrir la app. Al publicar una versión hay que actualizar
+  `version` en `apps/web/package.json` y `LATEST_RELEASE`.
 - **Novedades de versión (v1.1, cartel de lanzamiento 1.0 → 1.1):** al abrir la app
   o la web (login, onboarding, tablero y 404) por primera vez después de
   una versión nueva se muestra un cartel visual con la marca de agua del número
@@ -156,7 +167,8 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   vista en `localStorage` (`ahorritosrd-release-seen`) para mostrarlo una sola vez
   por versión y dispositivo, y puede reabrirse con el botón «v1.1 · Novedades» del
   pie de página en login, onboarding, app y 404. Las novedades se definen en
-  `apps/web/src/lib/releases.ts`.
+  `apps/web/src/lib/release-info.ts` y el contenido visual compartido con el aviso
+  de actualización está en `components/ReleaseShowcase.tsx`.
 - **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
   en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,
   `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.

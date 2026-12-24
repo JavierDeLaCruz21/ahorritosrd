@@ -1,15 +1,68 @@
+import { readFileSync } from 'node:fs';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
+import { LATEST_RELEASE, compareVersions } from './src/lib/release-info';
+
+const appVersion = (
+  JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')) as {
+    version: string;
+  }
+).version;
+
+// La 1.1 debe seguir activando el service worker nuevo al instante para rescatar
+// instalaciones 1.0 (no tienen aviso de actualización). Desde 1.2 el worker nuevo
+// queda esperando y AppUpdateDialog lo activa cuando la persona pulsa «Actualizar».
+const autoActivateWorker = compareVersions(appVersion, '1.1.0') <= 0;
+
+if (compareVersions(appVersion, LATEST_RELEASE.version) !== 0) {
+  console.warn(
+    `[ahorritosrd] apps/web/package.json (${appVersion}) y LATEST_RELEASE (${LATEST_RELEASE.version}) no coinciden: actualiza ambos al publicar una versión.`,
+  );
+}
+
+/**
+ * Publica `/version.json` con la versión compilada y las novedades de la misma.
+ * La app abierta lo consulta sin caché para detectar versiones nuevas aunque
+ * lleve días abierta o instalada, y mostrar el aviso con las funciones añadidas.
+ */
+function releaseFeedPlugin(): Plugin {
+  const feed = {
+    version: appVersion,
+    name: LATEST_RELEASE.name,
+    summary: LATEST_RELEASE.summary,
+    highlights: LATEST_RELEASE.highlights,
+  };
+  const body = `${JSON.stringify(feed, null, 2)}\n`;
+  return {
+    name: 'ahorritosrd-release-feed',
+    generateBundle() {
+      this.emitFile({ type: 'asset', fileName: 'version.json', source: body });
+    },
+    configureServer(server) {
+      server.middlewares.use('/version.json', (_req, res) => {
+        res.statusCode = 200;
+        res.setHeader('Content-Type', 'application/json; charset=utf-8');
+        res.setHeader('Cache-Control', 'no-store');
+        res.end(body);
+      });
+    },
+  };
+}
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(appVersion),
+  },
   plugins: [
     react(),
     tailwindcss(),
+    releaseFeedPlugin(),
     VitePWA({
-      registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      // El registro y el aviso de actualización los gestiona `lib/appUpdate.ts`.
+      registerType: 'prompt',
+      injectRegister: false,
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png', 'robots.txt'],
       manifest: {
         id: '/',
@@ -90,9 +143,10 @@ export default defineConfig({
         navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        skipWaiting: true,
+        skipWaiting: autoActivateWorker,
         // A propósito no cacheamos respuestas de /api: los saldos deben ser siempre
         // frescos y no queremos datos financieros persistidos en el caché del SW.
+        // `version.json` tampoco se precarga (globPatterns no incluye .json).
       },
       devOptions: { enabled: false },
     }),
