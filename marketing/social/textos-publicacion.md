@@ -8,8 +8,8 @@ Tarjetas en formato **4:5 (1080 × 1350 px)**, listas para feed de Instagram y p
 2. **La regla:** 50/30/20 adaptada a RD$.
 3. **El tablero:** tres sobres, «¿Puedes gastar hoy?» y ciclo quincenal.
 4. **Ahorro:** metas, aportes y ahorro previo.
-5. **Novedades v1.1:** 2FA, ahorro previo y encuesta.
-6. **Novedades v1.2:** las mejoras visibles de la v1.1 (2FA, ahorro previo y encuesta), PWA instalable, tema claro/oscuro y QR.
+5. **A tu manera:** app instalable, correo o Google, tema claro/oscuro y privacidad.
+6. **Novedades v1.2:** 2FA, ahorro previo y encuesta, con QR.
 
 ---
 
@@ -89,21 +89,22 @@ Tarjetas en formato **4:5 (1080 × 1350 px)**, listas para feed de Instagram y p
 >
 > #AhorritosRD #MetasDeAhorro #FinanzasPersonalesRD #Ahorro #FondoDeEmergencia #RepublicaDominicana
 
-### 5 · Novedades v1.1
+### 5 · A tu manera
 
-> **Tu plata, más protegida. 🔐 Y tu opinión cuenta.**
+> **Entra, instala y úsala a tu manera. 📲**
 >
-> En la **v1.1** de AhorritosRD sumamos:
+> AhorritosRD se adapta a tu teléfono y a tu ritmo:
 >
-> 🛡️ **Verificación en dos pasos (2FA)** opcional con Google Authenticator, Authy u otra app compatible, más 10 códigos de recuperación.
-> 🐷 **Ahorro previo en tu registro:** registra lo que ya tenías ahorrado como aporte inicial de tu primera meta.
-> ❤️ **Encuesta de satisfacción:** cuéntanos qué te sirve y qué mejorar desde el tablero o Ajustes › Opinión.
+> ✅ **Instálala como app** y añádela a tu pantalla de inicio en Android o iPhone.
+> ✅ **Entra con correo o Google** y crea tu cuenta en minutos.
+> ✅ **Tema claro u oscuro** para leerla cómodo en cada momento.
+> ✅ **Tus datos, solo tuyos:** cada cuenta ve únicamente sus movimientos y metas.
 >
-> Tu cuenta con correo o Google y cada usuario ve solo sus propios datos.
+> También funciona desde el navegador, sin descargas pesadas.
 >
-> Entra gratis 👉 https://ahorritosrd.vercel.app
+> Empieza gratis 👉 https://ahorritosrd.vercel.app
 >
-> #AhorritosRD #Ciberseguridad #2FA #FinanzasPersonalesRD #Ahorro #Seguridad
+> #AhorritosRD #PWA #FinanzasPersonalesRD #AppRD #Ahorro #RepublicaDominicana
 
 ### 6 · Novedades v1.2
 
@@ -115,11 +116,11 @@ Tarjetas en formato **4:5 (1080 × 1350 px)**, listas para feed de Instagram y p
 > 🐷 **Ahorro previo en tu registro:** registra lo que ya tenías ahorrado como aporte inicial de tu primera meta.
 > ❤️ **Encuesta de satisfacción:** cuando lleves unos días usando la app, cuéntanos qué te sirve y qué mejorar desde el tablero o Ajustes › Opinión.
 >
-> Además, instálala en tu inicio, úsala con tema claro u oscuro y escanea el QR para empezar gratis.
+> Instálala en tu inicio y escanea el QR de la tarjeta para empezar gratis.
 >
 > 👉 https://ahorritosrd.vercel.app
 >
-> #AhorritosRD #2FA #FinanzasPersonalesRD #Ahorro #PWA #AppRD #Seguridad #JavxDev
+> #AhorritosRD #2FA #FinanzasPersonalesRD #Ahorro #Seguridad #PWA #JavxDev
 
 ---
 
@@ -129,5 +130,5 @@ Tarjetas en formato **4:5 (1080 × 1350 px)**, listas para feed de Instagram y p
 - **2:** Tu sueldo en tres sobres: 50% Necesidades, 30% Deudas y 20% Ahorro y deudas. Así de claro 👉 https://ahorritosrd.vercel.app
 - **3:** Mira cuánto llevas en cada sobre y cuánto puedes gastar hoy. AhorritosRD te da claridad en RD$ 👉 https://ahorritosrd.vercel.app
 - **4:** Deja de ahorrar «a ver si sobra». Crea metas y mira tu avance real con AhorritosRD 👉 https://ahorritosrd.vercel.app
-- **5:** Nuevo en AhorritosRD v1.1: 2FA, ahorro previo en el registro y encuesta de satisfacción 🔐 👉 https://ahorritosrd.vercel.app
-- **6:** Lo nuevo que ya puedes usar en AhorritosRD: 2FA, ahorro previo en el registro, encuesta de satisfacción y app instalable 🔐 👉 https://ahorritosrd.vercel.app
+- **5:** Instálala como app, entra con correo o Google y úsala en tema claro u oscuro. Así de fácil es AhorritosRD 👉 https://ahorritosrd.vercel.app
+- **6:** Lo nuevo que ya puedes usar en AhorritosRD: verificación en dos pasos (2FA), ahorro previo en el registro y encuesta de satisfacción 🔐 👉 https://ahorritosrd.vercel.app

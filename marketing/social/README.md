@@ -8,8 +8,8 @@ Carpeta con las 6 tarjetas promocionales de AhorritosRD en formato **1080 × 135
 - `tarjetas/02-regla-50-30-20.png` — la regla 50/30/20 en RD$.
 - `tarjetas/03-tu-mes-en-tres-sobres.png` — tablero, presupuesto vivo y ciclo quincenal.
 - `tarjetas/04-ahorro-y-metas.png` — ahorro, metas y ahorro previo.
-- `tarjetas/05-novedades-v1.1-seguridad.png` — 2FA, ahorro previo y encuesta.
-- `tarjetas/06-novedades-v1.2-actualizaciones.png` — mejoras visibles de la v1.1 (2FA, ahorro previo y encuesta), PWA instalable, tema claro/oscuro y QR.
+- `tarjetas/05-tu-app-a-tu-manera.png` — instalación, acceso con correo o Google, tema claro/oscuro y privacidad.
+- `tarjetas/06-novedades-v1.2.png` — mejoras visibles de la v1.2 (2FA, ahorro previo y encuesta) y QR.
 - `textos-publicacion.md` — pies de publicación y textos para estados de WhatsApp.
 - `tarjetas.html` — diseño editable de las tarjetas (HTML/CSS con Manrope y capturas reales de la app).
 - `render.mjs` — script que renderiza las 6 imágenes con Chrome headless.

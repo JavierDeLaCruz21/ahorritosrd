@@ -18,8 +18,8 @@ const CARDS = [
   ['2', '02-regla-50-30-20'],
   ['3', '03-tu-mes-en-tres-sobres'],
   ['4', '04-ahorro-y-metas'],
-  ['5', '05-novedades-v1.1-seguridad'],
-  ['6', '06-novedades-v1.2-actualizaciones'],
+  ['5', '05-tu-app-a-tu-manera'],
+  ['6', '06-novedades-v1.2'],
 ];
 
 await mkdir(OUT, { recursive: true });
