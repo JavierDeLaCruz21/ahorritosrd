@@ -255,10 +255,10 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   el contenido visual compartido (portada con marca de agua, salto de versión
   opcional y lista de mejoras; la encuesta solo se lista si hay URL configurada) y
   `components/ReleaseNotes.tsx` el cartel del login. `components/BrandFooter.tsx`
-  muestra el botón «v1.1 · Novedades» en login, onboarding, app y 404, y por defecto
+  muestra el botón «v1.2 · Novedades» en login, onboarding, app y 404, y por defecto
   (`autoShowRelease`) abre el cartel una vez por versión y dispositivo. Al cerrarlo
-  se guarda la versión vista; al publicar una versión nueva se actualizan
-  `apps/web/package.json` y `LATEST_RELEASE`. `components/InstallPrompt.tsx` no abre
+  se guarda la versión vista; al publicar una versión nueva se actualizan las versiones
+  del monorepo, `apps/web/package.json` y `LATEST_RELEASE`. `components/InstallPrompt.tsx` no abre
   su diálogo automático si ya hay otro diálogo visible; `AppUpdateDialog` espera a
   que no haya otro diálogo para presentar el aviso de actualización.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de

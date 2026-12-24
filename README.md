@@ -153,22 +153,21 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   la versión de `apps/web/package.json` y las novedades de `LATEST_RELEASE`, servido
   sin caché) al arrancar, al volver a primer plano, al recuperar conexión y cada 5
   minutos. `lib/appUpdate.ts` registra el service worker y `components/AppUpdateDialog.tsx`
-  muestra el salto de versión (`v1.1 → v1.2`), las funciones nuevas y el botón
-  **Actualizar**, que activa el worker pendiente y recarga la app. «Más tarde» deja un
-  aviso compacto con el mismo botón. Desde la 1.2 el service worker espera esa
-  confirmación; la 1.1 mantiene `skipWaiting` para que las instalaciones 1.0, sin aviso,
-  puedan actualizarse al abrir la app. Al publicar una versión hay que actualizar
-  `version` en `apps/web/package.json` y `LATEST_RELEASE`.
-- **Novedades de versión (v1.1, cartel de lanzamiento 1.0 → 1.1):** al abrir la app
-  o la web (login, onboarding, tablero y 404) por primera vez después de
-  una versión nueva se muestra un cartel visual con la marca de agua del número
-  de versión y las mejoras principales (verificación en dos pasos, ahorro previo
-  y, si está configurada, la encuesta de satisfacción). Se recuerda la versión
-  vista en `localStorage` (`ahorritosrd-release-seen`) para mostrarlo una sola vez
-  por versión y dispositivo, y puede reabrirse con el botón «v1.1 · Novedades» del
-  pie de página en login, onboarding, app y 404. Las novedades se definen en
-  `apps/web/src/lib/release-info.ts` y el contenido visual compartido con el aviso
-  de actualización está en `components/ReleaseShowcase.tsx`.
+  muestra el salto de versión (por ejemplo `v1.2 → v1.3`), las funciones nuevas y el
+  botón **Actualizar**, que activa el worker pendiente y recarga la app. «Más tarde»
+  deja un aviso compacto con el mismo botón. Desde la 1.2 el service worker espera esa
+  confirmación; hasta la 1.1 usaba `skipWaiting` para que las instalaciones 1.0, sin
+  aviso, pudieran actualizarse al abrir la app. Al publicar una versión hay que
+  actualizar las versiones del monorepo, `apps/web/package.json` y `LATEST_RELEASE`.
+- **Novedades de versión (v1.2 actual):** al abrir la app o la web (login, onboarding,
+  tablero y 404) por primera vez después de una versión nueva se muestra un cartel
+  visual con la marca de agua del número de versión, el resumen y las mejoras
+  principales (en la 1.2, el aviso de actualización y la decisión de cuándo aplicarla).
+  Se recuerda la versión vista en `localStorage` (`ahorritosrd-release-seen`) para
+  mostrarlo una sola vez por versión y dispositivo, y puede reabrirse con el botón
+  «v1.2 · Novedades» del pie de página en login, onboarding, app y 404. Las novedades
+  se definen en `apps/web/src/lib/release-info.ts` y el contenido visual compartido con
+  el aviso de actualización está en `components/ReleaseShowcase.tsx`.
 - **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
   en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,
   `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.

@@ -137,7 +137,25 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   dispositivo al entrar a la app y puede reabrirse desde el pie de página
   («v1.1 · Novedades» en login, onboarding, app y 404). Estado en `localStorage`
   (`ahorritosrd-release-seen`), versiones del monorepo en `1.1.0` y novedades
-  centralizadas en `apps/web/src/lib/releases.ts`.
+  centralizadas en `apps/web/src/lib/release-info.ts`.
+
+## v1.2 — Actualizaciones a tu ritmo
+
+- Aviso de actualización de la PWA: al publicar una versión nueva, las pestañas
+  abiertas y las apps instaladas detectan `/version.json` sin caché (al arrancar, al
+  volver a primer plano, al recuperar conexión y cada 5 minutos) y muestran un modal
+  con el salto de versión, las mejoras y el botón «Actualizar». «Más tarde» deja un
+  aviso compacto con el mismo botón.
+- El service worker pasa a modo de espera desde la 1.2: solo se activa cuando la
+  persona pulsa «Actualizar» (`SKIP_WAITING`) y luego se recarga la app, evitando
+  recargas inesperadas. La 1.1 mantiene `skipWaiting` para rescatar instalaciones 1.0.
+- El build publica `/version.json` con la versión de `apps/web/package.json` y
+  `LATEST_RELEASE`; Vercel lo sirve con `Cache-Control: no-store`. El cartel de
+  novedades del login y el botón del pie («v1.2 · Novedades») comparten el componente
+  visual `ReleaseShowcase` con el aviso de actualización.
+- Versiones del monorepo en `1.2.0`; novedades y comparador de versiones en
+  `apps/web/src/lib/release-info.ts`, estado local en `apps/web/src/lib/releases.ts` y
+  detección/actualización en `apps/web/src/lib/appUpdate.ts`.
 
 ## Después de la v1 (backlog priorizado)
 
