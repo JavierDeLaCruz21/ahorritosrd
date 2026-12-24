@@ -132,6 +132,12 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   `apps/web/src/lib/brand.ts`) y redesplegar la web. Preguntas recomendadas:
   satisfacción general, facilidad de uso, probabilidad de recomendar y qué mejorar,
   sin pedir datos financieros sensibles.
+- Cartel de novedades de versión (1.0 → 1.1): marca de agua con el número de
+  versión y mejoras principales; se abre automáticamente una vez por versión y
+  dispositivo al entrar a la app y puede reabrirse desde el pie de página
+  («v1.1 · Novedades» en login, onboarding, app y 404). Estado en `localStorage`
+  (`ahorritosrd-release-seen`), versiones del monorepo en `1.1.0` y novedades
+  centralizadas en `apps/web/src/lib/releases.ts`.
 
 ## Después de la v1 (backlog priorizado)
 

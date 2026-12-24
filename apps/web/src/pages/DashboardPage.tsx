@@ -151,7 +151,7 @@ export function DashboardPage() {
       ) : (
         <div className="space-y-4">
           <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {/* ── Los tres sobres ── */}
               <section className="card p-5 sm:p-6" aria-label="Tus tres sobres">
                 <div className="mb-4 flex flex-wrap items-start justify-between gap-2">
@@ -212,7 +212,7 @@ export function DashboardPage() {
               />
             </div>
 
-            <div className="space-y-4">
+            <div className="min-w-0 space-y-4">
               {/* ── Puedes gastar hoy ── */}
               <section className="card overflow-hidden" aria-label="Cuánto puedes gastar hoy">
                 <div className="bg-ink px-5 pt-5 pb-6 text-canvas sm:px-6">
@@ -388,7 +388,7 @@ export function DashboardPage() {
 
           <div className="grid gap-4 lg:grid-cols-[1.3fr_1fr]">
             {/* ── Últimos movimientos ── */}
-            <section className="card p-5 sm:p-6" aria-label="Últimos movimientos">
+            <section className="card min-w-0 p-5 sm:p-6" aria-label="Últimos movimientos">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <h2 className="text-base font-extrabold text-ink">Últimos movimientos</h2>
                 <button
@@ -454,7 +454,7 @@ export function DashboardPage() {
             </section>
 
             {/* ── Próximos pagos fijos ── */}
-            <section className="card p-5 sm:p-6" aria-label="Gastos fijos pendientes">
+            <section className="card min-w-0 p-5 sm:p-6" aria-label="Gastos fijos pendientes">
               <div className="mb-3 flex items-center justify-between gap-2">
                 <div>
                   <h2 className="text-base font-extrabold text-ink">Fijos por pagar</h2>

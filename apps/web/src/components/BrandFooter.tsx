@@ -1,4 +1,8 @@
+import { Sparkles } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { ACTIVE_SOCIAL_LINKS, DEVELOPER_NAME, type SocialNetwork } from '../lib/brand';
+import { LATEST_RELEASE, shouldAutoShowRelease } from '../lib/releases';
+import { ReleaseNotes } from './ReleaseNotes';
 import { cn } from './ui';
 
 function SocialIcon({ network }: { network: SocialNetwork }) {
@@ -17,11 +21,28 @@ function SocialIcon({ network }: { network: SocialNetwork }) {
 }
 
 /**
- * Pie de página con la marca de agua de desarrollo (JavxDev). Muestra los
- * botones de WhatsApp e Instagram a la derecha sin afectar el contenido de la app.
+ * Pie de página con la marca de agua de desarrollo (JavxDev). Muestra el acceso
+ * a las novedades de la versión y los botones de WhatsApp e Instagram. Con
+ * `autoShowRelease` (activo por defecto) abre el cartel de novedades una vez por
+ * versión y dispositivo.
  */
-export function BrandFooter({ className }: { className?: string }) {
+export function BrandFooter({
+  className,
+  autoShowRelease = true,
+}: {
+  className?: string;
+  autoShowRelease?: boolean;
+}) {
   const year = new Date().getFullYear();
+  const [releaseOpen, setReleaseOpen] = useState(false);
+
+  useEffect(() => {
+    if (!autoShowRelease || !shouldAutoShowRelease()) return;
+    const timer = window.setTimeout(() => {
+      if (shouldAutoShowRelease()) setReleaseOpen(true);
+    }, 550);
+    return () => window.clearTimeout(timer);
+  }, [autoShowRelease]);
 
   return (
     <footer
@@ -37,25 +58,41 @@ export function BrandFooter({ className }: { className?: string }) {
           © {year} {DEVELOPER_NAME}. Todos los derechos reservados.
         </p>
 
-        {ACTIVE_SOCIAL_LINKS.length > 0 ? (
-          <ul className="flex items-center gap-1.5" aria-label="Redes sociales de JavxDev">
-            {ACTIVE_SOCIAL_LINKS.map((link) => (
-              <li key={link.network}>
-                <a
-                  href={link.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  aria-label={link.label}
-                  title={link.label}
-                  className="flex size-8 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-line-strong hover:bg-surface-2 hover:text-ink"
-                >
-                  <SocialIcon network={link.network} />
-                </a>
-              </li>
-            ))}
-          </ul>
-        ) : null}
+        <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-end">
+          <button
+            type="button"
+            onClick={() => setReleaseOpen(true)}
+            aria-label={`Ver novedades de la versión ${LATEST_RELEASE.version}`}
+            title={`Novedades de la versión ${LATEST_RELEASE.version}`}
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-[11px] font-bold text-ink-soft transition hover:border-line-strong hover:bg-surface-2 hover:text-ink"
+          >
+            <Sparkles className="size-3.5 text-needs" aria-hidden="true" />
+            <span>v{LATEST_RELEASE.version}</span>
+            <span className="font-semibold text-muted">· Novedades</span>
+          </button>
+
+          {ACTIVE_SOCIAL_LINKS.length > 0 ? (
+            <ul className="flex items-center gap-1.5" aria-label="Redes sociales de JavxDev">
+              {ACTIVE_SOCIAL_LINKS.map((link) => (
+                <li key={link.network}>
+                  <a
+                    href={link.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={link.label}
+                    title={link.label}
+                    className="flex size-8 items-center justify-center rounded-full border border-line bg-surface text-ink-soft transition hover:border-line-strong hover:bg-surface-2 hover:text-ink"
+                  >
+                    <SocialIcon network={link.network} />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
       </div>
+
+      <ReleaseNotes open={releaseOpen} onClose={() => setReleaseOpen(false)} />
     </footer>
   );
 }

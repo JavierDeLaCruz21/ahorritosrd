@@ -71,6 +71,8 @@ export function InstallPromptProvider({ children }: { children: ReactNode }) {
           active.tagName === 'SELECT' ||
           active.isContentEditable);
       if (isTyping) return;
+      // No tapar el cartel de novedades ni otro diálogo abierto.
+      if (document.querySelector('[role="dialog"]')) return;
       setOpen(true);
     }, AUTO_PROMPT_DELAY_MS);
     return () => window.clearTimeout(timer);

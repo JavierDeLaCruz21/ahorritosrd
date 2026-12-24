@@ -148,6 +148,15 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   sola una vez cada 7 días y también se puede abrir desde el login y desde Ajustes ›
   Apariencia. Las respuestas de la API **no** se
   cachean; sin conexión se muestra el shell y un aviso, y las acciones requieren red.
+- **Novedades de versión (v1.1, cartel de lanzamiento 1.0 → 1.1):** al abrir la app
+  o la web (login, onboarding, tablero y 404) por primera vez después de
+  una versión nueva se muestra un cartel visual con la marca de agua del número
+  de versión y las mejoras principales (verificación en dos pasos, ahorro previo
+  y, si está configurada, la encuesta de satisfacción). Se recuerda la versión
+  vista en `localStorage` (`ahorritosrd-release-seen`) para mostrarlo una sola vez
+  por versión y dispositivo, y puede reabrirse con el botón «v1.1 · Novedades» del
+  pie de página en login, onboarding, app y 404. Las novedades se definen en
+  `apps/web/src/lib/releases.ts`.
 - **Diseño:** mobile-first y responsive (navegación inferior en móvil, barra lateral
   en escritorio), modo oscuro sin destello, tipografía Manrope, foco visible,
   `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.

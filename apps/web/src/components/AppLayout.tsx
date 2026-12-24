@@ -284,7 +284,10 @@ export function AppLayout() {
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-5 pb-10 sm:px-6 lg:px-10 lg:pt-8">
             <Outlet />
           </main>
-          <BrandFooter className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 lg:px-10 lg:pb-10" />
+          <BrandFooter
+            className="mx-auto w-full max-w-6xl px-4 pb-28 sm:px-6 lg:px-10 lg:pb-10"
+            autoShowRelease
+          />
         </div>
 
         {/* ── Navegación inferior (móvil) ── */}

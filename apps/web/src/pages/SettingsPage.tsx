@@ -239,7 +239,7 @@ function OpinionSection({ survey, onDone }: { survey: FeedbackSurvey; onDone: ()
     <section aria-label="Opinión">
       <SectionHeading
         title="Ayúdanos a mejorar"
-        description="Tu opinión sobre la versión 1.0 nos ayuda a priorizar lo próximo."
+        description="Tu opinión sobre esta versión nos ayuda a priorizar lo próximo."
       />
       <div className="card p-5 sm:p-6">
         <div className="flex items-start gap-3.5">

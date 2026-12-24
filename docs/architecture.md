@@ -241,6 +241,16 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   `SettingsPage` añade la pestaña «Opinión» solo si está visible. La URL se lee de
   `VITE_FEEDBACK_SURVEY_URL` o de `SURVEY_LINK` en `lib/brand.ts`; debe ser `https`
   y, si está vacía, no se muestra nada.
+- **Novedades de versión:** `lib/releases.ts` define `LATEST_RELEASE` (versión,
+  resumen y mejoras) y la clave `ahorritosrd-release-seen` en `localStorage`.
+  `components/ReleaseNotes.tsx` es el cartel visual (Modal con marca de agua de la
+  versión y lista de mejoras; la encuesta solo se lista si hay URL configurada).
+  `components/BrandFooter.tsx` muestra el botón «v1.1 · Novedades» en login,
+  onboarding, app y 404, y por defecto (`autoShowRelease`) abre el cartel una
+  vez por versión y dispositivo. Al cerrarlo se guarda la versión vista; al publicar
+  una versión nueva se actualiza `LATEST_RELEASE` y el aviso vuelve a mostrarse.
+  `components/InstallPrompt.tsx` no abre su diálogo automático si ya hay otro
+  diálogo visible.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
   icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
   respetado desde CSS, `viewport-fit=cover` y utilidad `.safe-bottom`.
