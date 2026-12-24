@@ -138,9 +138,9 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   `prefers-reduced-motion` respetado y gráficas propias en CSS/SVG.
 - **Marca de desarrollador:** pie de página con la marca de agua «Desarrollado por
   JavxDev · © JavxDev. Todos los derechos reservados.» en login, onboarding, la app y
-  la pantalla 404. Los botones de WhatsApp, Instagram y X se muestran en cuanto se
-  completan sus enlaces en `apps/web/src/lib/brand.ts`; mientras tanto solo se ve el
-  crédito, sin estorbar el contenido de los sobres.
+  la pantalla 404. Los botones circulares de WhatsApp (`wa.me/18295592331`) e
+  Instagram (`@javxdev21`) abren el perfil en una pestaña nueva; X aparecerá cuando
+  se complete su enlace en `apps/web/src/lib/brand.ts` (los vacíos no se renderizan).
 
 ## Stack y arquitectura
 

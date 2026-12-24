@@ -17,8 +17,16 @@ export interface SocialLink {
 export const DEVELOPER_NAME = 'JavxDev';
 
 export const SOCIAL_LINKS: SocialLink[] = [
-  { network: 'whatsapp', label: 'Escríbele a JavxDev por WhatsApp', href: '' },
-  { network: 'instagram', label: 'Instagram de JavxDev', href: '' },
+  {
+    network: 'whatsapp',
+    label: 'Escríbele a JavxDev por WhatsApp',
+    href: 'https://wa.me/18295592331',
+  },
+  {
+    network: 'instagram',
+    label: 'Instagram de JavxDev',
+    href: 'https://www.instagram.com/javxdev21/',
+  },
   { network: 'x', label: 'X (Twitter) de JavxDev', href: '' },
 ];
 
