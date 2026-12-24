@@ -155,7 +155,9 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   visual `ReleaseShowcase` con el aviso de actualización.
 - Versiones del monorepo en `1.2.0`; novedades y comparador de versiones en
   `apps/web/src/lib/release-info.ts`, estado local en `apps/web/src/lib/releases.ts` y
-  detección/actualización en `apps/web/src/lib/appUpdate.ts`.
+  detección/actualización en `apps/web/src/lib/appUpdate.ts`. El cartel de novedades
+  de la 1.2 anuncia las mejoras visibles que presentó la 1.1 (2FA, ahorro previo y
+  encuesta); el aviso de actualización es interno y no se promociona como novedad.
 
 ## Después de la v1 (backlog priorizado)
 

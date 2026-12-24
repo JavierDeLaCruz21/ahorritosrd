@@ -27,21 +27,28 @@ const HIGHLIGHT_ICONS: readonly ReleaseHighlightIcon[] = ['shield', 'piggy', 'he
 
 export const LATEST_RELEASE: AppRelease = {
   version: '1.2',
-  name: 'Actualizaciones a tu ritmo',
+  name: 'Cuentas más seguras y ahorro desde el inicio',
   summary:
-    'Ahora AhorritosRD te avisa cuando hay una versión nueva, te enseña qué mejora incluye y te deja actualizar cuando tú decidas.',
+    'Seguimos mejorando AhorritosRD para que administres tu sueldo con más tranquilidad y desde tu primer objetivo.',
   highlights: [
     {
-      icon: 'sparkles',
-      title: 'Aviso de actualización',
+      icon: 'shield',
+      title: 'Verificación en dos pasos (2FA)',
       description:
-        'Si tienes AhorritosRD abierta o instalada, detectará las versiones nuevas y te mostrará sus mejoras antes de recargar la app.',
+        'Protege tu cuenta con Google Authenticator, Microsoft Authenticator, Authy u otra app compatible. Incluye 10 códigos de recuperación de un solo uso.',
     },
     {
-      icon: 'shield',
-      title: 'Tú decides cuándo actualizar',
+      icon: 'piggy',
+      title: 'Ahorro previo en tu registro',
       description:
-        'Pulsa «Actualizar» para aplicar la nueva versión al momento. Si eliges «Más tarde», el aviso queda visible en pantalla para hacerlo cuando quieras.',
+        'Si ya tenías dinero ahorrado, regístralo como aporte inicial de tu primera meta. Cuenta para tu meta, pero no como ahorro del mes.',
+    },
+    {
+      icon: 'heart',
+      title: 'Encuesta de satisfacción',
+      description:
+        'Cuando lleves unos días usando la app podrás contarnos qué te sirve y qué mejorar, desde el tablero o desde Ajustes › Opinión.',
+      requiresSurveyUrl: true,
     },
   ],
 };
