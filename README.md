@@ -154,8 +154,7 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 - **Marca de desarrollador:** pie de página con la marca de agua «Desarrollado por
   JavxDev · © JavxDev. Todos los derechos reservados.» en login, onboarding, la app y
   la pantalla 404. Los botones circulares de WhatsApp (`wa.me/18295592331`) e
-  Instagram (`@javxdev21`) abren el perfil en una pestaña nueva; X aparecerá cuando
-  se complete su enlace en `apps/web/src/lib/brand.ts` (los vacíos no se renderizan).
+  Instagram (`@javxdev21`) abren el perfil en una pestaña nueva.
 
 ## Stack y arquitectura
 

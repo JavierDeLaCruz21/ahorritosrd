@@ -132,7 +132,6 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   `apps/web/src/lib/brand.ts`) y redesplegar la web. Preguntas recomendadas:
   satisfacción general, facilidad de uso, probabilidad de recomendar y qué mejorar,
   sin pedir datos financieros sensibles.
-- Pendiente de definición del producto: enlace de X/Twitter para el pie de página.
 
 ## Después de la v1 (backlog priorizado)
 

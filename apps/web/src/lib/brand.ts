@@ -1,12 +1,10 @@
 /**
  * Identidad de desarrollo y redes sociales de JavxDev.
  *
- * Para activar los botones de redes sociales en el pie de página, completa
- * `href` con el enlace real de cada perfil (por ejemplo, `https://wa.me/...`).
- * Los enlaces vacíos no se muestran, así que la marca de agua sigue limpia
- * hasta que estén disponibles.
+ * Los botones de redes sociales del pie de página muestran solo los perfiles
+ * activos (WhatsApp e Instagram).
  */
-export type SocialNetwork = 'whatsapp' | 'instagram' | 'x';
+export type SocialNetwork = 'whatsapp' | 'instagram';
 
 export interface SocialLink {
   network: SocialNetwork;
@@ -27,7 +25,6 @@ export const SOCIAL_LINKS: SocialLink[] = [
     label: 'Instagram de JavxDev',
     href: 'https://www.instagram.com/javxdev21/',
   },
-  { network: 'x', label: 'X (Twitter) de JavxDev', href: '' },
 ];
 
 /** Solo las redes que ya tienen un enlace configurado. */

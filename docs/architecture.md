@@ -247,9 +247,9 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
 - **Marca de desarrollador:** `components/BrandFooter.tsx` muestra al final de login,
   onboarding, layout principal y 404 el crédito «Desarrollado por JavxDev · © JavxDev.
   Todos los derechos reservados.». Los enlaces de WhatsApp (`wa.me/18295592331`) e
-  Instagram (`@javxdev21`) están activos en `lib/brand.ts` (`SOCIAL_LINKS`); X sigue
-  vacío y no se renderiza hasta completarlo. Los activos aparecen como botones
-  circulares con `target="_blank"` y `rel="noopener noreferrer"`.
+  Instagram (`@javxdev21`) están activos en `lib/brand.ts` (`SOCIAL_LINKS`) y se
+  muestran como botones circulares con `target="_blank"` y
+  `rel="noopener noreferrer"`.
 
 ## Seguridad (resumen)
 
