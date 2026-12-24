@@ -126,8 +126,18 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
   «¿Y si…?».
 - **Ajustes con pestañas enlazables (`?tab=`):** perfil, regla 50/30/20 con
   diagnóstico en vivo, categorías (predeterminadas y propias por sobre), apariencia
-  (claro/oscuro) y seguridad (cambio de contraseña, verificación en dos pasos, acceso
-  con Google, cuenta y cierre de sesión).
+  (claro/oscuro), seguridad (cambio de contraseña, verificación en dos pasos, acceso
+  con Google, cuenta y cierre de sesión) y, cuando la encuesta está activa, «Opinión».
+- **Encuesta de satisfacción (opcional):** se muestra como aviso descartable en el
+  tablero y como pestaña «Opinión» en Ajustes solo si hay una URL `https` de Google
+  Forms configurada (`VITE_FEEDBACK_SURVEY_URL` al compilar o `SURVEY_LINK` en
+  `apps/web/src/lib/brand.ts`), la cuenta tiene al menos 3 días desde el registro,
+  visitas en 3 días distintos (hora de Santo Domingo) y algún movimiento o meta.
+  «Ahora no» aplica un cooldown de 14 días y «Ya respondí» la oculta de forma
+  permanente en ese dispositivo; el estado se guarda solo en `localStorage` por
+  usuario. Preguntas recomendadas para el formulario: satisfacción general,
+  facilidad de uso, probabilidad de recomendar y qué le gustaría mejorar, sin pedir
+  datos financieros sensibles.
 - **PWA instalable con pregunta de instalación:** manifest con iconos, capturas y
   accesos directos, service worker con precache del shell y actualización automática.
   En Android/Chrome la app pregunta si quieres instalarla y lanza el instalador nativo;
@@ -151,7 +161,7 @@ Las reglas completas, con fórmulas y códigos de alerta, están en
 
 | Capa                         | Tecnología                                                                      | Por qué                                                                        |
 | ---------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Motor financiero y contratos | TypeScript puro + Zod (`packages/shared`)                                       | Una sola fuente de verdad para API, web y pruebas; 143 pruebas unitarias.      |
+| Motor financiero y contratos | TypeScript puro + Zod (`packages/shared`)                                       | Una sola fuente de verdad para API, web y pruebas; 153 pruebas unitarias.      |
 | API                          | Node 22 + Fastify 5 + Prisma 6 (`apps/api`)                                     | Rápido, tipado y explícito; validación Zod, DTOs y manejo de errores uniforme. |
 | Base de datos                | PostgreSQL (Neon en producción)                                                 | Dinero en centavos enteros (`Int`), fechas de negocio `DATE`, enums.           |
 | Web                          | React 19 + Vite 7 + Tailwind CSS 4 + TanStack Query + React Router (`apps/web`) | PWA ligera, caché de servidor clara y carga diferida por ruta.                 |
@@ -274,8 +284,9 @@ pnpm dev   # (puedes omitir db:local si ya tienes el PostgreSQL de Docker)
 ### Variables de entorno (API)
 
 Todas viven en `apps/api/.env` (ver `apps/api/.env.example`). La web no necesita
-variables: en desarrollo usa el proxy de Vite y en producción el rewrite de
-`vercel.json`.
+variables obligatorias: en desarrollo usa el proxy de Vite y en producción el rewrite de
+`vercel.json`. La encuesta de satisfacción es opcional y la única variable de la web:
+`VITE_FEEDBACK_SURVEY_URL` (ver [Encuesta de satisfacción](#encuesta-de-satisfacción-web-opcional)).
 
 | Variable               | Por defecto                             | Descripción                                                                     |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------- |
@@ -300,6 +311,28 @@ secretos TOTP con AES-256-GCM. Genérala con
 cambies sin volver a activar el 2FA de las cuentas existentes. Si falta o es inválida,
 la API no arranca.
 
+### Encuesta de satisfacción (web, opcional)
+
+La encuesta está desactivada mientras no haya URL. Para activarla:
+
+1. Crea el formulario público en Google Forms con preguntas de satisfacción general,
+   facilidad de uso, probabilidad de recomendar (0–10) y qué le gustaría mejorar;
+   evita pedir nombres de bancos, montos, contraseñas o cualquier dato financiero.
+2. Copia el enlace público `https://docs.google.com/forms/...` en la variable de
+   compilación `VITE_FEEDBACK_SURVEY_URL` (en Vercel: Project Settings → Environment
+   Variables) o, como alternativa, en `SURVEY_LINK` de
+   `apps/web/src/lib/brand.ts`. Solo se aceptan enlaces `https`.
+3. Vuelve a desplegar la web. Si un enlace no es `https` o está vacío, no se muestra
+   ni el aviso del tablero ni la pestaña «Opinión».
+
+Condiciones para mostrarla: cuenta con **≥ 3 días** desde el registro, visitas en
+**≥ 3 días distintos** (zona horaria de Santo Domingo) y **≥ 1 movimiento o meta**.
+La actividad se consulta al servidor solo cuando ya se cumplen las condiciones
+locales. «Ahora no» en el tablero inicia un cooldown de **14 días**; «Ya respondí»
+(desde el tablero o Ajustes › Opinión) la oculta de forma permanente en ese
+dispositivo. El estado local es por usuario (`ahorritosrd-feedback-v1:<userId>` en
+`localStorage`) y no se envía al servidor.
+
 ### Scripts de la raíz
 
 | Script                              | Qué hace                                                           |
@@ -321,13 +354,13 @@ la API no arranca.
 ## Pruebas y calidad
 
 ```powershell
-pnpm test         # 143 pruebas del motor (shared) + 106 de integración (API)
+pnpm test         # 153 pruebas del motor (shared) + 106 de integración (API)
 pnpm typecheck
 pnpm lint
 pnpm build
 ```
 
-- **`packages/shared`** (143 pruebas): dinero en centavos, fechas y zonas horarias,
+- **`packages/shared`** (153 pruebas): dinero en centavos, fechas y zonas horarias,
   quincenas, regla y reparto, `feasibilityCheck`, motor 50/30/20 (mes en curso,
   pasado y futuro; reservas de fijos; ahorro; alertas; sugerencias; salud),
   simulador, metas y esquemas Zod.

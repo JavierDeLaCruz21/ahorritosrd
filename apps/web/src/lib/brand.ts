@@ -32,3 +32,21 @@ export const SOCIAL_LINKS: SocialLink[] = [
 
 /** Solo las redes que ya tienen un enlace configurado. */
 export const ACTIVE_SOCIAL_LINKS = SOCIAL_LINKS.filter((link) => link.href.trim().length > 0);
+
+/**
+ * Encuesta de satisfacción (Google Forms). Mientras esté vacía (o no sea https)
+ * el botón no aparece en ninguna pantalla. Para activarla, pega aquí el enlace
+ * público del formulario o define `VITE_FEEDBACK_SURVEY_URL` al compilar.
+ */
+const SURVEY_LINK = '';
+
+function resolveSurveyUrl(value: string | undefined): string {
+  const trimmed = (value ?? '').trim();
+  return /^https:\/\//i.test(trimmed) ? trimmed : '';
+}
+
+const surveyOverride = import.meta.env.VITE_FEEDBACK_SURVEY_URL as string | undefined;
+
+export const FEEDBACK_SURVEY_URL = resolveSurveyUrl(
+  surveyOverride?.trim() ? surveyOverride : SURVEY_LINK,
+);

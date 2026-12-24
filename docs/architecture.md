@@ -182,7 +182,8 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
 - **Enrutado** (`src/App.tsx`): `/login` (público; redirige si hay sesión),
   `/onboarding` (solo sesión sin completar), y bajo `RequireAuth` + `AppLayout`:
   `/`, `/movimientos`, `/presupuesto`, `/ahorro`, `/reportes`, `/ajustes` (con
-  `?tab=perfil|regla|categorias|apariencia|seguridad`). `*` → 404.
+  `?tab=perfil|regla|categorias|apariencia|seguridad|opinion`; `opinion` solo existe
+  cuando la encuesta de satisfacción está visible). `*` → 404.
   Las pantallas internas se cargan con `React.lazy` + `Suspense`.
 - **Estado del servidor:** React Query (`lib/queries.ts`) con `staleTime` de 30 s,
   reintentos solo para errores de red/5xx y claves `qk.*`. Las mutaciones invalidan
@@ -228,6 +229,18 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   salto. Desde Ajustes › Apariencia y desde el login también se puede reabrir. El
   manifest incluye capturas y accesos directos, y el service worker no precarga las
   capturas del instalador.
+- **Encuesta de satisfacción:** reglas puras en `packages/shared/src/survey.ts`
+  (constantes `SURVEY_RULES`, elegibilidad y estado local). `lib/survey.ts` persiste
+  el estado por usuario en `localStorage` (`ahorritosrd-feedback-v1:<userId>`:
+  días de visita, último día, cooldown y «Ya respondí»), expone `useFeedbackSurvey()`
+  con `useSyncExternalStore` y consulta `/goals` y `/transactions?limit=1` solo
+  cuando ya se cumple la parte local, para confirmar al menos un movimiento o meta.
+  `components/AppLayout.tsx` registra una visita por día calendario de Santo Domingo.
+  `components/FeedbackSurvey.tsx` pinta el aviso descartable del tablero (con
+  cooldown de 14 días al cerrar y ocultamiento permanente al marcar «Ya respondí») y
+  `SettingsPage` añade la pestaña «Opinión» solo si está visible. La URL se lee de
+  `VITE_FEEDBACK_SURVEY_URL` o de `SURVEY_LINK` en `lib/brand.ts`; debe ser `https`
+  y, si está vacía, no se muestra nada.
 - **Accesibilidad y móvil:** áreas táctiles de ~44 px, `aria-label` en botones de
   icono, diálogos con `role="dialog"`, foco visible, `prefers-reduced-motion`
   respetado desde CSS, `viewport-fit=cover` y utilidad `.safe-bottom`.
@@ -265,15 +278,18 @@ El contenedor de la API ejecuta `prisma migrate deploy` al arrancar y luego
 `NODE_ENV=production`, `COOKIE_SECURE=true`, `SESSION_TTL_DAYS`, `LOG_LEVEL`,
 `PORT` (lo inyecta Render), `TOTP_ENCRYPTION_KEY` (obligatoria), y, para Google OAuth,
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` y `GOOGLE_REDIRECT_URI` (opcional). La web
-no necesita variables de entorno: la URL de la API vive en el rewrite de
-`vercel.json` (raíz del repo).
+no necesita variables obligatorias: la URL de la API vive en el rewrite de
+`vercel.json` (raíz del repo). La única variable opcional de la web es
+`VITE_FEEDBACK_SURVEY_URL` (URL `https` pública de Google Forms para la encuesta de
+satisfacción; si falta o está vacía, la encuesta no se muestra).
 
 ## Pruebas
 
-- **`packages/shared`** (Vitest, 143 pruebas): reglas, reparto, viabilidad, motor
+- **`packages/shared`** (Vitest, 153 pruebas): reglas, reparto, viabilidad, motor
   (mes en curso/pasado/futuro, reservas, ahorro, alertas, sugerencias, salud),
   simulador, metas, quincenas, dinero, fechas y esquemas Zod (incluido el contrato
-  del ahorro previo del onboarding).
+  del ahorro previo del onboarding), además de las reglas de elegibilidad y estado
+  local de la encuesta de satisfacción.
 - **`apps/api`** (Vitest + `app.inject()`, 106 pruebas): 2FA TOTP (vectores RFC 6238,
   cifrado AES-256-GCM, ventana ±30 s, replay, límite de intentos, recuperación de un
   solo uso, re-autenticación con contraseña y con Google), auth y sesiones, Google

@@ -124,8 +124,15 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   inicial (`GoalContribution.isInitial`) que suma a la meta pero no al ahorro del mes.
   Incluye la salida «Cambiar a “No tengo ahorro previo” / Configurar después» para
   continuar sin meta.
-- Pendientes de definición del producto: botón de encuesta de satisfacción (falta URL,
-  ubicación y disparador) y enlace de X/Twitter para el pie de página.
+- Encuesta de satisfacción de Google Forms: visible en el tablero y en Ajustes ›
+  Opinión cuando la cuenta tiene ≥ 3 días, visitas en ≥ 3 días distintos y algún
+  movimiento o meta. «Ahora no» inicia un cooldown de 14 días y «Ya respondí» la
+  oculta en el dispositivo; el estado vive en `localStorage` por usuario. Queda
+  oculta hasta pegar la URL pública `https` en `VITE_FEEDBACK_SURVEY_URL` (o en
+  `apps/web/src/lib/brand.ts`) y redesplegar la web. Preguntas recomendadas:
+  satisfacción general, facilidad de uso, probabilidad de recomendar y qué mejorar,
+  sin pedir datos financieros sensibles.
+- Pendiente de definición del producto: enlace de X/Twitter para el pie de página.
 
 ## Después de la v1 (backlog priorizado)
 

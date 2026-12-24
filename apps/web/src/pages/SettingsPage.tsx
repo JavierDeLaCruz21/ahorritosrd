@@ -3,6 +3,7 @@ import {
   BUCKET_META,
   DEFAULT_RULE,
   MAX_AMOUNT_CENTS,
+  SURVEY_RULES,
   allocateIncome,
   areRulesEqual,
   bpsToPercent,
@@ -22,6 +23,7 @@ import {
   CalendarDays,
   Check,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
   Info,
@@ -29,6 +31,7 @@ import {
   Lock,
   LogOut,
   Mail,
+  MessageCircleHeart,
   Moon,
   Palette,
   Pencil,
@@ -78,9 +81,10 @@ import {
 } from '../lib/queries';
 import { BUCKET_CHIP, BUCKET_COLOR, BUCKET_ICON_BG, bucketDescription } from '../lib/status';
 import { useTheme } from '../lib/theme';
+import { useFeedbackSurvey, type FeedbackSurvey } from '../lib/survey';
 
 // ── Pestañas ────────────────────────────────────────────────────────────
-type TabKey = 'perfil' | 'regla' | 'categorias' | 'apariencia' | 'seguridad';
+type TabKey = 'perfil' | 'regla' | 'categorias' | 'apariencia' | 'seguridad' | 'opinion';
 
 interface TabMeta {
   key: TabKey;
@@ -102,7 +106,15 @@ const TABS: TabMeta[] = [
   },
 ];
 
-const TAB_KEYS = new Set<string>(TABS.map((tab) => tab.key));
+const SURVEY_TAB: TabMeta = {
+  key: 'opinion',
+  label: 'Opinión',
+  description: 'Ayúdanos a mejorar',
+  icon: MessageCircleHeart,
+};
+
+const ALL_TABS = [...TABS, SURVEY_TAB];
+const TAB_KEYS = new Set<string>(ALL_TABS.map((tab) => tab.key));
 
 function isTabKey(value: string | null): value is TabKey {
   return value !== null && TAB_KEYS.has(value);
@@ -110,8 +122,11 @@ function isTabKey(value: string | null): value is TabKey {
 
 export function SettingsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const survey = useFeedbackSurvey();
+  const tabs = survey.visible ? ALL_TABS : TABS;
   const rawTab = searchParams.get('tab');
-  const tab: TabKey = isTabKey(rawTab) ? rawTab : 'perfil';
+  const tab: TabKey =
+    isTabKey(rawTab) && tabs.some((item) => item.key === rawTab) ? rawTab : 'perfil';
 
   function selectTab(next: TabKey) {
     setSearchParams(next === 'perfil' ? {} : { tab: next }, { replace: true });
@@ -125,7 +140,8 @@ export function SettingsPage() {
             Ajustes
           </h1>
           <p className="mt-1 text-sm text-muted">
-            Tu ingreso, tu regla de reparto, tus categorías y tu cuenta.
+            Tu ingreso, tu regla de reparto, tus categorías, tu cuenta
+            {tabs.length > TABS.length ? ' y tu opinión.' : '.'}
           </p>
         </div>
         <LogoutButton size="sm" />
@@ -133,7 +149,7 @@ export function SettingsPage() {
 
       {/* Navegación móvil */}
       <div className="no-scrollbar -mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 lg:hidden">
-        {TABS.map((item) => {
+        {tabs.map((item) => {
           const active = item.key === tab;
           return (
             <button
@@ -161,7 +177,7 @@ export function SettingsPage() {
           className="card sticky top-8 hidden flex-col gap-1 p-2.5 lg:flex"
           aria-label="Secciones de ajustes"
         >
-          {TABS.map((item) => {
+          {tabs.map((item) => {
             const active = item.key === tab;
             return (
               <button
@@ -206,9 +222,75 @@ export function SettingsPage() {
           {tab === 'categorias' ? <CategoriesSection /> : null}
           {tab === 'apariencia' ? <AppearanceSection /> : null}
           {tab === 'seguridad' ? <SecuritySection /> : null}
+          {tab === 'opinion' ? (
+            <OpinionSection survey={survey} onDone={() => selectTab('perfil')} />
+          ) : null}
         </div>
       </div>
     </div>
+  );
+}
+
+// ── Opinión (encuesta de satisfacción) ──────────────────────────────────
+function OpinionSection({ survey, onDone }: { survey: FeedbackSurvey; onDone: () => void }) {
+  if (!survey.visible) return null;
+
+  return (
+    <section aria-label="Opinión">
+      <SectionHeading
+        title="Ayúdanos a mejorar"
+        description="Tu opinión sobre la versión 1.0 nos ayuda a priorizar lo próximo."
+      />
+      <div className="card p-5 sm:p-6">
+        <div className="flex items-start gap-3.5">
+          <span
+            className="hidden size-11 shrink-0 items-center justify-center rounded-2xl bg-needs-soft text-needs-ink sm:flex"
+            aria-hidden="true"
+          >
+            <MessageCircleHeart className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h3 className="text-base font-extrabold text-ink">
+              ¿Nos ayudas a mejorar AhorritosRD?
+            </h3>
+            <p className="mt-1 text-sm leading-relaxed text-muted">
+              Cuéntanos qué te funciona, qué te gustaría mejorar y si recomendarías la app. Toma
+              unos 2 minutos; no incluyas contraseñas, números de cuenta ni otros datos financieros
+              sensibles.
+            </p>
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <a
+                href={survey.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn-primary btn-sm no-underline"
+              >
+                Responder encuesta
+                <ExternalLink className="size-3.5" aria-hidden="true" />
+              </a>
+              <Button
+                variant="ghost"
+                size="sm"
+                icon={Check}
+                onClick={() => {
+                  survey.markAnswered();
+                  onDone();
+                }}
+              >
+                Ya respondí
+              </Button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div className="mt-4">
+        <InfoTip>
+          Si cierras el aviso del tablero con «Ahora no», te lo volveremos a mostrar después de{' '}
+          {SURVEY_RULES.cooldownDaysAfterDismiss} días. Si marcas «Ya respondí», no volverá a
+          aparecer en este dispositivo.
+        </InfoTip>
+      </div>
+    </section>
   );
 }
 

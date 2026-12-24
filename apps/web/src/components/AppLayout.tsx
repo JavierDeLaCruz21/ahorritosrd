@@ -20,7 +20,9 @@ import {
   type ReactNode,
 } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { todayISO } from '../lib/format';
 import { useSession, useLogout } from '../lib/queries';
+import { recordSurveyVisitForUser } from '../lib/survey';
 import { BrandFooter } from './BrandFooter';
 import { ThemeToggle } from './ThemeToggle';
 import { TransactionSheet, type TransactionInitial } from './TransactionSheet';
@@ -165,6 +167,12 @@ export function AppLayout() {
   const quickAdd = useMemo<QuickAddContextValue>(() => ({ openCreate }), [openCreate]);
 
   const user = session.data?.user;
+  const userId = user?.id;
+
+  // Cuenta un día distinto de uso para la elegibilidad de la encuesta de satisfacción.
+  useEffect(() => {
+    if (userId) recordSurveyVisitForUser(userId, todayISO());
+  }, [userId]);
 
   async function handleLogout() {
     try {

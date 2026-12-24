@@ -6,5 +6,6 @@ export * from './defaults';
 export * from './engine';
 export * from './simulate';
 export * from './goals';
+export * from './survey';
 export * from './schemas';
 export * from './types';

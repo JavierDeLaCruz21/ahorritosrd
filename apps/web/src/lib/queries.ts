@@ -67,6 +67,7 @@ const FINANCE_KEYS = [
   'transactions',
   'goals',
   'reports',
+  'feedback-survey-activity',
 ] as const;
 
 function invalidateFinance(qc: QueryClient): Promise<void> {

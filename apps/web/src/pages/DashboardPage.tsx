@@ -23,6 +23,7 @@ import {
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { ContributionSheet } from '../components/ContributionSheet';
+import { FeedbackSurveyBanner } from '../components/FeedbackSurvey';
 import { BucketsRing } from '../components/charts';
 import { useQuickAdd } from '../components/AppLayout';
 import {
@@ -137,6 +138,8 @@ export function DashboardPage() {
           <PiggyBank className="size-4 text-wants" aria-hidden="true" /> Aportar
         </button>
       </div>
+
+      <FeedbackSurveyBanner className="mb-4" />
 
       {budgetQuery.isLoading ? (
         <DashboardSkeleton />
