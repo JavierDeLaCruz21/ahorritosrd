@@ -57,14 +57,14 @@
       }
 
       .card {
-        --bg: #f6f5f1;
+        --bg: #f3f6fc;
         --ink: #101828;
         --muted: #667085;
         --line: rgba(16, 24, 40, 0.1);
         --line-strong: rgba(16, 24, 40, 0.16);
         --surface: #ffffff;
         --surface-soft: #f2f4f7;
-        --grid-line: rgba(16, 24, 40, 0.045);
+        --grid-line: rgba(47, 107, 255, 0.06);
         --needs: #2f6bff;
         --needs-soft: #e8efff;
         --needs-ink: #1d4fd8;
@@ -322,7 +322,7 @@
         height: 700px;
         right: -260px;
         top: -280px;
-        background: radial-gradient(circle, rgba(47, 107, 255, 0.46) 0%, rgba(47, 107, 255, 0) 68%);
+        background: radial-gradient(circle, rgba(47, 107, 255, 0.22) 0%, rgba(47, 107, 255, 0) 68%);
       }
 
       .hero .orb-green {
@@ -330,7 +330,7 @@
         height: 620px;
         left: -260px;
         bottom: -260px;
-        background: radial-gradient(circle, rgba(18, 183, 106, 0.32) 0%, rgba(18, 183, 106, 0) 68%);
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.2) 0%, rgba(18, 183, 106, 0) 68%);
       }
 
       .hero .orb-orange {
@@ -338,7 +338,7 @@
         height: 360px;
         right: 160px;
         bottom: 120px;
-        background: radial-gradient(circle, rgba(255, 138, 61, 0.2) 0%, rgba(255, 138, 61, 0) 70%);
+        background: radial-gradient(circle, rgba(255, 138, 61, 0.16) 0%, rgba(255, 138, 61, 0) 70%);
       }
 
       .hero h1 {
@@ -349,7 +349,7 @@
       }
 
       .hero h1 .grad {
-        background: linear-gradient(96deg, #7ba7ff 4%, #55e3a5 92%);
+        background: linear-gradient(96deg, #2f6bff 4%, #0b9e63 92%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -388,7 +388,7 @@
         width: 100%;
         height: 100%;
         display: block;
-        filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.28));
+        filter: drop-shadow(0 24px 46px rgba(16, 24, 40, 0.14));
       }
 
       .donut-center {
@@ -406,12 +406,12 @@
         font-weight: 800;
         letter-spacing: -0.055em;
         line-height: 1;
-        color: #fff;
+        color: var(--ink);
       }
 
       .donut-center span {
         margin-top: 10px;
-        color: #a9b2c4;
+        color: var(--muted);
         font-size: 20px;
         font-weight: 700;
         letter-spacing: 0.04em;
@@ -431,12 +431,13 @@
         gap: 7px;
         padding: 9px 12px;
         border-radius: 999px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.055);
-        color: #e4e9f2;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.82);
+        color: var(--ink);
         font-size: 18px;
         font-weight: 700;
         white-space: nowrap;
+        box-shadow: 0 8px 18px rgba(16, 24, 40, 0.05);
       }
 
       .ring-legend i {
@@ -447,15 +448,15 @@
       }
 
       .ring-legend .n {
-        background: #5b8cff;
+        background: #2f6bff;
       }
 
       .ring-legend .d {
-        background: #ff9a52;
+        background: #ff8a3d;
       }
 
       .ring-legend .a {
-        background: #2ecc8a;
+        background: #12b76a;
       }
 
       .hero-phone {
@@ -475,18 +476,19 @@
         gap: 12px;
         padding: 15px 20px;
         border-radius: 22px;
-        border: 1px solid rgba(255, 255, 255, 0.13);
-        background: rgba(255, 255, 255, 0.07);
-        color: #f2f4f7;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.92);
+        color: var(--ink);
         font-size: 22px;
         font-weight: 700;
+        box-shadow: 0 16px 30px rgba(16, 24, 40, 0.08);
         backdrop-filter: blur(8px);
       }
 
       .hero-note svg {
         width: 26px;
         height: 26px;
-        color: #5ce0a0;
+        color: var(--savings-ink);
         flex: 0 0 auto;
       }
 
@@ -869,7 +871,7 @@
 
       /* ── Card 5: seguridad v1.1 ───────────────────────────────────────── */
       .security {
-        background: linear-gradient(155deg, #070b13 0%, #0d1528 54%, #0a1222 100%);
+        background: var(--bg);
       }
 
       .security .orb-blue {
@@ -877,7 +879,7 @@
         height: 620px;
         left: -180px;
         top: 220px;
-        background: radial-gradient(circle, rgba(47, 107, 255, 0.32) 0%, rgba(47, 107, 255, 0) 68%);
+        background: radial-gradient(circle, rgba(47, 107, 255, 0.18) 0%, rgba(47, 107, 255, 0) 68%);
       }
 
       .security .orb-green {
@@ -885,7 +887,7 @@
         height: 520px;
         right: -190px;
         top: -130px;
-        background: radial-gradient(circle, rgba(18, 183, 106, 0.26) 0%, rgba(18, 183, 106, 0) 68%);
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.16) 0%, rgba(18, 183, 106, 0) 68%);
       }
 
       .security main {
@@ -898,7 +900,7 @@
       }
 
       .security h1 .grad-green {
-        background: linear-gradient(98deg, #7eb7ff 0%, #5ce0a0 100%);
+        background: linear-gradient(98deg, #2f6bff 0%, #0b9e63 100%);
         -webkit-background-clip: text;
         background-clip: text;
         color: transparent;
@@ -933,7 +935,7 @@
       .shield-ring {
         position: absolute;
         border-radius: 50%;
-        border: 1.5px dashed rgba(255, 255, 255, 0.17);
+        border: 1.5px dashed rgba(16, 24, 40, 0.18);
       }
 
       .shield-ring.outer {
@@ -945,8 +947,8 @@
         width: 280px;
         height: 280px;
         border-style: solid;
-        border-color: rgba(92, 224, 160, 0.18);
-        background: radial-gradient(circle, rgba(46, 204, 138, 0.13) 0%, rgba(46, 204, 138, 0) 68%);
+        border-color: rgba(18, 183, 106, 0.28);
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.12) 0%, rgba(18, 183, 106, 0) 68%);
       }
 
       .shield-svg {
@@ -954,7 +956,7 @@
         z-index: 2;
         width: 222px;
         height: auto;
-        filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.45));
+        filter: drop-shadow(0 26px 42px rgba(16, 24, 40, 0.2));
       }
 
       .float-badge {
@@ -965,12 +967,12 @@
         gap: 9px;
         padding: 12px 16px;
         border-radius: 18px;
-        border: 1px solid rgba(255, 255, 255, 0.16);
-        background: rgba(13, 21, 40, 0.86);
-        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.34);
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 16px 30px rgba(16, 24, 40, 0.12);
         font-size: 20px;
         font-weight: 800;
-        color: #f2f4f7;
+        color: var(--ink);
         backdrop-filter: blur(8px);
       }
 
@@ -982,13 +984,13 @@
       .float-badge.top {
         top: 48px;
         right: 12px;
-        color: #5ce0a0;
+        color: var(--needs-ink);
       }
 
       .float-badge.bottom {
         bottom: 52px;
         left: 0;
-        color: #9db8ff;
+        color: var(--savings-ink);
       }
 
       .security-list {
@@ -1004,8 +1006,9 @@
         align-items: flex-start;
         padding: 21px 22px;
         border-radius: 25px;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        background: rgba(255, 255, 255, 0.055);
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 14px 30px rgba(16, 24, 40, 0.06);
       }
 
       .security-icon {
@@ -1016,18 +1019,18 @@
         display: flex;
         align-items: center;
         justify-content: center;
-        background: rgba(91, 140, 255, 0.16);
-        color: #9db8ff;
+        background: var(--needs-soft);
+        color: var(--needs-ink);
       }
 
       .security-item.green .security-icon {
-        background: rgba(46, 204, 138, 0.16);
-        color: #5ce0a0;
+        background: var(--savings-soft);
+        color: var(--savings-ink);
       }
 
       .security-item.orange .security-icon {
-        background: rgba(255, 154, 82, 0.16);
-        color: #ffb37a;
+        background: var(--deudas-soft);
+        color: var(--deudas-ink);
       }
 
       .security-icon svg {
@@ -1040,12 +1043,12 @@
         font-weight: 800;
         line-height: 1.12;
         letter-spacing: -0.03em;
-        color: #f2f4f7;
+        color: var(--ink);
       }
 
       .security-item p {
         margin-top: 5px;
-        color: #a9b2c4;
+        color: var(--muted);
         font-size: 20.5px;
         font-weight: 600;
         line-height: 1.34;
@@ -1457,7 +1460,7 @@
     </svg>
 
     <!-- 1 · Objetivo y frase motivadora -->
-    <section class="card hero theme-dark" data-card="1">
+    <section class="card hero theme-mist" data-card="1">
       <div class="grid-bg"></div>
       <div class="orb orb-blue"></div>
       <div class="orb orb-green"></div>
@@ -1487,7 +1490,7 @@
                   cy="110"
                   r="86"
                   fill="none"
-                  stroke="rgba(255,255,255,.07)"
+                  stroke="rgba(16, 24, 40, 0.08)"
                   stroke-width="30"
                 />
                 <circle
@@ -1495,7 +1498,7 @@
                   cy="110"
                   r="86"
                   fill="none"
-                  stroke="#5B8CFF"
+                  stroke="#2F6BFF"
                   stroke-width="30"
                   stroke-linecap="round"
                   stroke-dasharray="248 292"
@@ -1506,7 +1509,7 @@
                   cy="110"
                   r="86"
                   fill="none"
-                  stroke="#FF9A52"
+                  stroke="#FF8A3D"
                   stroke-width="30"
                   stroke-linecap="round"
                   stroke-dasharray="139 401"
@@ -1517,7 +1520,7 @@
                   cy="110"
                   r="86"
                   fill="none"
-                  stroke="#2ECC8A"
+                  stroke="#12B76A"
                   stroke-width="30"
                   stroke-linecap="round"
                   stroke-dasharray="80 460"
@@ -1560,7 +1563,7 @@
     </section>
 
     <!-- 2 · La regla 50/30/20 -->
-    <section class="card rule theme-light" data-card="2">
+    <section class="card rule theme-mist" data-card="2">
       <div class="grid-bg"></div>
       <div class="orb orb-blue"></div>
       <div class="orb orb-green"></div>
@@ -1627,7 +1630,7 @@
     </section>
 
     <!-- 3 · Tablero y presupuesto vivo -->
-    <section class="card dashboard theme-light" data-card="3">
+    <section class="card dashboard theme-mist" data-card="3">
       <div class="grid-bg"></div>
       <div class="orb orb-blue"></div>
       <div class="orb orb-orange"></div>
@@ -1701,7 +1704,7 @@
     </section>
 
     <!-- 4 · Ahorro y metas -->
-    <section class="card savings theme-mint" data-card="4">
+    <section class="card savings theme-mist" data-card="4">
       <div class="grid-bg"></div>
       <div class="orb orb-green"></div>
       <div class="orb orb-orange"></div>
@@ -1766,7 +1769,7 @@
     </section>
 
     <!-- 5 · Novedades v1.1: seguridad, ahorro previo y encuesta -->
-    <section class="card security theme-dark" data-card="5">
+    <section class="card security theme-mist" data-card="5">
       <div class="grid-bg"></div>
       <div class="orb orb-blue"></div>
       <div class="orb orb-green"></div>
