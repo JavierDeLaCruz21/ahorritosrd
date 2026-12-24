@@ -1,0 +1,2013 @@
+<!doctype html>
+<html lang="es-DO">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AhorritosRD · Tarjetas para redes sociales</title>
+    <style>
+      @font-face {
+        font-family: 'Manrope';
+        src: url('assets/manrope-latin.woff2') format('woff2');
+        font-weight: 200 800;
+        font-style: normal;
+        font-display: block;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        background: #101828;
+        font-family: 'Manrope', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        text-rendering: geometricPrecision;
+      }
+
+      body {
+        width: 1080px;
+        height: 1350px;
+        overflow: hidden;
+      }
+
+      body.preview {
+        width: auto;
+        height: auto;
+        overflow: auto;
+        padding: 40px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 40px;
+        justify-content: center;
+      }
+
+      body.single .card {
+        display: none;
+      }
+
+      body.single .card.active {
+        display: flex;
+      }
+
+      body.preview .card {
+        transform-origin: top left;
+      }
+
+      .card {
+        --bg: #f6f5f1;
+        --ink: #101828;
+        --muted: #667085;
+        --line: rgba(16, 24, 40, 0.1);
+        --line-strong: rgba(16, 24, 40, 0.16);
+        --surface: #ffffff;
+        --surface-soft: #f2f4f7;
+        --grid-line: rgba(16, 24, 40, 0.045);
+        --needs: #2f6bff;
+        --needs-soft: #e8efff;
+        --needs-ink: #1d4fd8;
+        --deudas: #ff8a3d;
+        --deudas-soft: #fff1e6;
+        --deudas-ink: #b54708;
+        --savings: #12b76a;
+        --savings-soft: #e6f7ef;
+        --savings-ink: #087443;
+        position: relative;
+        width: 1080px;
+        height: 1350px;
+        padding: 56px 72px 48px;
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+        color: var(--ink);
+        background: var(--bg);
+        isolation: isolate;
+      }
+
+      .theme-dark {
+        --bg: #0a0e17;
+        --ink: #f2f4f7;
+        --muted: #a9b2c4;
+        --line: rgba(255, 255, 255, 0.13);
+        --line-strong: rgba(255, 255, 255, 0.22);
+        --surface: rgba(255, 255, 255, 0.06);
+        --surface-soft: rgba(255, 255, 255, 0.09);
+        --grid-line: rgba(255, 255, 255, 0.045);
+        --needs: #5b8cff;
+        --needs-soft: rgba(91, 140, 255, 0.16);
+        --needs-ink: #9db8ff;
+        --deudas: #ff9a52;
+        --deudas-soft: rgba(255, 154, 82, 0.16);
+        --deudas-ink: #ffb37a;
+        --savings: #2ecc8a;
+        --savings-soft: rgba(46, 204, 138, 0.16);
+        --savings-ink: #5ce0a0;
+      }
+
+      .theme-mint {
+        --bg: #eff8f2;
+        --surface: #ffffff;
+      }
+
+      .theme-mist {
+        --bg: #f3f6fc;
+        --grid-line: rgba(47, 107, 255, 0.06);
+      }
+
+      .grid-bg {
+        position: absolute;
+        inset: 0;
+        z-index: -3;
+        background-image:
+          linear-gradient(var(--grid-line) 1px, transparent 1px),
+          linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+        background-size: 72px 72px;
+        mask-image: radial-gradient(ellipse 92% 82% at 50% 38%, #000 24%, transparent 100%);
+      }
+
+      .orb {
+        position: absolute;
+        z-index: -2;
+        border-radius: 999px;
+        pointer-events: none;
+      }
+
+      .topbar {
+        position: relative;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        height: 54px;
+        flex: 0 0 auto;
+      }
+
+      .brand {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        font-size: 34px;
+        font-weight: 800;
+        letter-spacing: -0.035em;
+        line-height: 1;
+      }
+
+      .mark {
+        width: 54px;
+        height: 54px;
+        flex: 0 0 auto;
+        filter: drop-shadow(0 10px 18px rgba(16, 24, 40, 0.24));
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 18px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface);
+        color: var(--ink);
+        font-size: 19px;
+        font-weight: 800;
+        letter-spacing: 0.09em;
+        line-height: 1;
+        white-space: nowrap;
+      }
+
+      .pill .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--savings);
+        box-shadow: 0 0 0 5px color-mix(in srgb, var(--savings) 20%, transparent);
+      }
+
+      .theme-dark .pill {
+        background: rgba(255, 255, 255, 0.065);
+        backdrop-filter: blur(8px);
+      }
+
+      main {
+        position: relative;
+        z-index: 2;
+        flex: 1 1 auto;
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+        padding-bottom: 108px;
+      }
+
+      .eyebrow {
+        align-self: flex-start;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: var(--needs-soft);
+        color: var(--needs-ink);
+        font-size: 20px;
+        font-weight: 800;
+        letter-spacing: 0.09em;
+        line-height: 1;
+        text-transform: uppercase;
+      }
+
+      .eyebrow.green {
+        background: var(--savings-soft);
+        color: var(--savings-ink);
+      }
+
+      .eyebrow.orange {
+        background: var(--deudas-soft);
+        color: var(--deudas-ink);
+      }
+
+      h1 {
+        margin-top: 20px;
+        font-size: 80px;
+        font-weight: 800;
+        line-height: 1;
+        letter-spacing: -0.055em;
+        text-wrap: balance;
+      }
+
+      h1 .accent-blue {
+        color: var(--needs-ink);
+      }
+
+      h1 .accent-green {
+        color: var(--savings-ink);
+      }
+
+      h1 .accent-orange {
+        color: var(--deudas-ink);
+      }
+
+      .lead {
+        margin-top: 22px;
+        max-width: 900px;
+        color: var(--muted);
+        font-size: 29px;
+        font-weight: 600;
+        line-height: 1.38;
+        letter-spacing: -0.015em;
+      }
+
+      .footer {
+        position: absolute;
+        left: 72px;
+        right: 72px;
+        bottom: 42px;
+        z-index: 10;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 22px;
+        border-top: 1px solid var(--line);
+      }
+
+      .footer .brand {
+        gap: 10px;
+        font-size: 26px;
+      }
+
+      .footer .mark {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+      }
+
+      .footer-url {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 25px;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .footer-url svg {
+        width: 24px;
+        height: 24px;
+        color: var(--savings);
+      }
+
+      .phone {
+        position: relative;
+        flex: 0 0 auto;
+        padding: 8px;
+        border-radius: 42px;
+        background: linear-gradient(160deg, #1c2740 0%, #0a0f1c 100%);
+        box-shadow:
+          0 34px 70px rgba(16, 24, 40, 0.36),
+          0 10px 22px rgba(16, 24, 40, 0.22),
+          inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+
+      .phone img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border-radius: 34px;
+      }
+
+      /* ── Card 1: objetivo ─────────────────────────────────────────────── */
+      .hero .orb-blue {
+        width: 700px;
+        height: 700px;
+        right: -260px;
+        top: -280px;
+        background: radial-gradient(circle, rgba(47, 107, 255, 0.46) 0%, rgba(47, 107, 255, 0) 68%);
+      }
+
+      .hero .orb-green {
+        width: 620px;
+        height: 620px;
+        left: -260px;
+        bottom: -260px;
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.32) 0%, rgba(18, 183, 106, 0) 68%);
+      }
+
+      .hero .orb-orange {
+        width: 360px;
+        height: 360px;
+        right: 160px;
+        bottom: 120px;
+        background: radial-gradient(circle, rgba(255, 138, 61, 0.2) 0%, rgba(255, 138, 61, 0) 70%);
+      }
+
+      .hero h1 {
+        margin-top: 52px;
+        font-size: 96px;
+        line-height: 0.98;
+        letter-spacing: -0.06em;
+      }
+
+      .hero h1 .grad {
+        background: linear-gradient(96deg, #7ba7ff 4%, #55e3a5 92%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .hero .lead {
+        margin-top: 26px;
+        max-width: 850px;
+        font-size: 30px;
+      }
+
+      .hero-visual {
+        position: relative;
+        flex: 1 1 auto;
+        min-height: 0;
+        margin-top: 8px;
+      }
+
+      .donut-wrap {
+        position: absolute;
+        left: 4px;
+        top: 16px;
+        width: 444px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+
+      .donut {
+        position: relative;
+        width: 376px;
+        height: 376px;
+      }
+
+      .donut svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+        filter: drop-shadow(0 24px 46px rgba(0, 0, 0, 0.28));
+      }
+
+      .donut-center {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+      }
+
+      .donut-center strong {
+        font-size: 56px;
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        line-height: 1;
+        color: #fff;
+      }
+
+      .donut-center span {
+        margin-top: 10px;
+        color: #a9b2c4;
+        font-size: 20px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+      }
+
+      .ring-legend {
+        display: flex;
+        justify-content: center;
+        gap: 9px;
+        margin-top: 14px;
+        width: 100%;
+      }
+
+      .ring-legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 9px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.055);
+        color: #e4e9f2;
+        font-size: 18px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .ring-legend i {
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+        display: inline-block;
+      }
+
+      .ring-legend .n {
+        background: #5b8cff;
+      }
+
+      .ring-legend .d {
+        background: #ff9a52;
+      }
+
+      .ring-legend .a {
+        background: #2ecc8a;
+      }
+
+      .hero-phone {
+        position: absolute;
+        right: 42px;
+        top: -4px;
+        width: 324px;
+        transform: rotate(3.2deg);
+      }
+
+      .hero-note {
+        position: absolute;
+        left: 0;
+        bottom: 18px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 15px 20px;
+        border-radius: 22px;
+        border: 1px solid rgba(255, 255, 255, 0.13);
+        background: rgba(255, 255, 255, 0.07);
+        color: #f2f4f7;
+        font-size: 22px;
+        font-weight: 700;
+        backdrop-filter: blur(8px);
+      }
+
+      .hero-note svg {
+        width: 26px;
+        height: 26px;
+        color: #5ce0a0;
+        flex: 0 0 auto;
+      }
+
+      /* ── Card 2: regla 50/30/20 ───────────────────────────────────────── */
+      .rule .orb-blue {
+        width: 560px;
+        height: 560px;
+        right: -230px;
+        top: -260px;
+        background: radial-gradient(circle, rgba(47, 107, 255, 0.15) 0%, rgba(47, 107, 255, 0) 68%);
+      }
+
+      .rule .orb-green {
+        width: 520px;
+        height: 520px;
+        left: -230px;
+        bottom: -200px;
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.16) 0%, rgba(18, 183, 106, 0) 68%);
+      }
+
+      .rule main {
+        padding-top: 44px;
+      }
+
+      .rule h1 {
+        font-size: 82px;
+      }
+
+      .rule .lead {
+        max-width: 850px;
+      }
+
+      .envelopes {
+        display: flex;
+        flex-direction: column;
+        gap: 19px;
+        margin-top: 36px;
+      }
+
+      .envelope {
+        --c: var(--needs);
+        --c-soft: var(--needs-soft);
+        --c-ink: var(--needs-ink);
+        display: grid;
+        grid-template-columns: 142px 1fr;
+        gap: 26px;
+        align-items: center;
+        min-height: 160px;
+        padding: 21px 30px 21px 22px;
+        border: 1px solid var(--line);
+        border-radius: 28px;
+        background: var(--surface);
+        box-shadow: 0 16px 34px rgba(16, 24, 40, 0.055);
+      }
+
+      .envelope.deudas {
+        --c: var(--deudas);
+        --c-soft: var(--deudas-soft);
+        --c-ink: var(--deudas-ink);
+      }
+
+      .envelope.ahorro {
+        --c: var(--savings);
+        --c-soft: var(--savings-soft);
+        --c-ink: var(--savings-ink);
+      }
+
+      .env-pct {
+        width: 142px;
+        height: 116px;
+        border-radius: 23px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--c-soft);
+        color: var(--c-ink);
+        font-size: 57px;
+        font-weight: 800;
+        letter-spacing: -0.055em;
+        line-height: 1;
+      }
+
+      .env-pct small {
+        margin-left: 2px;
+        font-size: 27px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .env-body h3 {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+        font-size: 34px;
+        font-weight: 800;
+        line-height: 1.1;
+        letter-spacing: -0.035em;
+      }
+
+      .env-body h3 span {
+        color: var(--c-ink);
+      }
+
+      .env-body p {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 23px;
+        font-weight: 600;
+        line-height: 1.3;
+      }
+
+      .bar {
+        margin-top: 11px;
+        height: 8px;
+        border-radius: 999px;
+        background: color-mix(in srgb, var(--c) 16%, transparent);
+        overflow: hidden;
+      }
+
+      .bar i {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: var(--c);
+      }
+
+      .bar .w50 {
+        width: 50%;
+      }
+
+      .bar .w30 {
+        width: 30%;
+      }
+
+      .bar .w20 {
+        width: 20%;
+      }
+
+      .tip {
+        display: flex;
+        align-items: center;
+        gap: 13px;
+        margin-top: 22px;
+        padding: 17px 22px;
+        border: 1px dashed var(--line-strong);
+        border-radius: 22px;
+        color: var(--ink);
+        font-size: 23px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+
+      .tip svg {
+        width: 28px;
+        height: 28px;
+        flex: 0 0 auto;
+        color: var(--savings);
+      }
+
+      /* ── Card 3: tablero y presupuesto ────────────────────────────────── */
+      .dashboard .orb-blue {
+        width: 600px;
+        height: 600px;
+        left: -250px;
+        top: 180px;
+        background: radial-gradient(circle, rgba(47, 107, 255, 0.12) 0%, rgba(47, 107, 255, 0) 68%);
+      }
+
+      .dashboard .orb-orange {
+        width: 460px;
+        height: 460px;
+        right: -180px;
+        bottom: -120px;
+        background: radial-gradient(circle, rgba(255, 138, 61, 0.15) 0%, rgba(255, 138, 61, 0) 68%);
+      }
+
+      .dashboard main {
+        padding-top: 40px;
+      }
+
+      .dashboard h1 {
+        font-size: 82px;
+      }
+
+      .dashboard .lead {
+        max-width: 890px;
+      }
+
+      .dashboard-visual {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 38px;
+        margin-top: 28px;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .dashboard-visual .phone {
+        width: 358px;
+        margin-left: 18px;
+        transform: rotate(-2.4deg);
+      }
+
+      .feature-stack {
+        display: flex;
+        flex-direction: column;
+        gap: 17px;
+        width: 448px;
+        margin-top: 24px;
+      }
+
+      .feature {
+        display: flex;
+        align-items: flex-start;
+        gap: 17px;
+        padding: 21px 22px;
+        border: 1px solid var(--line);
+        border-radius: 25px;
+        background: rgba(255, 255, 255, 0.88);
+        box-shadow: 0 14px 30px rgba(16, 24, 40, 0.06);
+      }
+
+      .feature-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        background: var(--needs-soft);
+        color: var(--needs-ink);
+      }
+
+      .feature-icon svg {
+        width: 27px;
+        height: 27px;
+      }
+
+      .feature.orange .feature-icon {
+        background: var(--deudas-soft);
+        color: var(--deudas-ink);
+      }
+
+      .feature.green .feature-icon {
+        background: var(--savings-soft);
+        color: var(--savings-ink);
+      }
+
+      .feature h3 {
+        font-size: 27px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+      }
+
+      .feature p {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 21px;
+        font-weight: 600;
+        line-height: 1.32;
+      }
+
+      /* ── Card 4: ahorro y metas ───────────────────────────────────────── */
+      .savings .orb-green {
+        width: 640px;
+        height: 640px;
+        right: -230px;
+        top: -200px;
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.24) 0%, rgba(18, 183, 106, 0) 68%);
+      }
+
+      .savings .orb-orange {
+        width: 380px;
+        height: 380px;
+        left: -130px;
+        bottom: -80px;
+        background: radial-gradient(circle, rgba(255, 138, 61, 0.13) 0%, rgba(255, 138, 61, 0) 68%);
+      }
+
+      .savings main {
+        padding-top: 40px;
+      }
+
+      .savings h1 {
+        font-size: 75px;
+      }
+
+      .savings .lead {
+        max-width: 890px;
+      }
+
+      .savings-visual {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 36px;
+        margin-top: 28px;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .savings-copy {
+        width: 490px;
+        margin-top: 8px;
+      }
+
+      .savings-big {
+        position: relative;
+        overflow: hidden;
+        padding: 28px 30px 30px;
+        border-radius: 30px;
+        background: linear-gradient(150deg, #101828 0%, #15213a 100%);
+        color: #f2f4f7;
+        box-shadow: 0 24px 46px rgba(16, 24, 40, 0.24);
+      }
+
+      .savings-big::after {
+        content: '';
+        position: absolute;
+        width: 240px;
+        height: 240px;
+        right: -110px;
+        top: -110px;
+        border-radius: 50%;
+        background: radial-gradient(circle, rgba(46, 204, 138, 0.32) 0%, rgba(46, 204, 138, 0) 70%);
+      }
+
+      .savings-big strong {
+        display: block;
+        color: #5ce0a0;
+        font-size: 86px;
+        font-weight: 800;
+        letter-spacing: -0.06em;
+        line-height: 0.95;
+      }
+
+      .savings-big p {
+        margin-top: 10px;
+        max-width: 380px;
+        color: #d6dded;
+        font-size: 25px;
+        font-weight: 600;
+        line-height: 1.34;
+      }
+
+      .check-list {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+        margin-top: 24px;
+      }
+
+      .check-list li {
+        list-style: none;
+        display: flex;
+        align-items: flex-start;
+        gap: 13px;
+        color: var(--ink);
+        font-size: 24px;
+        font-weight: 700;
+        line-height: 1.28;
+      }
+
+      .check-list svg {
+        width: 29px;
+        height: 29px;
+        flex: 0 0 auto;
+        margin-top: 1px;
+        color: var(--savings);
+      }
+
+      .savings-visual .phone {
+        width: 354px;
+        margin-right: 16px;
+        transform: rotate(2.2deg);
+      }
+
+      /* ── Card 5: seguridad v1.1 ───────────────────────────────────────── */
+      .security {
+        background: linear-gradient(155deg, #070b13 0%, #0d1528 54%, #0a1222 100%);
+      }
+
+      .security .orb-blue {
+        width: 620px;
+        height: 620px;
+        left: -180px;
+        top: 220px;
+        background: radial-gradient(circle, rgba(47, 107, 255, 0.32) 0%, rgba(47, 107, 255, 0) 68%);
+      }
+
+      .security .orb-green {
+        width: 520px;
+        height: 520px;
+        right: -190px;
+        top: -130px;
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.26) 0%, rgba(18, 183, 106, 0) 68%);
+      }
+
+      .security main {
+        padding-top: 42px;
+      }
+
+      .security h1 {
+        font-size: 92px;
+        line-height: 0.98;
+      }
+
+      .security h1 .grad-green {
+        background: linear-gradient(98deg, #7eb7ff 0%, #5ce0a0 100%);
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+      }
+
+      .security .lead {
+        max-width: 900px;
+        font-size: 28px;
+      }
+
+      .security-visual {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 34px;
+        margin-top: 26px;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .shield-stage {
+        position: relative;
+        width: 370px;
+        height: 100%;
+        min-height: 430px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+      }
+
+      .shield-ring {
+        position: absolute;
+        border-radius: 50%;
+        border: 1.5px dashed rgba(255, 255, 255, 0.17);
+      }
+
+      .shield-ring.outer {
+        width: 360px;
+        height: 360px;
+      }
+
+      .shield-ring.inner {
+        width: 280px;
+        height: 280px;
+        border-style: solid;
+        border-color: rgba(92, 224, 160, 0.18);
+        background: radial-gradient(circle, rgba(46, 204, 138, 0.13) 0%, rgba(46, 204, 138, 0) 68%);
+      }
+
+      .shield-svg {
+        position: relative;
+        z-index: 2;
+        width: 222px;
+        height: auto;
+        filter: drop-shadow(0 26px 42px rgba(0, 0, 0, 0.45));
+      }
+
+      .float-badge {
+        position: absolute;
+        z-index: 3;
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        padding: 12px 16px;
+        border-radius: 18px;
+        border: 1px solid rgba(255, 255, 255, 0.16);
+        background: rgba(13, 21, 40, 0.86);
+        box-shadow: 0 16px 30px rgba(0, 0, 0, 0.34);
+        font-size: 20px;
+        font-weight: 800;
+        color: #f2f4f7;
+        backdrop-filter: blur(8px);
+      }
+
+      .float-badge svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .float-badge.top {
+        top: 48px;
+        right: 12px;
+        color: #5ce0a0;
+      }
+
+      .float-badge.bottom {
+        bottom: 52px;
+        left: 0;
+        color: #9db8ff;
+      }
+
+      .security-list {
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        width: 518px;
+      }
+
+      .security-item {
+        display: flex;
+        gap: 17px;
+        align-items: flex-start;
+        padding: 21px 22px;
+        border-radius: 25px;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        background: rgba(255, 255, 255, 0.055);
+      }
+
+      .security-icon {
+        width: 50px;
+        height: 50px;
+        border-radius: 16px;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(91, 140, 255, 0.16);
+        color: #9db8ff;
+      }
+
+      .security-item.green .security-icon {
+        background: rgba(46, 204, 138, 0.16);
+        color: #5ce0a0;
+      }
+
+      .security-item.orange .security-icon {
+        background: rgba(255, 154, 82, 0.16);
+        color: #ffb37a;
+      }
+
+      .security-icon svg {
+        width: 26px;
+        height: 26px;
+      }
+
+      .security-item h3 {
+        font-size: 26px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+        color: #f2f4f7;
+      }
+
+      .security-item p {
+        margin-top: 5px;
+        color: #a9b2c4;
+        font-size: 20.5px;
+        font-weight: 600;
+        line-height: 1.34;
+      }
+
+      /* ── Card 6: Novedades v1.2 (mejoras visibles + QR) ───────────────── */
+      .update .orb-blue {
+        width: 600px;
+        height: 600px;
+        right: -230px;
+        top: -240px;
+        background: radial-gradient(circle, rgba(47, 107, 255, 0.2) 0%, rgba(47, 107, 255, 0) 68%);
+      }
+
+      .update .orb-green {
+        width: 520px;
+        height: 520px;
+        left: -220px;
+        bottom: -170px;
+        background: radial-gradient(circle, rgba(18, 183, 106, 0.19) 0%, rgba(18, 183, 106, 0) 68%);
+      }
+
+      .update main {
+        padding-top: 38px;
+      }
+
+      .update h1 {
+        font-size: 72px;
+        line-height: 1.02;
+      }
+
+      .update .lead {
+        max-width: 900px;
+      }
+
+      .update-visual {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 30px;
+        margin-top: 26px;
+        flex: 1 1 auto;
+        min-height: 0;
+      }
+
+      .release-list {
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        width: 552px;
+      }
+
+      .release-card {
+        display: flex;
+        align-items: flex-start;
+        gap: 17px;
+        padding: 24px 24px;
+        border: 1px solid var(--line);
+        border-radius: 26px;
+        background: rgba(255, 255, 255, 0.92);
+        box-shadow: 0 14px 30px rgba(16, 24, 40, 0.06);
+      }
+
+      .release-icon {
+        width: 58px;
+        height: 58px;
+        border-radius: 18px;
+        flex: 0 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--needs-soft);
+        color: var(--needs-ink);
+      }
+
+      .release-card.green .release-icon {
+        background: var(--savings-soft);
+        color: var(--savings-ink);
+      }
+
+      .release-card.orange .release-icon {
+        background: var(--deudas-soft);
+        color: var(--deudas-ink);
+      }
+
+      .release-icon svg {
+        width: 30px;
+        height: 30px;
+      }
+
+      .release-card h3 {
+        font-size: 28px;
+        font-weight: 800;
+        line-height: 1.12;
+        letter-spacing: -0.03em;
+      }
+
+      .release-card p {
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 21.5px;
+        font-weight: 600;
+        line-height: 1.33;
+      }
+
+      .qr-panel {
+        width: 320px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 15px;
+        margin-top: 4px;
+      }
+
+      .qr-card {
+        width: 282px;
+        padding: 26px 24px 21px;
+        border-radius: 30px;
+        background: #ffffff;
+        border: 1px solid var(--line);
+        box-shadow: 0 24px 46px rgba(16, 24, 40, 0.12);
+        text-align: center;
+      }
+
+      .qr-box {
+        position: relative;
+        width: 214px;
+        height: 214px;
+        margin: 0 auto;
+      }
+
+      .qr-box > img {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+
+      .qr-center {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        transform: translate(-50%, -50%);
+        width: 48px;
+        height: 48px;
+        padding: 5px;
+        border-radius: 14px;
+        background: #ffffff;
+        box-shadow: 0 4px 12px rgba(16, 24, 40, 0.16);
+      }
+
+      .qr-card strong {
+        display: block;
+        margin-top: 13px;
+        font-size: 24px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+      }
+
+      .qr-card span {
+        display: block;
+        margin-top: 4px;
+        color: var(--muted);
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      .mini-pills {
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        width: 282px;
+      }
+
+      .mini-pill {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 11px 15px;
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: rgba(255, 255, 255, 0.75);
+        color: var(--ink);
+        font-size: 19px;
+        font-weight: 700;
+        line-height: 1.15;
+      }
+
+      .mini-pill svg {
+        width: 21px;
+        height: 21px;
+        flex: 0 0 auto;
+        color: var(--needs-ink);
+      }
+
+      .mini-pill:nth-child(2) svg {
+        color: var(--savings-ink);
+      }
+
+      .mini-pill:nth-child(3) svg {
+        color: var(--deudas-ink);
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+      <symbol id="app-logo" viewBox="0 0 64 64">
+        <rect x="0" y="0" width="64" height="64" rx="14.4" fill="#101828" />
+        <circle
+          cx="32"
+          cy="32"
+          r="27.04"
+          fill="none"
+          stroke="#2F6BFF"
+          stroke-width="7.36"
+          stroke-linecap="round"
+          stroke-dasharray="76.48 93.41"
+          stroke-dashoffset="-4.23"
+          transform="rotate(-90 32 32)"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r="27.04"
+          fill="none"
+          stroke="#FF8A3D"
+          stroke-width="7.36"
+          stroke-linecap="round"
+          stroke-dasharray="42.51 127.39"
+          stroke-dashoffset="-89.18"
+          transform="rotate(-90 32 32)"
+        />
+        <circle
+          cx="32"
+          cy="32"
+          r="27.04"
+          fill="none"
+          stroke="#12B76A"
+          stroke-width="7.36"
+          stroke-linecap="round"
+          stroke-dasharray="25.52 144.38"
+          stroke-dashoffset="-140.15"
+          transform="rotate(-90 32 32)"
+        />
+        <circle cx="32" cy="32" r="2" fill="#F6F5F1" opacity="0.9" />
+      </symbol>
+      <symbol id="i-check" viewBox="0 0 24 24">
+        <circle
+          cx="12"
+          cy="12"
+          r="9.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          opacity="0.25"
+        />
+        <path
+          d="m7.6 12.2 3 3 5.8-6.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-globe" viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+        <path
+          d="M3.5 12h17M12 3c2.6 2.5 3.9 5.5 3.9 9s-1.3 6.5-3.9 9c-2.6-2.5-3.9-5.5-3.9-9S9.4 5.5 12 3Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+        />
+      </symbol>
+      <symbol id="i-spark" viewBox="0 0 24 24">
+        <path
+          d="M12 2.5c.4 3.8 2.7 6.1 6.5 6.5-3.8.4-6.1 2.7-6.5 6.5-.4-3.8-2.7-6.1-6.5-6.5 3.8-.4 6.1-2.7 6.5-6.5ZM19 15c.2 1.7 1.2 2.7 2.9 2.9-1.7.2-2.7 1.2-2.9 2.9-.2-1.7-1.2-2.7-2.9-2.9 1.7-.2 2.7-1.2 2.9-2.9ZM5.2 14.7c.2 1.6 1.1 2.5 2.7 2.7-1.6.2-2.5 1.1-2.7 2.7-.2-1.6-1.1-2.5-2.7-2.7 1.6-.2 2.5-1.1 2.7-2.7Z"
+          fill="currentColor"
+        />
+      </symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24">
+        <path
+          d="M4 19V9.5M10 19V5M16 19v-7M22 19H2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-wallet" viewBox="0 0 24 24">
+        <path
+          d="M3.5 8.5A2.5 2.5 0 0 1 6 6h12a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2.5 2.5 0 0 1-2.5-2.5v-9Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <path
+          d="M3.8 9.5h12.8a2 2 0 0 1 1.9 1.4l.9 2.6h-4.3a2.2 2.2 0 0 0 0 4.4h4.5"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-calendar" viewBox="0 0 24 24">
+        <rect
+          x="3.5"
+          y="5"
+          width="17"
+          height="15.5"
+          rx="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <path
+          d="M7.5 3v4M16.5 3v4M3.5 10h17M8 14h2M14 14h2M8 17.3h2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+      </symbol>
+      <symbol id="i-shield" viewBox="0 0 24 24">
+        <path
+          d="M12 3.2 19 6v5.2c0 4.3-2.6 7.8-7 9.6-4.4-1.8-7-5.3-7-9.6V6l7-2.8Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+        <path
+          d="m8.7 12.1 2.2 2.2 4.4-4.7"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-lock" viewBox="0 0 24 24">
+        <rect
+          x="5"
+          y="10.2"
+          width="14"
+          height="10.3"
+          rx="3"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+        />
+        <path
+          d="M8.2 10.2V8a3.8 3.8 0 0 1 7.6 0v2.2"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <circle cx="12" cy="15.3" r="1.4" fill="currentColor" />
+      </symbol>
+      <symbol id="i-piggy" viewBox="0 0 24 24">
+        <path
+          d="M4.2 12.6c0-3.1 2.9-5.5 6.8-5.5 1 0 2 .2 2.9.5l2-1.4v2.7c1.2.9 2 2.1 2.4 3.4h1.2c.9 0 1.5.5 1.5 1.3 0 .9-.6 1.4-1.5 1.4H18c-.9 2.2-3 3.7-5.9 4l-.7 1.5h-2l-.3-1.6c-1-.3-1.9-.8-2.6-1.5H4.8L4 13.7h.2Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.9"
+          stroke-linejoin="round"
+        />
+        <circle cx="14.8" cy="12.3" r="1" fill="currentColor" />
+      </symbol>
+      <symbol id="i-heart" viewBox="0 0 24 24">
+        <path
+          d="M12 20.3S4 15.5 4 9.6A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.6c0 5.9-8 10.7-8 10.7Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-refresh" viewBox="0 0 24 24">
+        <path
+          d="M19.5 8.5V4.8m0 0h-3.7m3.7 0-2.6 2.6a7.5 7.5 0 1 0 2.1 6.1"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.1"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-download" viewBox="0 0 24 24">
+        <path
+          d="M12 3.8v11.3m0 0 4.1-4.1M12 15.1l-4.1-4.1M5 20h14"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+      </symbol>
+      <symbol id="i-moon" viewBox="0 0 24 24">
+        <path
+          d="M20.2 14.5A8.4 8.4 0 0 1 9.5 3.8 8.5 8.5 0 1 0 20.2 14.5Z"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linejoin="round"
+        />
+      </symbol>
+    </svg>
+
+    <!-- 1 · Objetivo y frase motivadora -->
+    <section class="card hero theme-dark" data-card="1">
+      <div class="grid-bg"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-green"></div>
+      <div class="orb orb-orange"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="pill"><span class="dot"></span>FINANZAS EN RD$</div>
+      </header>
+
+      <main>
+        <h1>Cada quincena,<br /><span class="grad">cada peso</span><br />en su lugar.</h1>
+        <p class="lead">
+          AhorritosRD convierte tu sueldo en un plan claro con la regla 50/30/20 en RD$, pensada
+          para la quincena dominicana.
+        </p>
+
+        <div class="hero-visual">
+          <div class="donut-wrap">
+            <div class="donut">
+              <svg viewBox="0 0 220 220" aria-hidden="true">
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="86"
+                  fill="none"
+                  stroke="rgba(255,255,255,.07)"
+                  stroke-width="30"
+                />
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="86"
+                  fill="none"
+                  stroke="#5B8CFF"
+                  stroke-width="30"
+                  stroke-linecap="round"
+                  stroke-dasharray="248 292"
+                  transform="rotate(-90 110 110)"
+                />
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="86"
+                  fill="none"
+                  stroke="#FF9A52"
+                  stroke-width="30"
+                  stroke-linecap="round"
+                  stroke-dasharray="139 401"
+                  transform="rotate(91.5 110 110)"
+                />
+                <circle
+                  cx="110"
+                  cy="110"
+                  r="86"
+                  fill="none"
+                  stroke="#2ECC8A"
+                  stroke-width="30"
+                  stroke-linecap="round"
+                  stroke-dasharray="80 460"
+                  transform="rotate(213 110 110)"
+                />
+              </svg>
+              <div class="donut-center">
+                <strong>50/30/20</strong>
+                <span>tu regla en RD$</span>
+              </div>
+            </div>
+            <div class="ring-legend">
+              <span><i class="n"></i>50% Necesidades</span>
+              <span><i class="d"></i>30% Deudas</span>
+              <span><i class="a"></i>20% Ahorro</span>
+            </div>
+          </div>
+
+          <div class="phone hero-phone">
+            <img src="../../apps/web/public/screenshots/inicio.png" alt="Tablero de AhorritosRD" />
+          </div>
+
+          <div class="hero-note">
+            <svg><use href="#i-spark" /></svg>
+            Tu sueldo, con propósito.
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="footer-url">
+          <svg><use href="#i-globe" /></svg>
+          ahorritosrd.vercel.app
+        </div>
+      </footer>
+    </section>
+
+    <!-- 2 · La regla 50/30/20 -->
+    <section class="card rule theme-light" data-card="2">
+      <div class="grid-bg"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-green"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="pill"><span class="dot"></span>LA REGLA 50/30/20</div>
+      </header>
+
+      <main>
+        <span class="eyebrow">Tu dinero, con orden</span>
+        <h1>Tu sueldo,<br />repartido <span class="accent-blue">con cabeza.</span></h1>
+        <p class="lead">
+          Tres sobres claros para saber cuánto destinar a cada cosa. Sin hojas de cálculo, sin
+          adivinar.
+        </p>
+
+        <div class="envelopes">
+          <article class="envelope">
+            <div class="env-pct">50<small>%</small></div>
+            <div class="env-body">
+              <h3>Necesidades <span>· lo esencial</span></h3>
+              <p>Vivienda, comida, transporte, salud y servicios.</p>
+              <div class="bar"><i class="w50"></i></div>
+            </div>
+          </article>
+          <article class="envelope deudas">
+            <div class="env-pct">30<small>%</small></div>
+            <div class="env-body">
+              <h3>Deudas <span>· lo que toca pagar</span></h3>
+              <p>Tarjetas, préstamos, cuotas y gastos personales.</p>
+              <div class="bar"><i class="w30"></i></div>
+            </div>
+          </article>
+          <article class="envelope ahorro">
+            <div class="env-pct">20<small>%</small></div>
+            <div class="env-body">
+              <h3>Ahorro y deudas <span>· tu yo del futuro</span></h3>
+              <p>Metas, fondo de emergencia y pagos extra a deudas.</p>
+              <div class="bar"><i class="w20"></i></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="tip">
+          <svg><use href="#i-spark" /></svg>
+          Se adapta a tu ingreso real y a tu ciclo de pago quincenal.
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="footer-url">
+          <svg><use href="#i-globe" /></svg>
+          ahorritosrd.vercel.app
+        </div>
+      </footer>
+    </section>
+
+    <!-- 3 · Tablero y presupuesto vivo -->
+    <section class="card dashboard theme-light" data-card="3">
+      <div class="grid-bg"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-orange"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="pill"><span class="dot"></span>PRESUPUESTO VIVO</div>
+      </header>
+
+      <main>
+        <span class="eyebrow">Mira tu mes entero</span>
+        <h1>Tres sobres.<br /><span class="accent-blue">Cero enredos.</span></h1>
+        <p class="lead">
+          Tu tablero te dice cuánto llevas en cada sobre, cuánto puedes gastar hoy y cómo va tu
+          próxima quincena.
+        </p>
+
+        <div class="dashboard-visual">
+          <div class="phone">
+            <img
+              src="../../apps/web/public/screenshots/presupuesto.png"
+              alt="Presupuesto de AhorritosRD"
+            />
+          </div>
+
+          <div class="feature-stack">
+            <article class="feature">
+              <div class="feature-icon">
+                <svg><use href="#i-chart" /></svg>
+              </div>
+              <div>
+                <h3>Tus tres sobres</h3>
+                <p>Necesidades, Deudas y Ahorro con semáforo claro.</p>
+              </div>
+            </article>
+            <article class="feature orange">
+              <div class="feature-icon">
+                <svg><use href="#i-wallet" /></svg>
+              </div>
+              <div>
+                <h3>¿Puedes gastar hoy?</h3>
+                <p>Reparte lo disponible entre los días que quedan del mes.</p>
+              </div>
+            </article>
+            <article class="feature green">
+              <div class="feature-icon">
+                <svg><use href="#i-calendar" /></svg>
+              </div>
+              <div>
+                <h3>Ciclo quincenal</h3>
+                <p>Mira tus días de cobro y cuánto toca en cada quincena.</p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="footer-url">
+          <svg><use href="#i-globe" /></svg>
+          ahorritosrd.vercel.app
+        </div>
+      </footer>
+    </section>
+
+    <!-- 4 · Ahorro y metas -->
+    <section class="card savings theme-mint" data-card="4">
+      <div class="grid-bg"></div>
+      <div class="orb orb-green"></div>
+      <div class="orb orb-orange"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="pill"><span class="dot"></span>AHORRO CON PROPÓSITO</div>
+      </header>
+
+      <main>
+        <span class="eyebrow green">Metas que se ven</span>
+        <h1>Deja de ahorrar<br /><span class="accent-green">«a ver si sobra».</span></h1>
+        <p class="lead">
+          Crea metas, registra tus aportes y mira tu avance real. Si ya tenías ahorros, regístralos
+          desde el primer día.
+        </p>
+
+        <div class="savings-visual">
+          <div class="savings-copy">
+            <div class="savings-big">
+              <strong>20%</strong>
+              <p>de tu ingreso va al sobre de Ahorro y deudas. Tu yo del futuro lo agradece.</p>
+            </div>
+            <ul class="check-list">
+              <li>
+                <svg><use href="#i-check" /></svg>Metas con monto, fecha e icono.
+              </li>
+              <li>
+                <svg><use href="#i-check" /></svg>Aportes con historial y sugerencia mensual.
+              </li>
+              <li>
+                <svg><use href="#i-check" /></svg>Ahorro previo como aporte inicial.
+              </li>
+              <li>
+                <svg><use href="#i-check" /></svg>Fondo de emergencia sugerido.
+              </li>
+            </ul>
+          </div>
+
+          <div class="phone">
+            <img
+              src="../../apps/web/public/screenshots/ahorro.png"
+              alt="Ahorro y metas de AhorritosRD"
+            />
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="footer-url">
+          <svg><use href="#i-globe" /></svg>
+          ahorritosrd.vercel.app
+        </div>
+      </footer>
+    </section>
+
+    <!-- 5 · Novedades v1.1: seguridad, ahorro previo y encuesta -->
+    <section class="card security theme-dark" data-card="5">
+      <div class="grid-bg"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-green"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="pill"><span class="dot"></span>NOVEDADES V1.1</div>
+      </header>
+
+      <main>
+        <span class="eyebrow green">Más seguridad y confianza</span>
+        <h1>Tu plata,<br /><span class="grad-green">más protegida.</span></h1>
+        <p class="lead">
+          En la v1.1 reforzamos la seguridad de tu cuenta, mejoramos tu ahorro desde el registro y
+          te dimos voz.
+        </p>
+
+        <div class="security-visual">
+          <div class="shield-stage">
+            <div class="shield-ring outer"></div>
+            <div class="shield-ring inner"></div>
+            <svg class="shield-svg" viewBox="0 0 220 250" aria-hidden="true">
+              <defs>
+                <linearGradient
+                  id="shieldFill"
+                  x1="18"
+                  y1="16"
+                  x2="196"
+                  y2="230"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#3E7BFF" />
+                  <stop offset="0.55" stop-color="#1E5BDB" />
+                  <stop offset="1" stop-color="#0E9D6A" />
+                </linearGradient>
+                <linearGradient
+                  id="shieldStroke"
+                  x1="18"
+                  y1="16"
+                  x2="196"
+                  y2="230"
+                  gradientUnits="userSpaceOnUse"
+                >
+                  <stop stop-color="#A9C4FF" />
+                  <stop offset="1" stop-color="#5CE0A0" />
+                </linearGradient>
+              </defs>
+              <path
+                d="M110 12 196 44v70c0 56-34 101-86 124C58 215 24 170 24 114V44l86-32Z"
+                fill="url(#shieldFill)"
+                stroke="url(#shieldStroke)"
+                stroke-width="5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M110 40 170 63v50c0 42-24 76-60 94-36-18-60-52-60-94V63l60-23Z"
+                fill="rgba(7,11,19,.34)"
+                stroke="rgba(255,255,255,.2)"
+                stroke-width="2"
+              />
+              <rect x="81" y="108" width="58" height="48" rx="13" fill="#F2F4F7" />
+              <path
+                d="M93 108V93a17 17 0 0 1 34 0v15"
+                fill="none"
+                stroke="#F2F4F7"
+                stroke-width="9"
+                stroke-linecap="round"
+              />
+              <circle cx="110" cy="130" r="7" fill="#101828" />
+              <path d="M110 135v9" stroke="#101828" stroke-width="5" stroke-linecap="round" />
+            </svg>
+            <div class="float-badge top">
+              <svg><use href="#i-lock" /></svg>2FA opcional
+            </div>
+            <div class="float-badge bottom">
+              <svg><use href="#i-spark" /></svg>10 códigos de recuperación
+            </div>
+          </div>
+
+          <div class="security-list">
+            <article class="security-item">
+              <div class="security-icon">
+                <svg><use href="#i-shield" /></svg>
+              </div>
+              <div>
+                <h3>Verificación en dos pasos</h3>
+                <p>
+                  Google Authenticator, Authy u otra app compatible, con códigos de recuperación.
+                </p>
+              </div>
+            </article>
+            <article class="security-item green">
+              <div class="security-icon">
+                <svg><use href="#i-piggy" /></svg>
+              </div>
+              <div>
+                <h3>Ahorro previo en tu registro</h3>
+                <p>Registra lo que ya tenías ahorrado como aporte inicial de tu primera meta.</p>
+              </div>
+            </article>
+            <article class="security-item orange">
+              <div class="security-icon">
+                <svg><use href="#i-heart" /></svg>
+              </div>
+              <div>
+                <h3>Tu opinión cuenta</h3>
+                <p>
+                  Encuesta de satisfacción desde el tablero o Ajustes › Opinión cuando lleves unos
+                  días.
+                </p>
+              </div>
+            </article>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="footer-url">
+          <svg><use href="#i-globe" /></svg>
+          ahorritosrd.vercel.app
+        </div>
+      </footer>
+    </section>
+
+    <!-- 6 · Novedades v1.2: mejoras visibles (las de v1.1) y QR -->
+    <section class="card update theme-mist" data-card="6">
+      <div class="grid-bg"></div>
+      <div class="orb orb-blue"></div>
+      <div class="orb orb-green"></div>
+
+      <header class="topbar">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="pill"><span class="dot"></span>NOVEDADES V1.2</div>
+      </header>
+
+      <main>
+        <span class="eyebrow green">Lo nuevo que ya puedes usar</span>
+        <h1>Cuentas más seguras.<br /><span class="accent-green">Ahorro desde el inicio.</span></h1>
+        <p class="lead">
+          Tu cuenta más protegida, tu ahorro registrado desde el primer día y tu opinión tomada en
+          cuenta. Todo en AhorritosRD v1.2.
+        </p>
+
+        <div class="update-visual">
+          <div class="release-list">
+            <article class="release-card">
+              <div class="release-icon">
+                <svg><use href="#i-shield" /></svg>
+              </div>
+              <div>
+                <h3>Verificación en dos pasos (2FA)</h3>
+                <p>
+                  Google Authenticator, Microsoft Authenticator, Authy u otra app. Incluye 10
+                  códigos de recuperación.
+                </p>
+              </div>
+            </article>
+            <article class="release-card green">
+              <div class="release-icon">
+                <svg><use href="#i-piggy" /></svg>
+              </div>
+              <div>
+                <h3>Ahorro previo en tu registro</h3>
+                <p>
+                  Registra lo que ya tenías ahorrado como aporte inicial de tu primera meta. Cuenta
+                  para la meta, no como ahorro del mes.
+                </p>
+              </div>
+            </article>
+            <article class="release-card orange">
+              <div class="release-icon">
+                <svg><use href="#i-heart" /></svg>
+              </div>
+              <div>
+                <h3>Encuesta de satisfacción</h3>
+                <p>
+                  Cuando lleves unos días usando la app, cuéntanos qué te sirve y qué mejorar desde
+                  el tablero o Ajustes › Opinión.
+                </p>
+              </div>
+            </article>
+          </div>
+
+          <div class="qr-panel">
+            <div class="qr-card">
+              <div class="qr-box">
+                <img src="assets/qr.svg" alt="Código QR de AhorritosRD" />
+                <svg class="qr-center"><use href="#app-logo" /></svg>
+              </div>
+              <strong>Escanea y empieza gratis</strong>
+              <span>ahorritosrd.vercel.app</span>
+            </div>
+            <div class="mini-pills">
+              <div class="mini-pill">
+                <svg><use href="#i-download" /></svg>Instálala en tu inicio
+              </div>
+              <div class="mini-pill">
+                <svg><use href="#i-moon" /></svg>Tema claro y oscuro
+              </div>
+              <div class="mini-pill">
+                <svg><use href="#i-globe" /></svg>WhatsApp e Instagram
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer class="footer">
+        <div class="brand">
+          <svg class="mark"><use href="#app-logo" /></svg>
+          <span>AhorritosRD</span>
+        </div>
+        <div class="footer-url">
+          <svg><use href="#i-globe" /></svg>
+          ahorritosrd.vercel.app
+        </div>
+      </footer>
+    </section>
+
+    <script>
+      const params = new URLSearchParams(location.search);
+      const card = params.get('card');
+      const cards = [...document.querySelectorAll('.card')];
+      if (card) {
+        document.body.classList.add('single');
+        const active = cards.find((item) => item.dataset.card === card);
+        active?.classList.add('active');
+      } else {
+        document.body.classList.add('preview');
+        for (const item of cards) item.style.transform = 'scale(0.42)';
+      }
+    </script>
+  </body>
+</html>
