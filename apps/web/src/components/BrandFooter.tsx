@@ -24,7 +24,7 @@ function SocialIcon({ network }: { network: SocialNetwork }) {
  * Pie de página con la marca de agua de desarrollo (JavxDev). Muestra el acceso
  * a las novedades de la versión y los botones de WhatsApp e Instagram. Con
  * `autoShowRelease` (activo por defecto) abre el cartel de novedades una vez por
- * versión y dispositivo.
+ * edición (versión + contenido) y dispositivo.
  */
 export function BrandFooter({
   className,

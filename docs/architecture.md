@@ -252,7 +252,9 @@ emitir sesión (conserva `returnTo` en el desafío). Los errores propios son
   resumen y mejoras visibles; en la 1.2 conserva las mejoras presentadas en la 1.1:
   2FA, ahorro previo y encuesta) y las utilidades puras de versión/validación;
   `lib/releases.ts` añade `CURRENT_APP_VERSION` (inyectada por Vite) y la clave
-  `ahorritosrd-release-seen` en `localStorage`. `components/ReleaseShowcase.tsx` es
+  `ahorritosrd-release-seen` en `localStorage` (guarda una firma de versión y contenido,
+  de modo que una corrección del anuncio vuelve a mostrarse una vez).
+  `components/ReleaseShowcase.tsx` es
   el contenido visual compartido (portada con marca de agua, salto de versión
   opcional y lista de mejoras; la encuesta solo se lista si hay URL configurada) y
   `components/ReleaseNotes.tsx` el cartel del login. `components/BrandFooter.tsx`

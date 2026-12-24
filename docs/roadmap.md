@@ -157,7 +157,9 @@ cerró sin gastos compartidos (ver [ADR 0006](adr/0006-gastos-compartidos-fuera-
   `apps/web/src/lib/release-info.ts`, estado local en `apps/web/src/lib/releases.ts` y
   detección/actualización en `apps/web/src/lib/appUpdate.ts`. El cartel de novedades
   de la 1.2 anuncia las mejoras visibles que presentó la 1.1 (2FA, ahorro previo y
-  encuesta); el aviso de actualización es interno y no se promociona como novedad.
+  encuesta); el aviso de actualización es interno y no se promociona como novedad. El
+  estado visto guarda una firma del contenido para que quienes ya habían visto el
+  anuncio anterior de la 1.2 reciban una vez el corregido.
 
 ## Después de la v1 (backlog priorizado)
 

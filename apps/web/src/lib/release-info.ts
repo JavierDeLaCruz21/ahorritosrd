@@ -75,6 +75,31 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
+/**
+ * Firma estable de una edición de novedades (versión normalizada + contenido).
+ * Cambia cuando se corrigen o amplían los textos de una misma versión, para que
+ * el cartel vuelva a mostrarse una vez aunque ya se hubiera visto antes.
+ */
+export function releaseSeenToken(release: AppRelease = LATEST_RELEASE): string {
+  const content = JSON.stringify([
+    formatReleaseVersion(release.version),
+    release.name,
+    release.summary,
+    release.highlights.map((item) => [
+      item.icon,
+      item.title,
+      item.description,
+      item.requiresSurveyUrl === true,
+    ]),
+  ]);
+  let hash = 2166136261;
+  for (let index = 0; index < content.length; index += 1) {
+    hash ^= content.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return `${formatReleaseVersion(release.version)}-${(hash >>> 0).toString(36)}`;
+}
+
 export function isNewerVersion(candidate: string, current: string): boolean {
   return compareVersions(candidate, current) > 0;
 }
